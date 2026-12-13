@@ -1,4 +1,5 @@
 import { Hono, type Context } from 'hono'
+import { etag } from 'hono/etag'
 import { z, ZodError } from 'zod'
 import { isEditor, requireEditor, sameOriginWrites } from './auth'
 import type { Env } from './env'
@@ -122,7 +123,11 @@ api.get('/session', async (c) => c.json({ editor: await isEditor(c.env, c.req.ra
 
 // ---------- Recipes ----------
 
-api.get('/recipes', async (c) => {
+// The ETag is a hash of the body, so a status change or a tag rename (neither touches updated_at)
+// still reaches the client. An unchanged list costs a 304 instead of the whole library. Notes
+// differ between visitors and the editor, so the cache stays private.
+api.get('/recipes', etag(), async (c) => {
+  c.header('Cache-Control', 'private, no-cache')
   const archived = c.req.query('archived')
   const wantsArchived = archived === undefined ? undefined : archived === 'true'
 

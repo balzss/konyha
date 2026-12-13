@@ -118,6 +118,31 @@ describe('recipes', () => {
     expect(editor.find((r) => r.id === created.id)?.notes).toEqual(['private tip'])
   })
 
+  it('answers 304 when the recipe list has not changed', async () => {
+    const created = await createRecipe()
+    const first = await call('/api/recipes')
+    const tag = first.headers.get('ETag')
+    expect(tag).toBeTruthy()
+
+    const again = await call('/api/recipes', { headers: { 'If-None-Match': tag! } })
+    expect(again.status).toBe(304)
+
+    // A status change doesn't touch updatedAt, but it still changes the list
+    await asEditor('/api/recipes', {
+      method: 'PATCH',
+      json: { ids: [created.id], data: { status: 'ready' } },
+    })
+    const changed = await call('/api/recipes', { headers: { 'If-None-Match': tag! } })
+    expect(changed.status).toBe(200)
+  })
+
+  it('gives the editor a different ETag than a visitor when notes differ', async () => {
+    await createRecipe({ notes: ['private tip'] })
+    const visitor = await call('/api/recipes')
+    const editor = await asEditor('/api/recipes')
+    expect(editor.headers.get('ETag')).not.toBe(visitor.headers.get('ETag'))
+  })
+
   it('rejects an unknown status', async () => {
     const response = await asEditor('/api/recipes', {
       method: 'POST',
