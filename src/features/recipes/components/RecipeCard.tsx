@@ -24,8 +24,8 @@ type RecipeCardProps = {
   archivedMode?: boolean
   recipeData: Recipe
   highlight?: string
-  /** The ingredient, step or note that made this recipe match the search */
-  contentMatch?: ContentMatch
+  /** The ingredients, steps and notes that made this recipe match the search */
+  contentMatches?: ContentMatch[]
 }
 
 // Memoized so a keystroke in the search box or a change to another card's selection doesn't re-render every card
@@ -37,7 +37,7 @@ export const RecipeCard = memo(function RecipeCard({
   archivedMode = false,
   recipeData,
   highlight,
-  contentMatch,
+  contentMatches,
 }: RecipeCardProps) {
   const t = useTranslations('RecipeCard')
   const formatTotalTime = useFormatTotalTime()
@@ -76,11 +76,15 @@ export const RecipeCard = memo(function RecipeCard({
           </div>
         )}
       </CardDescription>
-      {contentMatch && (
-        <p className="line-clamp-2 text-sm text-muted-foreground">
-          <span className="font-medium">{t(`match_${contentMatch.kind}`)}: </span>
-          <Highlight text={contentMatch.text} term={highlight} />
-        </p>
+      {contentMatches && contentMatches.length > 0 && (
+        <div className="flex flex-col gap-2">
+          {contentMatches.map((match, idx) => (
+            <p key={idx} className="line-clamp-2 text-sm text-muted-foreground">
+              <span className="font-medium">{t(`match_${match.kind}`)}: </span>
+              <Highlight text={match.text} term={highlight} />
+            </p>
+          ))}
+        </div>
       )}
     </>
   )

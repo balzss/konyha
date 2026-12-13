@@ -52,12 +52,12 @@ describe('searchRecipes', () => {
     const byInstruction = makeRecipe({ title: 'B', instructions: ['Crush the garlic'] })
     const byNote = makeRecipe({ title: 'C', notes: ['Try roasted garlic'] })
     const { contentMatches } = searchRecipes([byIngredient, byInstruction, byNote], 'garlic')
-    expect(contentMatches.map((m) => [m.recipe.title, m.match.kind])).toEqual([
+    expect(contentMatches.map((m) => [m.recipe.title, m.matches[0].kind])).toEqual([
       ['A', 'ingredient'],
       ['B', 'instruction'],
       ['C', 'note'],
     ])
-    expect(contentMatches[0].match.text).toBe('2 cloves garlic')
+    expect(contentMatches[0].matches[0].text).toBe('2 cloves garlic')
   })
 
   it('does not repeat a title match under content matches', () => {
@@ -97,17 +97,34 @@ describe('searchRecipes', () => {
       const results = searchRecipes([recipe], 'tomato basil')
       expect(results.readyTitleMatches).toEqual([])
       expect(results.contentMatches).toEqual([
-        { recipe, match: { kind: 'instruction', text: 'Bake with basil' } },
+        { recipe, matches: [{ kind: 'instruction', text: 'Bake with basil' }] },
       ])
     })
 
-    it('shows the line with the most words', () => {
+    it('shows the line with the most words first', () => {
       const recipe = makeRecipe({
         title: 'A',
         ingredients: [{ label: '', items: ['1 onion', '2 onion rings with garlic'] }],
       })
       const { contentMatches } = searchRecipes([recipe], 'garlic onion')
-      expect(contentMatches[0].match.text).toBe('2 onion rings with garlic')
+      expect(contentMatches[0].matches).toEqual([
+        { kind: 'ingredient', text: '2 onion rings with garlic' },
+      ])
+    })
+
+    it('shows one line for each word that no earlier line has', () => {
+      const recipe = makeRecipe({
+        title: 'A',
+        ingredients: [{ label: '', items: ['1 onion', '2 cloves garlic'] }],
+        instructions: ['Fry the onion', 'Add the garlic and pepper'],
+        notes: ['Serve with rice'],
+      })
+      const { contentMatches } = searchRecipes([recipe], 'onion garlic rice')
+      expect(contentMatches[0].matches).toEqual([
+        { kind: 'ingredient', text: '1 onion' },
+        { kind: 'ingredient', text: '2 cloves garlic' },
+        { kind: 'note', text: 'Serve with rice' },
+      ])
     })
 
     it('ranks titles starting with the first word first', () => {

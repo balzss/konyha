@@ -93,7 +93,7 @@ export default function HomePage() {
     [searching, recipes, readyTitleMatches, developmentTitleMatches, contentMatches]
   )
 
-  const renderCard = (recipe: Recipe, contentMatch?: ContentMatch) => (
+  const renderCard = (recipe: Recipe, contentMatches?: ContentMatch[]) => (
     <motion.div
       key={recipe.id}
       layout
@@ -104,7 +104,7 @@ export default function HomePage() {
     >
       <RecipeCard
         highlight={searchTerm}
-        contentMatch={contentMatch}
+        contentMatches={contentMatches}
         selectionMode={selection.length > 0}
         tags={recipe.tags}
         recipeData={recipe}
@@ -242,7 +242,7 @@ export default function HomePage() {
               ? [
                   ...readyTitleMatches.map((recipe) => renderCard(recipe)),
                   ...developmentTitleMatches.map((recipe) => renderCard(recipe)),
-                  ...contentMatches.map(({ recipe, match }) => renderCard(recipe, match)),
+                  ...contentMatches.map(({ recipe, matches }) => renderCard(recipe, matches)),
                 ]
               : recipes.map((recipe) => renderCard(recipe))}
           </AnimatePresence>

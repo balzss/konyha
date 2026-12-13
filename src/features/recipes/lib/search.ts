@@ -11,7 +11,7 @@ export type SearchResults = {
   readyTitleMatches: Recipe[]
   developmentTitleMatches: Recipe[]
   /** Recipes whose title doesn't match but whose ingredients, instructions or notes do */
-  contentMatches: Array<{ recipe: Recipe; match: ContentMatch }>
+  contentMatches: Array<{ recipe: Recipe; matches: ContentMatch[] }>
 }
 
 // Regex to strip diacritical marks for accent-insensitive search
@@ -22,29 +22,41 @@ export const normalize = (str: string) =>
 /** The normalized words of a query. A recipe matches when it contains every one of them. */
 export const searchWords = (query: string) => normalize(query).split(/\s+/).filter(Boolean)
 
-const countWords = (text: string, words: string[]) => {
-  const normalized = normalize(text)
-  return words.filter((word) => normalized.includes(word)).length
-}
-
-/** The line with the most query words. The first one wins a tie, so ingredients beat instructions and notes. */
-function findContentMatch(recipe: Recipe, words: string[]): ContentMatch | undefined {
-  let best: ContentMatch | undefined
-  let bestCount = 0
-  const consider = (kind: ContentMatchKind, text: string) => {
-    const count = countWords(text, words)
-    if (count > bestCount) {
-      best = { kind, text }
-      bestCount = count
-    }
+/**
+ * The lines that show why a recipe matched: the line with the most query words first,
+ * then the line that adds the most words that are still missing, until every word the
+ * content can supply is shown. Earlier lines win ties, so ingredients come before steps and notes.
+ */
+function findContentMatches(recipe: Recipe, words: string[]): ContentMatch[] {
+  const lines: Array<ContentMatch & { found: Set<string> }> = []
+  const addLine = (kind: ContentMatchKind, text: string) => {
+    const normalized = normalize(text)
+    const found = new Set(words.filter((word) => normalized.includes(word)))
+    if (found.size > 0) lines.push({ kind, text, found })
   }
-
   for (const group of recipe.ingredients) {
-    for (const item of group.items) consider('ingredient', item)
+    for (const item of group.items) addLine('ingredient', item)
   }
-  for (const text of recipe.instructions) consider('instruction', text)
-  for (const text of recipe.notes) consider('note', text)
-  return best
+  for (const text of recipe.instructions) addLine('instruction', text)
+  for (const text of recipe.notes) addLine('note', text)
+
+  const missing = new Set(words)
+  const matches: ContentMatch[] = []
+  while (missing.size > 0) {
+    let best: (typeof lines)[number] | undefined
+    let bestCount = 0
+    for (const line of lines) {
+      const count = [...line.found].filter((word) => missing.has(word)).length
+      if (count > bestCount) {
+        best = line
+        bestCount = count
+      }
+    }
+    if (!best) break
+    matches.push({ kind: best.kind, text: best.text })
+    for (const word of best.found) missing.delete(word)
+  }
+  return matches
 }
 
 /** Whether every word appears somewhere in the recipe, not necessarily on the same line. */
@@ -87,8 +99,7 @@ export function searchRecipes(recipes: Recipe[], query: string): SearchResults {
       continue
     }
     if (!matchesEveryWord(recipe, words)) continue
-    const match = findContentMatch(recipe, words)
-    if (match) results.contentMatches.push({ recipe, match })
+    results.contentMatches.push({ recipe, matches: findContentMatches(recipe, words) })
   }
 
   // Array.prototype.sort is stable, so the user's chosen sort survives within a rank
