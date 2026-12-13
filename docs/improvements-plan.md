@@ -140,8 +140,8 @@ Still to decide.
 
 **What it gets you.**
 
-- **Saving to other apps.** Recipe managers import a URL by reading this block. The open-source ones, Mealie and Tandoor, do it through the recipe-scrapers library, and commercial apps such as Paprika and Mela import the same way. Without it they fall back to guessing from the HTML, and the HTML KONYHA serves is an empty app shell until JavaScript runs, so the import usually fails or comes out empty. For visitors who keep their own recipe collection, this is the real benefit.
-- **Search results.** Google can show a recipe result with the time and a thumbnail. It requires an image for that (Google Search Central, "Recipe structured data"), and the only image KONYHA has is the text share card, `og.png`. It may qualify, but don't expect much. A personal recipe site gets little search traffic either way.
+- **Saving to other apps.** Recipe managers import a URL by reading this block. The open-source ones, Mealie and Tandoor, do it through the recipe-scrapers library, and commercial apps such as Paprika and Mela import the same way. Without it they fall back to guessing from the HTML, and the HTML Konyha serves is an empty app shell until JavaScript runs, so the import usually fails or comes out empty. For visitors who keep their own recipe collection, this is the real benefit.
+- **Search results.** Google can show a recipe result with the time and a thumbnail. It requires an image for that (Google Search Central, "Recipe structured data"), and the only image Konyha has is the text share card, `og.png`. It may qualify, but don't expect much. A personal recipe site gets little search traffic either way.
 
 **What it costs.** Very little. The Worker already adds OG tags to `/r/:id` with `HTMLRewriter` (`worker/index.ts`). This is one more element added to `<head>`.
 

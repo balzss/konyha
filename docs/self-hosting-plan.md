@@ -1,17 +1,8 @@
 # Self-hosting plan
 
-Goal: let other people run knyh on their own server (Docker, Node, SQLite) without Cloudflare. Cloudflare Workers stays a supported deploy target. Nothing here is implemented yet.
+Goal: let other people run Konyha on their own server (Docker, Node, SQLite) without Cloudflare. Cloudflare Workers stays a supported deploy target. Nothing here is implemented yet.
 
 Estimated size: 600 to 900 lines added or touched across about 20 files. One PR, or two if auth is split out. Without the password mode and login page it drops to 400 to 500 lines.
-
-## Step 0: unify the name (do this first)
-
-The repo, package, Worker, D1 database, and localStorage key say `knyh`. The UI, PWA manifest, domain, and OG card say `KONYHA`. The README has to explain that "KNYH" is pronounced "KONYHA". Rename the internals to match the user-facing name before this work adds Docker image names and env vars that would bake in `knyh`.
-
-- **Rename:** README, docs, and `CLAUDE.md` text; the repo; `package.json` name; the `wrangler.jsonc` Worker name; the `knyh-theme` localStorage key (read the old key once and copy its value, so existing users keep their theme); the `db:*` script names. About 17 files, mostly find and replace.
-- **Careful with `wrangler.jsonc`:** renaming the Worker `name` deploys a new Worker, so the custom domain needs re-pointing. `database_name` can change without losing data because the `database_id` is what binds the database, but confirm that on a non-production check before renaming. The `db:*` scripts pass the database name, so they must change together with it.
-- **Skip:** test fixtures such as `https://knyh.test`. They're internal and harmless.
-- **Search visibility:** "konyha" is a common Hungarian word and a common name for recipe projects. Consider a qualifier such as `konyha-recipes` for the repo and package name, and keep "KONYHA" in the UI.
 
 ## Approach
 
@@ -61,7 +52,6 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 
 ## Suggested order if split into PRs
 
-0. Step 0 (the rename), as its own small PR before anything else.
 1. Steps 1 to 4, 6, 7 (Node target with `cloudflare-access` and `none`), plus steps 8 and 9 for what exists.
 2. Step 5 (`password` and `trusted-header`), with the login page, tests, and docs.
 3. Browser-only GitHub Pages demo (see below). It depends on the `Db` interface from step 1, so it comes last.
