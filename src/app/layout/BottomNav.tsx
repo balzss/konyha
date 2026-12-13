@@ -48,7 +48,7 @@ export function BottomNav() {
             to={href}
             viewTransition={viewTransition}
             aria-current={isActive ? 'page' : undefined}
-            className={`flex flex-col items-center justify-center gap-1 text-xs transition-transform active:scale-95 active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary [&_svg]:h-5 [&_svg]:w-5 ${
+            className={`flex flex-col items-center justify-center gap-1 text-xs active:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary [&_svg]:h-5 [&_svg]:w-5 ${
               isActive ? 'font-bold text-primary' : 'text-muted-foreground'
             }`}
           >
