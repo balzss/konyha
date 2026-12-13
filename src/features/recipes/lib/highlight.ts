@@ -1,28 +1,38 @@
+import { normalize, searchWords } from './search'
+
 /**
- * Splits text into segments for highlighting a search term,
- * accent-insensitive and case-insensitive.
+ * Splits text into segments for highlighting the words of a search query,
+ * accent-insensitive and case-insensitive. Overlapping matches are merged.
  * Returns an array of { text, match } segments.
  */
 export function highlightSegments(
   text: string,
-  term: string
+  query: string
 ): Array<{ text: string; match: boolean }> {
-  if (!term) return [{ text, match: false }]
-  // Regex to strip diacritical marks
-  const diacriticsRegex = /[\u0300-\u036f]/g
-  const normalize = (str: string) => str.toLowerCase().normalize('NFD').replace(diacriticsRegex, '')
-
   const normText = normalize(text)
-  const normTerm = normalize(term)
-  const idx = normText.indexOf(normTerm)
-  if (idx === -1) return [{ text, match: false }]
+  const ranges: Array<[number, number]> = []
+  for (const word of searchWords(query)) {
+    for (let idx = normText.indexOf(word); idx !== -1; idx = normText.indexOf(word, idx + 1)) {
+      ranges.push([idx, idx + word.length])
+    }
+  }
+  if (ranges.length === 0) return [{ text, match: false }]
 
-  const before = text.slice(0, idx)
-  const match = text.slice(idx, idx + term.length)
-  const after = text.slice(idx + term.length)
-  return [
-    { text: before, match: false },
-    { text: match, match: true },
-    { text: after, match: false },
-  ]
+  ranges.sort((a, b) => a[0] - b[0])
+  const merged: Array<[number, number]> = []
+  for (const range of ranges) {
+    const last = merged[merged.length - 1]
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1])
+    else merged.push([...range])
+  }
+
+  const segments: Array<{ text: string; match: boolean }> = []
+  let cursor = 0
+  for (const [start, end] of merged) {
+    if (start > cursor) segments.push({ text: text.slice(cursor, start), match: false })
+    segments.push({ text: text.slice(start, end), match: true })
+    cursor = end
+  }
+  if (cursor < text.length) segments.push({ text: text.slice(cursor), match: false })
+  return segments
 }
