@@ -15,7 +15,7 @@ import { ThemeProvider } from './ThemeProvider'
 import { I18nProvider } from './I18nProvider'
 import { EditModeProvider } from './EditModeProvider'
 
-const CACHE_KEY = 'knyh-query-cache'
+const CACHE_KEY = 'konyha-query-cache'
 const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7
 
 const queryClient = new QueryClient({

@@ -1,5 +1,5 @@
 {
-  "name": "knyh",
+  "name": "konyha",
   "type": "module",
   "version": "0.1.0",
   "private": true,
@@ -13,10 +13,10 @@
     "lint:fix": "oxlint --fix && prettier --log-level warn --write src shared worker test messages scripts \"*.ts\"",
     "test": "vitest --watch=false",
     "test:ci": "vitest run --reporter=dot --coverage=false",
-    "db:migrate:local": "wrangler d1 migrations apply knyh --local",
-    "db:migrate:remote": "wrangler d1 migrations apply knyh --remote",
-    "db:seed:local": "wrangler d1 execute knyh --local --file=db/seed.sql",
-    "db:seed:remote": "wrangler d1 execute knyh --remote --file=db/seed.sql",
+    "db:migrate:local": "wrangler d1 migrations apply konyha --local",
+    "db:migrate:remote": "wrangler d1 migrations apply konyha --remote",
+    "db:seed:local": "wrangler d1 execute konyha --local --file=db/seed.sql",
+    "db:seed:remote": "wrangler d1 execute konyha --remote --file=db/seed.sql",
     "db:gen-seed": "tsx scripts/gen-seed.ts",
     "prepare": "husky"
   },

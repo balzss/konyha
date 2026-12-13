@@ -1,7 +1,7 @@
 import { del, get, set } from 'idb-keyval'
 import type { ShoppingListItem } from '@shared/types'
 
-const KEY = 'knyh-shopping-list-pending'
+const KEY = 'konyha-shopping-list-pending'
 
 // The list the server hasn't confirmed yet. Storage can be blocked, so failures count as "nothing pending".
 export const loadPendingShoppingList = () => get<ShoppingListItem[]>(KEY).catch(() => undefined)

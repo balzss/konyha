@@ -10,7 +10,7 @@ import {
 
 export type Theme = 'light' | 'dark' | 'system'
 
-const STORAGE_KEY = 'knyh-theme'
+const STORAGE_KEY = 'konyha-theme'
 const DEFAULT_THEME: Theme = 'dark'
 
 type ThemeContextType = {

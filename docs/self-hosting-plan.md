@@ -8,7 +8,7 @@ Estimated size: 600 to 900 lines added or touched across about 20 files. One PR,
 
 The repo, package, Worker, D1 database, and localStorage key say `knyh`. The UI, PWA manifest, domain, and OG card say `KONYHA`. The README has to explain that "KNYH" is pronounced "KONYHA". Rename the internals to match the user-facing name before this work adds Docker image names and env vars that would bake in `knyh`.
 
-- **Rename:** README, docs, and `.github/copilot-instructions.md` text; the repo; `package.json` name; the `wrangler.jsonc` Worker name; the `knyh-theme` localStorage key (read the old key once and copy its value, so existing users keep their theme); the `db:*` script names. About 17 files, mostly find and replace.
+- **Rename:** README, docs, and `CLAUDE.md` text; the repo; `package.json` name; the `wrangler.jsonc` Worker name; the `knyh-theme` localStorage key (read the old key once and copy its value, so existing users keep their theme); the `db:*` script names. About 17 files, mostly find and replace.
 - **Careful with `wrangler.jsonc`:** renaming the Worker `name` deploys a new Worker, so the custom domain needs re-pointing. `database_name` can change without losing data because the `database_id` is what binds the database, but confirm that on a non-production check before renaming. The `db:*` scripts pass the database name, so they must change together with it.
 - **Skip:** test fixtures such as `https://knyh.test`. They're internal and harmless.
 - **Search visibility:** "konyha" is a common Hungarian word and a common name for recipe projects. Consider a qualifier such as `konyha-recipes` for the repo and package name, and keep "KONYHA" in the UI.

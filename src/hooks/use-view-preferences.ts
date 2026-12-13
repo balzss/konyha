@@ -5,8 +5,8 @@ import {
   type ViewPreferences,
 } from '@/lib/view-preferences'
 
-const STORAGE_KEY = 'knyh-view'
-const CHANGE_EVENT = 'knyh-view-change'
+const STORAGE_KEY = 'konyha-view'
+const CHANGE_EVENT = 'konyha-view-change'
 
 // Used when the browser won't let us touch localStorage (private windows, blocked site data)
 let memoryValue: string | null = null

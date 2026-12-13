@@ -1,7 +1,7 @@
 import { isGroupData } from '@shared/ingredients'
 import type { RecipeDraft } from '@shared/types'
 
-const STORAGE_KEY = 'knyh:new-recipe-draft'
+const STORAGE_KEY = 'konyha:new-recipe-draft'
 
 /** Reads the unsaved new-recipe draft kept on this device, if any. */
 export function loadRecipeDraft(): RecipeDraft | null {

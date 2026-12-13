@@ -7,7 +7,7 @@ import hu from '../../../messages/hu.json'
 const MESSAGES = { en, hu }
 type Locale = keyof typeof MESSAGES
 
-const STORAGE_KEY = 'knyh-language'
+const STORAGE_KEY = 'konyha-language'
 
 const isLocale = (value: unknown): value is Locale => value === 'en' || value === 'hu'
 

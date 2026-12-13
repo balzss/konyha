@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "knyh",
+  "name": "konyha",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   // Serves the site on this domain. The zone must be on the same Cloudflare account.
@@ -14,7 +14,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "knyh",
+      "database_name": "konyha",
       "database_id": "33d069fa-537e-4467-aa56-9bc540c70589",
       "migrations_dir": "migrations"
     }

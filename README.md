@@ -1,6 +1,6 @@
-# KNYH Recipe Manager
+# Konyha Recipe Manager
 
-KNYH (pronounced "KONYHA", Hungarian for "kitchen") is a recipe site. Anyone can browse the recipes. The owner signs in on the settings page to add and change them.
+Konyha (Hungarian for "kitchen") is a recipe site. Anyone can browse the recipes. The owner signs in on the settings page to add and change them.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## Deploy to Cloudflare (one time)
 
-1. **Database.** Run `npx wrangler login`, then `npx wrangler d1 create knyh`. Put the printed `database_id` into `wrangler.jsonc`. Then run `npm run db:migrate:remote` and, if you want the starter recipes, `npm run db:seed:remote`.
+1. **Database.** Run `npx wrangler login`, then `npx wrangler d1 create konyha`. Put the printed `database_id` into `wrangler.jsonc`. Then run `npm run db:migrate:remote` and, if you want the starter recipes, `npm run db:seed:remote`.
 2. **Site.** In the Cloudflare dashboard go to Workers & Pages, Create, Import a repository, and pick this repo. Production branch `main`, build command `npm run build`, deploy command `npx wrangler deploy`.
 3. **Domain.** Add a custom domain to the Worker (Settings, Domains & Routes). Access works on it, and you can then turn off the `workers.dev` and preview URLs. The Worker rejects writes without a valid token on every hostname, so the `workers.dev` URL stays read-only either way.
 4. **Sign-in.** In Zero Trust, Access, Applications, add a self-hosted application for `your.domain/auth/*`. Add one Allow policy that includes only your email. Copy the application's **Audience tag** and your **team domain** (`<team>.cloudflareaccess.com`) into the `vars` block of `wrangler.jsonc` as `POLICY_AUD` and `TEAM_DOMAIN`, and push.
@@ -58,7 +58,7 @@ db/             Seed data
 test/           Worker tests (run in the Workers runtime)
 ```
 
-The rules for where code goes, how files are named and what may import what are in [.github/copilot-instructions.md](.github/copilot-instructions.md).
+The rules for where code goes, how files are named and what may import what are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
