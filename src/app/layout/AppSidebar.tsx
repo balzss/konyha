@@ -123,7 +123,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild className="text-muted-foreground">
-              <a href="https://github.com/balzss/knyh" target="_blank" rel="noopener noreferrer">
+              <a href="https://github.com/balzss/konyha" target="_blank" rel="noopener noreferrer">
                 <SiGithub className="h-4 w-4" />
                 <span>{t('github')}</span>
                 <ExternalLink className="h-3 w-3 ml-auto" />
