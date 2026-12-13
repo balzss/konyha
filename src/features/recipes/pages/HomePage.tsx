@@ -101,9 +101,6 @@ export default function HomePage() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15, ease: 'easeOut' }}
-      // Cards below the fold aren't laid out or painted until they scroll near. The clip margin
-      // keeps the focus ring, which sits outside the card, from being cut off.
-      className="[content-visibility:auto] [contain-intrinsic-size:auto_9rem] [overflow-clip-margin:8px]"
     >
       <RecipeCard
         highlight={searchTerm}
