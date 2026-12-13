@@ -85,18 +85,19 @@ export const api = new Hono<{ Bindings: Env }>()
 
 api.use('*', sameOriginWrites)
 
-// Everything that changes data, and the private lists, need a valid Access token.
+// Reads that visitors may make. Everything else, including any route added later, needs a valid
+// Access token. The handlers for recipes decide for themselves what a visitor sees of them.
+const PUBLIC_READS = [
+  /^\/api\/session$/,
+  /^\/api\/recipes(\/[^/]+)?$/,
+  /^\/api\/tags$/,
+  /^\/api\/config$/,
+]
+
 api.use('*', async (c, next) => {
   const method = c.req.method
   const isRead = method === 'GET' || method === 'HEAD'
-  if (
-    isRead &&
-    !c.req.path.startsWith('/api/shopping-list') &&
-    !c.req.path.startsWith('/api/ideas') &&
-    !c.req.path.startsWith('/api/export')
-  ) {
-    return next()
-  }
+  if (isRead && PUBLIC_READS.some((pattern) => pattern.test(c.req.path))) return next()
   return requireEditor(c, next)
 })
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import app from '../../worker'
-import { testEnv } from './helpers'
+import { asEditor, call, testEnv } from './helpers'
 
 describe('auth redirect', () => {
   it('sends the visitor back into the app', async () => {
@@ -27,8 +27,11 @@ describe('auth redirect', () => {
 })
 
 describe('unknown routes', () => {
-  it('returns JSON 404 for unknown API paths', async () => {
-    const response = await app.request('https://knyh.test/api/nothing', {}, testEnv)
-    expect(response.status).toBe(404)
+  it('returns JSON 404 for unknown API paths when signed in', async () => {
+    expect((await asEditor('/api/nothing')).status).toBe(404)
+  })
+
+  it('refuses visitors on any API path that is not a listed public read', async () => {
+    expect((await call('/api/nothing')).status).toBe(401)
   })
 })
