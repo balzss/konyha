@@ -19,7 +19,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 | D1 | `worker/db/*.ts` (about 550 lines), `worker/api.ts` | `Db` interface plus a `better-sqlite3` adapter |
 | `ASSETS` fetcher and SPA fallback | `worker/index.ts`, `worker/og.ts` | `assets` abstraction; `serveStatic` on Node |
 | `HTMLRewriter` on `/r/:id` | `worker/index.ts` | Runtime-neutral string rewrite, shared by both targets |
-| `@cf-wasm/og` | `worker/og.ts` | Node entry of the same package, or satori plus resvg. Check what the package ships for Node first. |
+| `@cf-wasm/og` | `worker/og.ts` | Import the bare `@cf-wasm/og` instead of `@cf-wasm/og/workerd`. It resolves to the package's Node build under Node, which renders a PNG with the repo's Noto Sans fonts. |
 | Cloudflare Access JWT | `worker/auth.ts` | Pluggable `isEditor` (see Auth) |
 | Custom domain, `TEAM_DOMAIN`, `POLICY_AUD`, `database_id` | `wrangler.jsonc` | Move out of the committed config so forks don't inherit them |
 | Workers vitest pool | `vitest.config.ts`, `test/worker/setup.ts` | Second Node config running the same suites against SQLite |
@@ -37,15 +37,13 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
    - `none`: public read-only site.
    Keep `sameOriginWrites` for the cookie-based modes.
 6. **Packaging.** `Dockerfile` (multi-stage: build, then slim runtime), `docker-compose.yml` with one volume for the SQLite file, `.dockerignore`.
-7. **Tests.** Add a Node vitest config that runs the existing `test/worker/*` suites against the SQLite adapter. Check how much of `test/worker/helpers.ts` and `setup.ts` depends on `cloudflare:test`. This is the biggest unknown. Add tests for each auth mode.
+7. **Tests.** Add a Node vitest config that runs the existing `test/worker/*` suites against the SQLite adapter. Only `test/worker/setup.ts` (`env`, `applyD1Migrations`) and `test/worker/helpers.ts` (`env`) import from `cloudflare:`; the suites themselves call `app.request()`. The Node config builds the same env from the SQLite adapter and the step 2 migration runner. The `/r/:id` test needs the string rewrite from step 3, because `HTMLRewriter` only exists in workerd. Add tests for each auth mode.
 8. **Config cleanup.** Move the personal domain, `TEAM_DOMAIN`, `POLICY_AUD`, and D1 `database_id` into an example file or documented vars. Update `.dev.vars.example`.
 9. **Docs.** Split the README deploy section into "Cloudflare" and "Docker". Cover env vars, each auth mode and its trust assumptions, reverse proxy and TLS (Caddy or Traefik example), and backups (copy the SQLite file, or use Litestream).
 
 ## Risks and open questions
 
-- Test portability (step 7) could grow the estimate.
 - D1 and SQLite can differ in edge cases (type coercion, `batch` semantics, error shapes). Running the shared suites on both adapters is the guard.
-- `@cf-wasm/og` Node support is unverified.
 - `trusted-header` is easy to misconfigure. Decide whether to ship it in the first version or document it as a recipe only.
 - Decide whether `password` mode needs rate limiting on the login route.
 - Decide whether to publish an image to a registry (GHCR) from CI, or only ship the Dockerfile.
