@@ -56,10 +56,10 @@ export function TopBar({
       />
 
       <Link
-        className="hidden w-48 mr-1 items-center justify-center text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background sm:flex focus:rounded-md"
+        className="hidden w-48 mr-1 items-center text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background sm:flex focus:rounded-md"
         to="/"
       >
-        KONYHA
+        Konyha
       </Link>
 
       <div className="flex-1 items-center">{customTopbarContent}</div>

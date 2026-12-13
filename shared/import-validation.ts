@@ -143,7 +143,7 @@ export function normalizeImportData(data: any): DatabaseSchema {
     }),
     userConfig: {
       ...data.userConfig,
-      name: data.userConfig.name || 'KONYHA',
+      name: data.userConfig.name || 'Konyha',
       language: data.userConfig.language || 'en',
     },
     shoppingList: data.shoppingList || [],

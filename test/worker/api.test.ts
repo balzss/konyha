@@ -549,7 +549,7 @@ describe('single recipe', () => {
   it('puts the recipe into the page for crawlers that do not run scripts', async () => {
     const created = await createRecipe({ title: 'Soup <b>', notes: ['secret'] })
     const shell =
-      '<!doctype html><html><head><title>KONYHA</title></head><body><div id="root"></div></body></html>'
+      '<!doctype html><html><head><title>Konyha</title></head><body><div id="root"></div></body></html>'
     const env = { ...testEnv, ASSETS: { fetch: async () => new Response(shell) } }
     const response = await app.request(`https://knyh.test/r/${created.id}`, {}, env as never)
     const html = await response.text()

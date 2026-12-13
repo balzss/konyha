@@ -61,7 +61,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
               to="/"
               onClick={() => setOpenMobile(false)}
             >
-              KONYHA
+              Konyha
             </Link>
             <IconButton
               icon={<X />}

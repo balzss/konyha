@@ -13,7 +13,7 @@ const library = (recipe: Record<string, unknown>) => ({
     },
   ],
   tags: [],
-  userConfig: { name: 'KONYHA', language: 'en' },
+  userConfig: { name: 'Konyha', language: 'en' },
   shoppingList: [],
 })
 

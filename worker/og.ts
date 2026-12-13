@@ -139,11 +139,7 @@ export async function renderCard(
       ]),
       h('div', { alignItems: 'center', gap: 20 }, [
         h('img', { width: 56, height: 56 }, undefined, { src: logo, width: 56, height: 56 }),
-        h(
-          'div',
-          { fontSize: 32, fontWeight: 700, letterSpacing: 4, color: colors.accent },
-          'KONYHA'
-        ),
+        h('div', { fontSize: 32, fontWeight: 700, color: colors.accent }, 'Konyha'),
       ]),
     ]
   )

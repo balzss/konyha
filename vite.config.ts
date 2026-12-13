@@ -28,8 +28,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['cooking-pot.png'],
       manifest: {
-        name: 'KONYHA Recipe Manager',
-        short_name: 'KONYHA',
+        name: 'Konyha Recipe Manager',
+        short_name: 'Konyha',
         description: 'Create and manage your recipes with ease',
         start_url: '/',
         display: 'standalone',
