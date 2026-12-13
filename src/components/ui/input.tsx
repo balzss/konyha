@@ -6,23 +6,17 @@ import { cn } from "@/lib/utils"
 // Chrome on Android shows a password manager bar above the keyboard even for non-password
 // fields. type="search" doesn't trigger it, so we switch text-like inputs to search on
 // Android Chrome below 768px and strip the search styling (here and in src/globals.css).
-// To remove: delete this hook, `shouldApplyWorkaround`, `effectiveType` and the search
+// To remove: delete `detectAndroidChrome`, `shouldApplyWorkaround`, `effectiveType` and the search
 // classes below, use `type={type}`, and delete the search block in src/globals.css.
 // To test on Android Chrome: no popup, input works, looks the same.
-function useAndroidChromeWorkaround() {
-  const [isAndroidChrome, setIsAndroidChrome] = React.useState(false)
-  
-  React.useEffect(() => {
-    // Only apply workaround on mobile Android Chrome to minimize a11y impact
-    const userAgent = navigator.userAgent
-    const isAndroid = /Android/i.test(userAgent)
-    const isChrome = /Chrome/i.test(userAgent) && !/Edg/i.test(userAgent)
-    const isMobile = window.innerWidth < 768 // tablet and below
-    
-    setIsAndroidChrome(isAndroid && isChrome && isMobile)
-  }, [])
-  
-  return isAndroidChrome
+function detectAndroidChrome() {
+  // Only apply workaround on mobile Android Chrome to minimize a11y impact
+  const userAgent = navigator.userAgent
+  const isAndroid = /Android/i.test(userAgent)
+  const isChrome = /Chrome/i.test(userAgent) && !/Edg/i.test(userAgent)
+  const isMobile = window.innerWidth < 768 // tablet and below
+
+  return isAndroid && isChrome && isMobile
 }
 
 const workaroundInputModes: Record<string, React.HTMLAttributes<HTMLInputElement>['inputMode']> = {
@@ -34,7 +28,8 @@ const workaroundInputModes: Record<string, React.HTMLAttributes<HTMLInputElement
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
-    const isAndroidChrome = useAndroidChromeWorkaround()
+    // Decided during the first render so the input never changes type after it has mounted
+    const [isAndroidChrome] = React.useState(detectAndroidChrome)
     
     // Workaround: Use type="search" on Android Chrome to prevent password manager popup
     // Only apply to text-like inputs that would trigger the issue
