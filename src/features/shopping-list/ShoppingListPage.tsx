@@ -236,7 +236,7 @@ export default function ShoppingListPage() {
               onItemChecked={handleItemChecked}
             />
 
-            <AnimatePresence>
+            <AnimatePresence initial={false}>
               {checkedItems.length > 0 && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}

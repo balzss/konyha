@@ -83,7 +83,7 @@ export function CheckedItemsList({
         </Button>
       </div>
 
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
@@ -93,7 +93,7 @@ export function CheckedItemsList({
             className="overflow-hidden"
           >
             <ul className="grid mt-2">
-              <AnimatePresence>
+              <AnimatePresence initial={false}>
                 {items.map((item, index) => (
                   <motion.li
                     key={keys[index]}
