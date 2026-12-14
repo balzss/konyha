@@ -87,7 +87,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   })
 
   const recipeToEdit = recipeId ? recipes[0] : undefined
-  usePageTitle(recipeToEdit ? `${t('editRecipe')}: ${recipeToEdit.title}` : t('newRecipe'))
+  usePageTitle(recipeToEdit ? t('editRecipeTitle', { title: recipeToEdit.title }) : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
 
   // A new recipe is kept as a draft on this device while it is edited, so closing the page, going

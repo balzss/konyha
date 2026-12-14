@@ -75,6 +75,7 @@
     "recipeLabel": "Recipe: {title}"
   },
   "HomePage": {
+    "taggedTitle": "Recipes tagged {tags}",
     "searchingAll": "Searching all recipes, ignoring the tag and status filters.",
     "noSearchResults": "No recipes match your search",
     "noSearchResultsDescription": "Try a different word.",
@@ -104,6 +105,7 @@
   },
   "EditRecipeView": {
     "editRecipe": "Edit recipe",
+    "editRecipeTitle": "Edit {title}",
     "newRecipe": "New recipe",
     "moreOptions": "More options",
     "keepDraftTitle": "Keep this draft?",

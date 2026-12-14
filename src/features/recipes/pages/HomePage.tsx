@@ -72,7 +72,7 @@ export default function HomePage() {
   const filtersActive = Boolean(tagParam) || (editor && statusFilter !== 'all')
   usePageTitle(
     tagParam && filterTags?.length
-      ? `${tNav('recipes')}: ${filterTags.map((tag) => tag.displayName).join(', ')}`
+      ? t('taggedTitle', { tags: filterTags.map((tag) => tag.displayName).join(', ') })
       : tNav('recipes')
   )
   const { updateRecipes } = useRecipeMutations()

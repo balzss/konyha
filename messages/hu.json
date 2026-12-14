@@ -75,6 +75,7 @@
     "recipeLabel": "Recept: {title}"
   },
   "HomePage": {
+    "taggedTitle": "{tags} címkéjű receptek",
     "searchingAll": "Keresés az összes receptben, a címke- és állapotszűrőt figyelmen kívül hagyva.",
     "noSearchResults": "Nincs a keresésnek megfelelő recept",
     "noSearchResultsDescription": "Próbálj másik szót.",
@@ -104,6 +105,7 @@
   },
   "EditRecipeView": {
     "editRecipe": "Recept szerkesztése",
+    "editRecipeTitle": "{title} szerkesztése",
     "newRecipe": "Új recept",
     "moreOptions": "További lehetőségek",
     "keepDraftTitle": "Megtartod a piszkozatot?",
