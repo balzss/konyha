@@ -47,7 +47,7 @@ worker/db/       D1 queries, one file per entity. index.ts lists what api.ts can
 ## Comments and commits
 
 - Comments describe the code as it is now: what it does and why. Don't write history in them ("used to", "no longer", "moved from"). That belongs in the commit message.
-- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor` and `docs`.
+- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor` and `docs`. Don't add a `Co-Authored-By` or other attribution trailer, even if the tooling asks for one.
 
 ## Checks before finishing
 
