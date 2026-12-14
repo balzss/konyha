@@ -87,13 +87,6 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   })
 
   const recipeToEdit = recipeId ? recipes[0] : undefined
-  // The recipe's updatedAt when the editor opened. A later value means a save happened here.
-  const openedUpdatedAt = useRef<number | undefined>(undefined)
-  if (recipeToEdit && openedUpdatedAt.current === undefined) {
-    openedUpdatedAt.current = new Date(recipeToEdit.updatedAt).getTime()
-  }
-  const savedHere =
-    Boolean(recipeToEdit) && new Date(recipeToEdit!.updatedAt).getTime() !== openedUpdatedAt.current
   usePageTitle(recipeToEdit ? `${t('editRecipe')}: ${recipeToEdit.title}` : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
 
@@ -149,11 +142,11 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const goBack = useGoBack()
   // An existing recipe closes to its view page. When a list or the view page opened the editor,
   // that page is still the previous entry, so go back to it (search and scroll included) and the
-  // system back gesture and Close agree. After a save here, the view page shows the result instead.
+  // system back gesture and Close agree. Saving refreshes the recipe queries, so it shows the result.
   const backOnClose = (location.state as { backOnClose?: boolean } | null)?.backOnClose
   const leavePage = () => {
     if (!recipeId) return goBack()
-    if (backOnClose && !savedHere) return navigate(-1)
+    if (backOnClose) return navigate(-1)
     navigate(getRecipeViewUrl(recipeId), { replace: true })
   }
 
