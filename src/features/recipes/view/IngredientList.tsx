@@ -74,7 +74,7 @@ export function IngredientList({
               {group.items.map((ingredient, itemIndex) => {
                 const globalIndex = `${groupIndex}:${itemIndex}`
                 return (
-                  <li key={globalIndex} className="flex items-center space-x-2 text-md leading-8">
+                  <li key={globalIndex} className="flex items-center space-x-2 text-md leading-6">
                     <Checkbox
                       id={`ingredient-${globalIndex}`}
                       checked={checkedIngredients.has(globalIndex)}
@@ -89,7 +89,7 @@ export function IngredientList({
                     />
                     <label
                       htmlFor={`ingredient-${globalIndex}`}
-                      className={`${checkedIngredients.has(globalIndex) ? 'text-muted-foreground line-through' : ''}`}
+                      className={`py-1 ${checkedIngredients.has(globalIndex) ? 'text-muted-foreground line-through' : ''}`}
                     >
                       <ScaledText text={ingredient} factor={factor} separator={separator} />
                     </label>
