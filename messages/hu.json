@@ -133,6 +133,7 @@
     "groupNameRequired": "A hozzávaló-csoportnak névvel kell rendelkeznie",
     "recipeTitle": "Recept neve",
     "recipeTitleRequired": "A recept neve kötelező",
+    "moreOptions": "További lehetőségek",
     "ingredients": "Hozzávalók",
     "addIngredient": "Új hozzávaló",
     "addIngredientGroup": "Hozzávaló csoport hozzáadása",

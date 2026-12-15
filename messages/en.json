@@ -133,6 +133,7 @@
     "groupNameRequired": "Ingredient groups must have a name",
     "recipeTitle": "Recipe title",
     "recipeTitleRequired": "Recipe title is required",
+    "moreOptions": "More options",
     "ingredients": "Ingredients",
     "addIngredient": "Add ingredient",
     "addIngredientGroup": "Add ingredient group",

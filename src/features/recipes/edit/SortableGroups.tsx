@@ -1,9 +1,16 @@
-import { Fragment, useRef } from 'react'
+import { useRef } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'use-intl'
-import { ArrowUp, ArrowDown, Trash2, ListPlus } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowUp, ArrowDown, Trash2, ListPlus, Ellipsis } from 'lucide-react'
+import { Label } from '@/components/ui/label'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { IconButton } from '@/components/inputs/IconButton'
 import { SortableList } from '@/components/inputs/SortableList'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { GroupLabelEdit } from './GroupLabelEdit'
@@ -88,8 +95,36 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
 
   const isAddGroupDisabled = groupData.at(-1)?.items.length === 0
 
+  // Adding a group is rare, so it lives in a menu next to the first heading instead of a button
+  const groupMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton
+          icon={<Ellipsis />}
+          tooltip={t('moreOptions')}
+          variant="ghost"
+          iconSize="small"
+          className="-my-1"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem className="gap-2" disabled={isAddGroupDisabled} onSelect={handleAddGroup}>
+          <ListPlus className="h-4 w-4" />
+          {t('addIngredientGroup')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+
   return (
-    <Fragment>
+    // One element, so the form's gap doesn't open up between the heading and the groups
+    <div>
+      {!showLabels && (
+        <div className="flex items-center justify-between mb-2">
+          <Label>{t('ingredients')}</Label>
+          {groupMenu}
+        </div>
+      )}
       <MotionConfig reducedMotion="user">
         <div className="flex gap-3 flex-col">
           <AnimatePresence initial={false}>
@@ -108,6 +143,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                   <GroupLabelEdit
                     isInEditMode={true}
                     allowEmpty={groupData.length === 1}
+                    trailing={index === 0 ? groupMenu : undefined}
                     label={group.label}
                     onLabelChange={(newValue) => handleGroupLabelChange(index, newValue)}
                     actions={[
@@ -133,7 +169,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                   />
                 )}
                 <SortableList
-                  label={showLabels ? '' : defaultLabel}
+                  label=""
                   addItemLabel={t('addIngredient')}
                   items={group.items}
                   removeEmptyOnBlur
@@ -144,12 +180,6 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
           </AnimatePresence>
         </div>
       </MotionConfig>
-      <div className="mb-4">
-        <Button variant="outline" onClick={handleAddGroup} disabled={isAddGroupDisabled}>
-          <ListPlus />
-          {t('addIngredientGroup')}
-        </Button>
-      </div>
-    </Fragment>
+    </div>
   )
 }

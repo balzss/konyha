@@ -18,6 +18,8 @@ type GroupLabelEditProps = {
   /** An empty label is valid when the group is the only one, it just means "unnamed". */
   allowEmpty?: boolean
   actions?: Action[]
+  /** Always-visible control pinned to the end of the row. */
+  trailing?: React.ReactNode
 }
 
 export function GroupLabelEdit({
@@ -26,6 +28,7 @@ export function GroupLabelEdit({
   isInEditMode,
   allowEmpty = false,
   actions = [],
+  trailing,
 }: GroupLabelEditProps) {
   const t = useTranslations('FormView')
   const [isInErrorState, setIsInErrorState] = useState<boolean>(false)
@@ -136,6 +139,7 @@ export function GroupLabelEdit({
           disabled={!!disabled}
         />
       ))}
+      {trailing && <div className={`ml-auto ${focused ? 'hidden' : ''}`}>{trailing}</div>}
     </div>
   )
 }
