@@ -31,6 +31,8 @@ type ListItem = {
 
 type SortableListProps = {
   label?: string
+  /** Drops the add button's side padding while the list is empty, for lists with no heading above them. */
+  flushWhenEmpty?: boolean
   addItemLabel: string
   items: string[]
   onItemsChange: (newItems: string[]) => void
@@ -46,6 +48,7 @@ type SortableListProps = {
 
 export function SortableList({
   label,
+  flushWhenEmpty = false,
   addItemLabel,
   items,
   onItemsChange,
@@ -273,8 +276,7 @@ export function SortableList({
         variant="ghost"
         className={cn(
           'font-normal text-muted-foreground justify-start hover:bg-transparent',
-          // With no heading or items above it, the button lines up with the surrounding content
-          !label && internalItems.length === 0 && 'px-0'
+          flushWhenEmpty && internalItems.length === 0 && 'px-0'
         )}
         onClick={handleAddItem}
       >
