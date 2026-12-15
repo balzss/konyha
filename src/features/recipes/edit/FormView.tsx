@@ -223,20 +223,6 @@ export function FormView({
 
         <Controller
           control={control}
-          name="notes"
-          render={({ field }) => (
-            <SortableList
-              label={t('notes')}
-              addItemLabel={t('addNote')}
-              items={field.value}
-              onItemsChange={field.onChange}
-              multiLine
-            />
-          )}
-        />
-
-        <Controller
-          control={control}
           name="tags"
           render={({ field }) => (
             <TagEditor
@@ -269,6 +255,21 @@ export function FormView({
             )}
           />
         </div>
+
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <SortableList
+              // Notes are optional, so an empty list shows only the add button
+              label={field.value.length > 0 ? t('notes') : undefined}
+              addItemLabel={t('addNote')}
+              items={field.value}
+              onItemsChange={field.onChange}
+              multiLine
+            />
+          )}
+        />
 
         <div className="grid w-full items-center gap-2">
           <Label htmlFor="recipe-status">{t('status')}</Label>

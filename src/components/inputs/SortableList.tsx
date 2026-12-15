@@ -4,6 +4,7 @@ import { nanoid } from 'nanoid'
 import { Plus } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import {
   DndContext,
   DragEndEvent,
@@ -270,7 +271,11 @@ export function SortableList({
       <Button
         type="button"
         variant="ghost"
-        className="font-normal text-muted-foreground justify-start hover:bg-transparent"
+        className={cn(
+          'font-normal text-muted-foreground justify-start hover:bg-transparent',
+          // With no heading or items above it, the button lines up with the surrounding content
+          !label && internalItems.length === 0 && 'px-0'
+        )}
         onClick={handleAddItem}
       >
         <Plus size={16} style={{ marginRight: '1px' }} />
