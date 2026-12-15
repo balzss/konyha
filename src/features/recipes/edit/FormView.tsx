@@ -180,6 +180,8 @@ export function FormView({
           <Input
             type="text"
             autoComplete="off"
+            // A blank new recipe starts at the title. Existing and restored recipes keep the page as is.
+            autoFocus={!initialRecipe && !draft}
             {...register('title', {
               required: t('recipeTitleRequired'),
               minLength: {
