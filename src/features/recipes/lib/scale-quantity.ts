@@ -82,6 +82,14 @@ export function scaleLine(
   return { amount: space + amount, rest, changed: true }
 }
 
+/** The line without its leading amount. Lines without one, and percentages, are returned as they are. */
+export function stripLeadingAmount(text: string) {
+  const match = text.match(LEADING_AMOUNT)
+  if (!match) return text
+  const rest = text.slice(match[0].length)
+  return /^\s*%/.test(rest) ? text : rest
+}
+
 /** Reads what a person typed as a multiplier. Returns null for anything unusable. */
 export function parseFactor(input: string): number | null {
   const trimmed = input.trim()

@@ -213,6 +213,24 @@
     "apply": "Apply",
     "reset": "Reset to ×1"
   },
+  "AddToShoppingList": {
+    "buttonLabel": "Add {count, plural, one {# ingredient} other {# ingredients}} to the shopping list",
+    "title": "Add to shopping list",
+    "description": "Edit the lines before they go on the list. Untick what you already have.",
+    "loading": "Loading your shopping list…",
+    "listUnavailable": "Couldn't load your shopping list. Try again when you're online.",
+    "selectAll": "Select all",
+    "invert": "Invert",
+    "addLine": "Add \"{text}\"",
+    "editLine": "Shopping list line",
+    "alreadyOnList": "Already on the list",
+    "similarTo": "Similar to: {text}",
+    "cancel": "Cancel",
+    "add": "Add {count, plural, one {# item} other {# items}}",
+    "added": "{count, plural, one {Added # item} other {Added # items}}",
+    "viewList": "View list",
+    "failed": "Couldn't add to the shopping list"
+  },
   "ShareDialog": {
     "title": "Share: {title}",
     "urlCopied": "URL copied to clipboard",

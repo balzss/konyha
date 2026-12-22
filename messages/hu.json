@@ -213,6 +213,24 @@
     "apply": "Alkalmaz",
     "reset": "Vissza ×1-re"
   },
+  "AddToShoppingList": {
+    "buttonLabel": "{count, plural, one {# hozzávaló} other {# hozzávaló}} hozzáadása a bevásárló listához",
+    "title": "Hozzáadás a bevásárló listához",
+    "description": "Szerkeszd a sorokat, mielőtt felkerülnek a listára. Vedd ki a pipát, amiből van otthon.",
+    "loading": "Bevásárló lista betöltése…",
+    "listUnavailable": "Nem sikerült betölteni a bevásárló listát. Próbáld újra, ha online vagy.",
+    "selectAll": "Összes kijelölése",
+    "invert": "Fordítva",
+    "addLine": "„{text}” hozzáadása",
+    "editLine": "Bevásárló lista sora",
+    "alreadyOnList": "Már a listán van",
+    "similarTo": "Hasonló: {text}",
+    "cancel": "Mégse",
+    "add": "{count, plural, one {# tétel} other {# tétel}} hozzáadása",
+    "added": "{count, plural, one {# tétel hozzáadva} other {# tétel hozzáadva}}",
+    "viewList": "Lista megnyitása",
+    "failed": "Nem sikerült hozzáadni a bevásárló listához"
+  },
   "ShareDialog": {
     "title": "Megosztás: {title}",
     "urlCopied": "Az URL a vágólapra másolva",

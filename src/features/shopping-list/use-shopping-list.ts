@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import { appendToList } from './lib/append-to-list'
 import {
   clearPendingShoppingList,
   loadPendingShoppingList,
@@ -10,6 +11,10 @@ import {
 import type { ShoppingListItem } from '@shared/types'
 
 const MUTATION_KEY = ['shoppingList']
+
+// A list the server hasn't confirmed yet is newer than anything it holds, so it wins
+const fetchShoppingList = async () =>
+  (await loadPendingShoppingList()) ?? api<ShoppingListItem[]>('/api/shopping-list')
 
 /**
  * Hook to fetch shopping list items. The list is only readable in edit mode.
@@ -23,9 +28,7 @@ export const useShoppingList = ({ poll = false }: { poll?: boolean } = {}) => {
     errorUpdateCount,
   } = useQuery({
     queryKey: ['shoppingList'],
-    // A list the server hasn't confirmed yet is newer than anything it holds, so it wins
-    queryFn: async () =>
-      (await loadPendingShoppingList()) ?? api<ShoppingListItem[]>('/api/shopping-list'),
+    queryFn: fetchShoppingList,
     enabled: editor,
     refetchInterval: poll ? 5_000 : false,
   })
@@ -93,14 +96,28 @@ export const useShoppingListMutations = () => {
     select: (mutation) => mutation.state.failureCount > 0,
   }).some(Boolean)
 
+  const saveShoppingList = (items: ShoppingListItem[]) =>
+    savePendingShoppingList(items).then(async () => {
+      // A refetch that started before this save would bring back the old list and overwrite the edit on screen
+      await queryClient.cancelQueries({ queryKey: MUTATION_KEY })
+      queryClient.setQueryData(MUTATION_KEY, items)
+      mutate(items)
+    })
+
   return {
-    saveShoppingList: (items: ShoppingListItem[]) =>
-      void savePendingShoppingList(items).then(async () => {
-        // A refetch that started before this save would bring back the old list and overwrite the edit on screen
-        await queryClient.cancelQueries({ queryKey: MUTATION_KEY })
-        queryClient.setQueryData(MUTATION_KEY, items)
-        mutate(items)
-      }),
+    saveShoppingList: (items: ShoppingListItem[]) => void saveShoppingList(items),
+    /**
+     * Puts new unchecked items at the end of the open ones, on top of the latest list. Offline it
+     * builds on the last list seen. Returns false when there is no list to build on.
+     */
+    addShoppingItems: async (texts: string[]) => {
+      const latest = await queryClient
+        .fetchQuery({ queryKey: MUTATION_KEY, queryFn: fetchShoppingList, staleTime: 0 })
+        .catch(() => queryClient.getQueryData<ShoppingListItem[]>(MUTATION_KEY))
+      if (!latest) return false
+      await saveShoppingList(appendToList(latest, texts))
+      return true
+    },
     /** True when a save has failed and hasn't reached the server yet, including a failure that won't be retried. */
     unsynced: retrying || isError,
   }
