@@ -2,7 +2,7 @@
 
 Goal: let other people run Konyha on their own server (Docker, Node, SQLite) without Cloudflare. Docker is the primary, documented path. Cloudflare Workers stays a supported, optional deploy target, and nothing in the docs or defaults should present it as the default. Nothing here is implemented yet.
 
-Users, ownership and the `local` accounts mode are in [multi-user-plan.md](multi-user-plan.md). A no-backend `client` mode, which doubles as the GitHub Pages demo, is the last section of this file.
+Users, ownership and the `local` accounts mode are in [multi-user-plan.md](multi-user-plan.md). A no-backend `client` mode, which doubles as the GitHub Pages demo, and the project site that hosts it are the last two sections of this file.
 
 Estimated size: 400 to 500 lines added or touched across about 15 files for the Node target with `cloudflare-access` and `none` (steps 1 to 4, 6, 7). The earlier 600 to 900 line estimate assumed a single shared password. Accounts, ownership and the other auth modes are sized separately, in the multi-user plan and step 5 below.
 
@@ -81,10 +81,42 @@ Until it ships, add README screenshots or a short GIF plus a link to the live si
 - **Shared origin.** Every site under `user.github.io` shares one origin, so another project on the same account could read the IndexedDB data. Namespace the database name, and note in the docs that a custom domain avoids the overlap.
 - **Build.** A compile-time flag, `VITE_MODE=client`, not an `AUTH_MODE` env var, because there's no server to read one. Check the PWA and service worker config in `vite.config.ts` so a cached shell can't conflict with the real app on a shared origin.
 
-**Demo variant.** The same build with seed data from `db/seed.sql` on first load, a banner saying changes stay in the visitor's browser, and a "reset demo" button. The GitHub Actions workflow builds with the flag and publishes to Pages.
+**Demo variant.** The same build with seed data from `db/seed.sql` on first load, a banner saying changes stay in the visitor's browser, and a "reset demo" button. The GitHub Actions workflow builds with the flag and publishes to Pages, under `/demo/` of the project site (see the next section).
 
 **Guards.** Run the shared worker suites against `sql.js` as well as `better-sqlite3`, and build client mode in CI, so the browser database can't drift from the server one.
 
 **Size.** About 200 to 350 lines on top of the plan. The WASM bundle adds roughly 1 MB.
 
 **Check first.** The seed data is published with the demo. Confirm `db/seed-data.json` has only recipes you're happy to make public.
+
+## Project site (landing page, docs and demo on GitHub Pages)
+
+One Pages deployment holds the landing page, the user docs and the demo. They are two separate builds, published as one artifact:
+
+| Path | Content | Built from |
+|---|---|---|
+| `/` | Landing page: hero, feature list, screenshots, links to GitHub and the demo | `site/` |
+| `/docs/...` | Getting started, Docker install, auth modes, static hosting, Cloudflare | `site/` |
+| `/manifesto` | Manifesto (optional) | `site/` |
+| `/demo/` | Client-mode demo app | the main app, `VITE_MODE=client` |
+
+**Site.** `site/` is an Astro Starlight project, separate from the app, so marketing and docs routes don't enter `src/` or its layering rules. Starlight gives docs, search, sidebar and dark mode, and the landing page uses its splash template. User docs live in `site/src/content/docs/`. The `docs/` folder keeps the internal plans. The README deploy section (step 9) shrinks to a short summary and a link to the docs.
+
+**Demo changes.** These are the app-side changes the demo needs on a shared origin:
+- `createBrowserRouter` in `src/app/router.tsx` has no `basename`. Pass `import.meta.env.BASE_URL` and build with `--base /<repo>/demo/`. Use `createHashRouter` in the client build, so deep links survive a refresh without a `404.html` copy. Revisit this if shareable `/demo/r/<id>` links matter.
+- Turn off `VitePWA` and the `cloudflare()` plugin when `VITE_MODE=client`. The service worker's `start_url: '/'` and `navigateFallback` would otherwise take over the whole site scope.
+- Seed the demo with synthetic recipes only. See "Check first" above.
+
+**Workflow.** A `pages.yml`, separate from `ci.yml`, runs on push to `main` or on release tags:
+1. Build `site/` into `site/dist`.
+2. Build the demo with `VITE_MODE=client` and `--base /<repo>/demo/`.
+3. Copy the demo output into `site/dist/demo`.
+4. Upload with `actions/upload-pages-artifact` and deploy with `actions/deploy-pages`.
+
+Set the repository's Pages source to "GitHub Actions". Pushing to `main` still deploys the live Cloudflare site separately, and this workflow only touches Pages. With a custom domain, the base paths become `/` and `/demo/` and nothing else changes.
+
+**Screenshots.** A Playwright script drives the demo build with the seed data and writes light and dark PNGs to `site/public/screenshots/`. Commit the output and re-run the script on a release, not on every push. The README reuses the same images.
+
+**Order.** The landing page and docs don't depend on client mode. Ship them first with the demo link marked "coming soon", then add `/demo/` to the workflow once client mode builds.
+
+**Open questions.** Starlight or hand-built Astro (Starlight unless the landing page needs a very custom look). Hash routing or a `404.html` copy for the demo. Whether the manifesto is part of the first version.
