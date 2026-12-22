@@ -14,6 +14,8 @@ type TagEditorProps = {
   onTagChange: (tags: Tag[]) => void
   label: string
   buttonLabel: string
+  /** Title read out for the phone dialog. Defaults to the button label. */
+  dialogTitle?: string
   className?: string
   /** Allow creating new tags (only on new recipe form). */
   allowCreate?: boolean
@@ -26,6 +28,7 @@ export function TagEditor({
   onTagChange,
   label,
   buttonLabel,
+  dialogTitle,
   className,
   allowCreate = false,
   fullWidthButton = false,
@@ -68,6 +71,7 @@ export function TagEditor({
           selectedIds={selectedIds}
           onPick={(tag) => onTagChange(sortTags([...tagsRef.current, tag]))}
           buttonLabel={buttonLabel}
+          dialogTitle={dialogTitle}
           allowCreate={allowCreate}
           fullWidth={fullWidthButton}
         />

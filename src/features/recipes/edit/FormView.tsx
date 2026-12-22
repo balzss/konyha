@@ -230,6 +230,7 @@ export function FormView({
             <TagEditor
               label={t('tags')}
               buttonLabel={t('addTag')}
+              dialogTitle={t('addTagTitle')}
               tags={field.value}
               onTagChange={field.onChange}
               allowCreate
@@ -265,7 +266,7 @@ export function FormView({
             <SortableList
               // Notes are optional, so an empty list shows only the add button
               label={field.value.length > 0 ? t('notes') : undefined}
-              addItemLabel={t(field.value.length === 0 ? 'addNote' : 'addAnotherNote')}
+              addItemLabel={t('addNote')}
               flushWhenEmpty
               items={field.value}
               onItemsChange={field.onChange}

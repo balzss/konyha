@@ -31,6 +31,8 @@ type TagPickerProps = {
   selectedIds: ReadonlySet<string>
   onPick: (tag: Tag) => void
   buttonLabel: string
+  /** Title read out for the phone dialog. Defaults to the button label. */
+  dialogTitle?: string
   allowCreate: boolean
   /** Render as a full-width ghost row like the add buttons in the recipe form. */
   fullWidth?: boolean
@@ -43,6 +45,7 @@ export function TagPicker({
   selectedIds,
   onPick,
   buttonLabel,
+  dialogTitle,
   allowCreate,
   fullWidth = false,
 }: TagPickerProps) {
@@ -187,7 +190,9 @@ export function TagPicker({
       <ResponsiveDialog open={open} onOpenChange={handleOpenChange}>
         <ResponsiveDialogTrigger asChild>{trigger}</ResponsiveDialogTrigger>
         <ResponsiveDialogContent onCloseAutoFocus={handleClosed}>
-          <ResponsiveDialogTitle className="sr-only">{buttonLabel}</ResponsiveDialogTitle>
+          <ResponsiveDialogTitle className="sr-only">
+            {dialogTitle ?? buttonLabel}
+          </ResponsiveDialogTitle>
           {command}
         </ResponsiveDialogContent>
       </ResponsiveDialog>
