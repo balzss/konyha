@@ -105,7 +105,13 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
       }
     >
       <PageLayout>
-        <RecipeHeader recipe={recipe} factor={factor} separator={separator} titleRef={setTitleEl} />
+        <RecipeHeader
+          recipe={recipe}
+          factor={factor}
+          separator={separator}
+          onOpenScale={() => setScaleOpen(true)}
+          titleRef={setTitleEl}
+        />
         <IngredientList
           groups={recipe.ingredients ?? []}
           factor={factor}

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useTranslations } from 'use-intl'
 import { Users, Timer } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { RecipeStatusBadge } from '@/features/recipes/components/RecipeStatusBadge'
@@ -10,11 +11,20 @@ type RecipeHeaderProps = {
   recipe: Recipe
   factor: number
   separator: ',' | '.'
+  /** Opens the dialog that scales the amounts */
+  onOpenScale: () => void
   /** Lets the page watch when the title scrolls out of view */
   titleRef: (element: HTMLHeadingElement | null) => void
 }
 
-export function RecipeHeader({ recipe, factor, separator, titleRef }: RecipeHeaderProps) {
+export function RecipeHeader({
+  recipe,
+  factor,
+  separator,
+  onOpenScale,
+  titleRef,
+}: RecipeHeaderProps) {
+  const t = useTranslations('RecipeView')
   const formatTotalTime = useFormatTotalTime()
 
   return (
@@ -25,12 +35,17 @@ export function RecipeHeader({ recipe, factor, separator, titleRef }: RecipeHead
       <div className="text-muted-foreground flex gap-4">
         <RecipeStatusBadge status={recipe.status} />
         {recipe.yield && (
-          <div className="flex gap-1 items-center">
+          <button
+            type="button"
+            onClick={onOpenScale}
+            aria-label={`${t('adjustAmounts')}: ${recipe.yield}`}
+            className="flex gap-1 items-center transition-colors hover:text-foreground"
+          >
             <Users size="1rem" />{' '}
             <span>
               <ScaledText text={recipe.yield} factor={factor} separator={separator} />
             </span>
-          </div>
+          </button>
         )}
         {formatTotalTime(recipe.totalTime) && (
           <div className="flex gap-1 items-center">
