@@ -1,6 +1,6 @@
 # Improvements plan
 
-Three changes are open. Add ingredients to the shopping list serves the core use: cook from a recipe on a phone and pass it on to the shopping list. It builds on the shopping list's offline save, which already exists. Optional features keeps the interface small, and the knowledge base is a new editor-only area that depends on it. Build the toggles first, so the knowledge base ships as a feature that starts off.
+Two changes are open. Optional features keeps the interface small, and the knowledge base is a new editor-only area that depends on it. Build the toggles first, so the knowledge base ships as a feature that starts off. Add ingredients to the shopping list is built and described at the end of this file.
 
 ## Optional features
 
@@ -14,7 +14,7 @@ Non-essential, editor-only areas can be switched on and off in settings, so the 
 - **What changes when a feature is off:**
   - `AppSidebar` and `BottomNav` drop the entry. Both call `useIdeas` and `useShoppingList` for badge counts today, so those calls move into the entry that renders, or take an `enabled` option, so a disabled feature makes no request.
   - The routes in `router.tsx` render `NotFoundPage` for a disabled feature, so old bookmarks don't land on an empty page.
-  - Entry points inside other features follow the flag: the recipe page's "Add to shopping list" menu item, and anything in the recipe edit and view code that creates or shows ideas.
+  - Entry points inside other features follow the flag: the add-to-list button in the recipe page's ingredients heading, and anything in the recipe edit and view code that creates or shows ideas.
   - Export and import still carry the data for every feature, on or off.
 - **Settings UI.** A "Features" section in `SettingsPage` with one switch and a one-line description per feature. Switching is instant and saved through `useUpdateConfig`. The section is editor-only, like the rest of settings.
 - **Tests.** Defaults and config round trip in `test/worker/`. Component tests for the sidebar and bottom nav with each flag off, and for a disabled route.
@@ -43,18 +43,19 @@ A place for cooking facts that aren't recipes: the water-to-rice ratio that work
 
 ## Add ingredients to the shopping list
 
-The shopping list and the recipes don't know about each other. Building a list from a recipe means retyping its ingredients.
+Built. Cooking from a recipe and building a shopping list used to mean retyping ingredients.
 
-- Editor only, like the list itself: an "Add to shopping list" item in the recipe page's ⋮ menu.
-- It opens a `ResponsiveDialog` (a drawer on phones) listing the ingredients, grouped like on the page, all ticked. The cook unticks what they already have and taps "Add N items".
-- Don't reuse the checkboxes on the recipe page. They mean "done" while cooking, and giving them a second meaning would muddle both.
-- Amounts follow the current scale factor.
-- Lines already on the list (same text, ignoring case and accents) start unticked and are marked as already on the list.
-- **Optional:** lines without a leading amount, like "salt to taste", start unticked, since people usually have them. `scale-quantity.ts` already finds the amount.
-- New items go to the end of the unchecked part of the list, through `useShoppingListMutations` in `use-shopping-list.ts`, so this works offline too. When online, fetch the list first so a change from another device isn't overwritten.
-- Toast: "Added 7 items", with a link to the list.
+- **Select.** The ingredient checkboxes on the recipe page double as the selection. Once the editor ticks a line, a ghost icon button (shopping cart and the count) appears in the Ingredients heading row, next to the ×factor reset. One button covers every group. It's editor-only, and its tooltip and label say "Add N ingredients to the shopping list".
+- **Review.** The button opens a `ResponsiveDialog` (a drawer on phones) with the lines grouped like the page. Ticked lines start selected, each line is editable, and the header has Select all and Invert. Invert covers "I have these, add the rest". The footer says "Add N items".
+- **Amounts.** Lines go in as written, scaled by the current factor. Ingredient lines are free text, so there is no unit parsing and nothing is stripped. Trim a line in the review sheet when the amount is pointless.
+- **Duplicates.** Both checks ignore case and accents and use no word lists, so they work in any language written with letters.
+  - Same name: after dropping the amount, text in parentheses and anything after a comma, the line equals a list item. It's labelled "Already on the list" and starts unticked.
+  - Similar: every word of the shorter line (3 letters or more, split on non-letters, so `1kg` and `1 kg` are alike) appears in the longer one. It's labelled "Similar to: item" and keeps its tick.
+  - Misses: word endings (`tojás` and `tojások`) and synonyms don't match.
+- **Saving.** The latest list is fetched first, so a change from another device isn't overwritten. New items go after the open ones and before the checked ones, through `useShoppingListMutations`, so it works offline. A toast says "Added N items" with a "View list" action, and the ticks clear.
+- **Code.** `features/recipes/components/AddToShoppingList.tsx`, `features/recipes/lib/ingredient-name.ts` and `shopping-rows.ts`, `features/shopping-list/lib/append-to-list.ts`, and `addShoppingItems` in `use-shopping-list.ts`. No worker or migration change.
+- **Known quirk.** The ticks also strike a line through, as "done" while cooking. The cart button's appearance is the only sign that ticks double as the selection. Add a separate select mode if that proves confusing.
 
 **Later, if it proves useful:** store which recipe each item came from (a nullable `recipe_id` on `shopping_list`, in a new migration) and show the recipe name under the item.
 
 **Not planned:** merging quantities, like adding "2 eggs" and "3 eggs" into "5 eggs". Parsing units from free text in two languages isn't worth the effort.
-
