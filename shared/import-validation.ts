@@ -181,6 +181,28 @@ export function normalizeImportData(data: any): DatabaseSchema {
               typeof idea.createdAt === 'string' ? idea.createdAt : new Date().toISOString(),
           }))
       : [],
+    // Files from before the knowledge base existed have none. Entries without an id and a title are dropped.
+    knowledge: Array.isArray(data.knowledge)
+      ? data.knowledge
+          .filter(
+            (entry: any) =>
+              typeof entry?.id === 'string' &&
+              typeof entry?.title === 'string' &&
+              entry.title !== ''
+          )
+          .map((entry: any) => {
+            const createdAt =
+              typeof entry.createdAt === 'string' ? entry.createdAt : new Date().toISOString()
+            return {
+              id: entry.id,
+              title: entry.title,
+              keywords: typeof entry.keywords === 'string' ? entry.keywords : '',
+              body: typeof entry.body === 'string' ? entry.body : '',
+              createdAt,
+              updatedAt: typeof entry.updatedAt === 'string' ? entry.updatedAt : createdAt,
+            }
+          })
+      : [],
   }
 }
 
@@ -213,6 +235,15 @@ export function validateUniqueIds(data: DatabaseSchema): { valid: boolean; error
       return { valid: false, error: `Duplicate idea ID: ${idea.id}` }
     }
     ideaIds.add(idea.id)
+  }
+
+  // Check knowledge entry ID uniqueness
+  const entryIds = new Set<string>()
+  for (const entry of data.knowledge) {
+    if (entryIds.has(entry.id)) {
+      return { valid: false, error: `Duplicate knowledge entry ID: ${entry.id}` }
+    }
+    entryIds.add(entry.id)
   }
 
   return { valid: true }

@@ -1,4 +1,5 @@
 import type { Recipe } from '@shared/types'
+import { normalize, searchWords } from '@/lib/search'
 
 export type ContentMatchKind = 'ingredient' | 'instruction' | 'note'
 
@@ -13,14 +14,6 @@ export type SearchResults = {
   /** Recipes whose title doesn't match but whose ingredients, instructions or notes do */
   contentMatches: Array<{ recipe: Recipe; matches: ContentMatch[] }>
 }
-
-// Regex to strip diacritical marks for accent-insensitive search
-const diacriticsRegex = /[̀-ͯ]/g
-export const normalize = (str: string) =>
-  str.toLowerCase().normalize('NFD').replace(diacriticsRegex, '')
-
-/** The normalized words of a query. A recipe matches when it contains every one of them. */
-export const searchWords = (query: string) => normalize(query).split(/\s+/).filter(Boolean)
 
 /**
  * The lines that show why a recipe matched: the line with the most query words first,

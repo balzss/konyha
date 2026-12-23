@@ -53,7 +53,7 @@ export type SortOption =
   | 'time-desc'
 
 /** Parts of the interface the editor can switch off. Recipes, tags, settings and export are always on. */
-export const FEATURE_KEYS = ['shoppingList', 'ideas', 'archive'] as const
+export const FEATURE_KEYS = ['shoppingList', 'ideas', 'archive', 'knowledge'] as const
 export type FeatureKey = (typeof FEATURE_KEYS)[number]
 export type Features = Record<FeatureKey, boolean>
 
@@ -61,6 +61,7 @@ export const DEFAULT_FEATURES: Features = {
   shoppingList: true,
   ideas: true,
   archive: true,
+  knowledge: false,
 }
 
 export type UserConfig = {
@@ -86,6 +87,22 @@ export type Idea = {
   createdAt: string
 }
 
+export const KNOWLEDGE_TITLE_MAX_LENGTH = 200
+export const KNOWLEDGE_KEYWORDS_MAX_LENGTH = 200
+export const KNOWLEDGE_BODY_MAX_LENGTH = 20000
+
+/** A cooking fact that isn't a recipe. Editor-only. */
+export type KnowledgeEntry = {
+  id: string
+  title: string
+  /** Free text, comma separated. Only used by search. */
+  keywords: string
+  /** Plain text with a few formatting rules, see KnowledgeBody */
+  body: string
+  createdAt: string
+  updatedAt: string
+}
+
 /** Router state on the editor page of a recipe that was just made from an idea. Lets Close undo it. */
 export type FromIdeaState = { fromIdea: { idea: Idea; index: number } }
 
@@ -95,4 +112,5 @@ export type DatabaseSchema = {
   userConfig: UserConfig
   shoppingList: ShoppingListItem[]
   ideas: Idea[]
+  knowledge: KnowledgeEntry[]
 }

@@ -9,6 +9,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import type { FeatureKey } from '@shared/types'
 import { featureNav } from './feature-nav'
+import { isDetailPage } from './detail-page'
 
 type NavItem = {
   href: string
@@ -27,9 +28,9 @@ export function BottomNav() {
   const features = useFeatures()
   const { pathname } = useLocation()
 
-  // Groceries, ideas and new recipe are private to the editor. Recipe pages are detail pages:
-  // they close with the X in the top bar instead.
-  if (!isMobile || !editor || pathname.startsWith('/r/')) return null
+  // Groceries, ideas and new recipe are private to the editor. Recipe and knowledge entry pages
+  // are detail pages: they close with the arrow or X in the top bar instead.
+  if (!isMobile || !editor || isDetailPage(pathname)) return null
 
   const featureItems = Object.entries(featureNav)
     .flatMap(([key, { path, bottomNav }]) =>

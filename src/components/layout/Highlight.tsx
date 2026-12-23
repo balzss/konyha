@@ -1,5 +1,5 @@
 import React from 'react'
-import { highlightSegments } from '@/features/recipes/lib/highlight'
+import { highlightSegments } from '@/lib/highlight'
 
 type HighlightProps = {
   text: string

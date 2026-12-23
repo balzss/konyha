@@ -459,6 +459,99 @@ describe('shopping list', () => {
   })
 })
 
+describe('knowledge', () => {
+  type Entry = {
+    id: string
+    title: string
+    keywords: string
+    body: string
+    createdAt: string
+    updatedAt: string
+  }
+  const send = (path: string, method: string, json?: unknown) => asEditor(path, { method, json })
+  const createEntry = async (json: Record<string, unknown> = {}) => {
+    const response = await send('/api/knowledge', 'POST', {
+      title: 'Potatoes',
+      keywords: 'burgonya',
+      body: '# Types',
+      ...json,
+    })
+    expect(response.status).toBe(201)
+    return (await response.json()) as Entry
+  }
+
+  it('creates, reads, updates and deletes an entry', async () => {
+    const entry = await createEntry({ title: '  Rice  ', keywords: ' rizs ' })
+    expect(entry).toMatchObject({ title: 'Rice', keywords: 'rizs', body: '# Types' })
+
+    const fetched = await (await asEditor(`/api/knowledge/${entry.id}`)).json()
+    expect(fetched).toEqual(entry)
+
+    const updated = (await (
+      await send(`/api/knowledge/${entry.id}`, 'PUT', {
+        title: 'Rice ratio',
+        keywords: '',
+        body: '1:2',
+      })
+    ).json()) as Entry
+    expect(updated).toMatchObject({ title: 'Rice ratio', keywords: '', body: '1:2' })
+    expect(updated.createdAt).toBe(entry.createdAt)
+
+    expect((await send(`/api/knowledge/${entry.id}`, 'DELETE')).status).toBe(200)
+    expect((await asEditor(`/api/knowledge/${entry.id}`)).status).toBe(404)
+    expect((await send(`/api/knowledge/${entry.id}`, 'DELETE')).status).toBe(404)
+    expect(
+      (await send(`/api/knowledge/${entry.id}`, 'PUT', { title: 'x', keywords: '', body: '' }))
+        .status
+    ).toBe(404)
+  })
+
+  it('lists the most recently edited entry first', async () => {
+    const first = await createEntry({ title: 'First edited' })
+    const second = await createEntry({ title: 'Second edited' })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await send(`/api/knowledge/${first.id}`, 'PUT', {
+      title: 'First edited',
+      keywords: '',
+      body: 'x',
+    })
+
+    const ids = ((await (await asEditor('/api/knowledge')).json()) as Entry[]).map((e) => e.id)
+    expect(ids.indexOf(first.id)).toBeLessThan(ids.indexOf(second.id))
+  })
+
+  it('enforces the length limits', async () => {
+    const rejected = async (json: Record<string, unknown>) =>
+      (await send('/api/knowledge', 'POST', { title: 'ok', keywords: '', body: '', ...json }))
+        .status
+    expect(await rejected({ title: '   ' })).toBe(400)
+    expect(await rejected({ title: 'a'.repeat(201) })).toBe(400)
+    expect(await rejected({ keywords: 'a'.repeat(201) })).toBe(400)
+    expect(await rejected({ body: 'a'.repeat(20001) })).toBe(400)
+    expect(await rejected({ title: 'a'.repeat(200), keywords: 'a'.repeat(200) })).toBe(201)
+  })
+
+  it('round-trips entries with their keywords through export and import', async () => {
+    const entry = await createEntry({ title: 'Roundtrip entry', keywords: 'kulcsszó' })
+    const exported = await (await asEditor('/api/export')).json()
+    expect((exported as { knowledge: Entry[] }).knowledge).toContainEqual(entry)
+
+    await send('/api/knowledge/' + entry.id, 'DELETE')
+    expect((await asEditor('/api/import', { method: 'POST', json: exported })).status).toBe(200)
+    expect(await (await asEditor('/api/export')).json()).toEqual(exported)
+  })
+
+  it('accepts an import file without entries and clears the existing ones', async () => {
+    await createEntry({ title: 'Gone after import' })
+    const response = await asEditor('/api/import', {
+      method: 'POST',
+      json: { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } },
+    })
+    expect(response.status).toBe(200)
+    expect(await (await asEditor('/api/knowledge')).json()).toEqual([])
+  })
+})
+
 describe('import and export', () => {
   it('round-trips the library', async () => {
     const tag = await createTag('roundtrip')

@@ -48,6 +48,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
       queryClient.invalidateQueries({ queryKey: ['userConfig'] })
       queryClient.invalidateQueries({ queryKey: ['shoppingList'] })
       queryClient.invalidateQueries({ queryKey: ['ideas'] })
+      queryClient.invalidateQueries({ queryKey: ['knowledge'] })
     },
     onError: (error: unknown) => {
       const msg = error instanceof Error ? error.message : t('unknownError')

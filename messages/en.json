@@ -9,7 +9,8 @@
     "new-recipe-button": "New recipe",
     "unsaved-draft": "Unsaved draft",
     "github": "GitHub",
-    "ideas": "Ideas"
+    "ideas": "Ideas",
+    "knowledge": "Knowledge"
   },
   "TagActions": {
     "renameTag": "Rename tag",
@@ -59,6 +60,8 @@
     "feature_shoppingListDescription": "The groceries page, its entry in the menu and the add to shopping list button on recipes.",
     "feature_ideas": "Ideas",
     "feature_ideasDescription": "A list of recipes worth developing someday.",
+    "feature_knowledge": "Knowledge",
+    "feature_knowledgeDescription": "A private place for cooking facts that aren't recipes, like rice ratios and resting times.",
     "feature_archive": "Archive",
     "feature_archiveDescription": "Put recipes away without deleting them. Archived recipes can't be reached while this is off."
   },
@@ -296,6 +299,34 @@
     "developTitle": "Turn \"{title}\" into a recipe?",
     "developDescription": "This creates a draft recipe from the idea and takes it off this list. Closing the editor before you save changes puts the idea back.",
     "undone": "Idea put back on the list"
+  },
+  "KnowledgePage": {
+    "title": "Knowledge",
+    "searchLabel": "Search entries",
+    "searchPlaceholder": "Search the knowledge base",
+    "newEntry": "New entry",
+    "emptyTitle": "No entries yet",
+    "emptyDescription": "Keep cooking facts here, like the water for your rice pot or how long a steak rests.",
+    "loadFailedTitle": "Could not load the entries",
+    "loadFailedDescription": "Check your connection and reload the page.",
+    "noResultsTitle": "Nothing found",
+    "noResultsDescription": "No entry matches that search.",
+    "keywordMatch": "Keyword: {keywords}",
+    "titleLabel": "Title",
+    "keywordsLabel": "Keywords",
+    "keywordsPlaceholder": "Other words that should find this entry, separated by commas",
+    "bodyLabel": "Text",
+    "formattingHint": "Formatting: # heading, ## smaller heading, - or * for a bullet list, 1. for a numbered list. Web addresses become links. Blank lines separate paragraphs.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit entry",
+    "delete": "Delete entry",
+    "moreOptions": "More options",
+    "saveFailed": "Could not save the entry. Try again.",
+    "deleteFailed": "Could not delete the entry. Try again.",
+    "untitled": "New entry",
+    "notFoundTitle": "Entry not found",
+    "notFoundDescription": "It may have been deleted."
   },
   "YieldDialog": {
     "setYield": "Set yield",

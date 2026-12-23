@@ -1,4 +1,4 @@
-import { normalize, searchWords } from './search'
+import { normalize, searchWords } from '@/lib/search'
 
 /**
  * Splits text into segments for highlighting the words of a search query,

@@ -9,7 +9,8 @@
     "new-recipe-button": "Új recept",
     "unsaved-draft": "Mentetlen vázlat",
     "github": "GitHub",
-    "ideas": "Ötletek"
+    "ideas": "Ötletek",
+    "knowledge": "Tudástár"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -59,6 +60,8 @@
     "feature_shoppingListDescription": "A bevásárlólista oldal, a menüpontja és a bevásárlólistához adás gomb a receptekben.",
     "feature_ideas": "Ötletek",
     "feature_ideasDescription": "Receptek listája, amiket egyszer érdemes kidolgozni.",
+    "feature_knowledge": "Tudástár",
+    "feature_knowledgeDescription": "Privát hely a nem recept jellegű főzési tudnivalóknak, például rizsarányoknak és pihentetési időknek.",
     "feature_archive": "Archívum",
     "feature_archiveDescription": "Receptek félretétele törlés nélkül. Kikapcsolva az archivált receptek nem érhetők el."
   },
@@ -296,6 +299,34 @@
     "developTitle": "Receptet készítesz ebből: \"{title}\"?",
     "developDescription": "Az ötletből receptvázlat lesz, és lekerül erről a listáról. Ha mentés előtt bezárod a szerkesztőt, az ötlet visszakerül.",
     "undone": "Az ötlet visszakerült a listára"
+  },
+  "KnowledgePage": {
+    "title": "Tudástár",
+    "searchLabel": "Keresés a bejegyzésekben",
+    "searchPlaceholder": "Keresés a tudástárban",
+    "newEntry": "Új bejegyzés",
+    "emptyTitle": "Még nincs bejegyzés",
+    "emptyDescription": "Itt tarthatod a főzési tudnivalókat, például a rizs vízmennyiségét az edényedhez vagy hogy meddig pihenjen a steak.",
+    "loadFailedTitle": "Nem sikerült betölteni a bejegyzéseket",
+    "loadFailedDescription": "Ellenőrizd a kapcsolatot, és töltsd újra az oldalt.",
+    "noResultsTitle": "Nincs találat",
+    "noResultsDescription": "Egy bejegyzés sem felel meg a keresésnek.",
+    "keywordMatch": "Kulcsszó: {keywords}",
+    "titleLabel": "Cím",
+    "keywordsLabel": "Kulcsszavak",
+    "keywordsPlaceholder": "Vesszővel elválasztott további keresőszavak",
+    "bodyLabel": "Szöveg",
+    "formattingHint": "Formázás: # cím, ## kisebb cím, - vagy * felsoroláshoz, 1. számozott listához. A webcímek hivatkozássá válnak. Az üres sor új bekezdést kezd.",
+    "save": "Mentés",
+    "cancel": "Mégse",
+    "edit": "Bejegyzés szerkesztése",
+    "delete": "Bejegyzés törlése",
+    "moreOptions": "További lehetőségek",
+    "saveFailed": "Nem sikerült menteni a bejegyzést. Próbáld újra.",
+    "deleteFailed": "Nem sikerült törölni a bejegyzést. Próbáld újra.",
+    "untitled": "Új bejegyzés",
+    "notFoundTitle": "A bejegyzés nem található",
+    "notFoundDescription": "Lehet, hogy törölték."
   },
   "YieldDialog": {
     "setYield": "Adag beállítása",

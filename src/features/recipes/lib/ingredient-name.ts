@@ -1,4 +1,4 @@
-import { normalize } from '@/features/recipes/lib/search'
+import { normalize } from '@/lib/search'
 import { stripLeadingAmount } from '@/features/recipes/lib/scale-quantity'
 
 /** Words this short are mostly units ("g", "kg", "dl", "ek") and carry no meaning on their own */

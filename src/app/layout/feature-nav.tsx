@@ -4,6 +4,7 @@ import type { FeatureKey } from '@shared/types'
 import { IdeasNavLink } from '@/features/ideas/IdeasNavLink'
 import { ShoppingListNavLink } from '@/features/shopping-list/ShoppingListNavLink'
 import { ArchiveNavLink } from '@/features/recipes/components/ArchiveNavLink'
+import { KnowledgeNavLink } from '@/features/knowledge/KnowledgeNavLink'
 
 type FeatureNav = {
   /** The page the entry opens, which the sidebar highlights while it is shown */
@@ -30,4 +31,5 @@ export const featureNav: Record<FeatureKey, FeatureNav> = {
     bottomNav: { order: 1, label: 'groceries', icon: <ShoppingCart /> },
   },
   archive: { path: '/archive', SidebarEntry: ArchiveNavLink },
+  knowledge: { path: '/knowledge', SidebarEntry: KnowledgeNavLink },
 }

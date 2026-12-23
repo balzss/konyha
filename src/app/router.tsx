@@ -10,9 +10,12 @@ import {
 import Providers from '@/app/providers/index'
 import HomePage from '@/features/recipes/pages/HomePage'
 import IdeasPage from '@/features/ideas/IdeasPage'
+import KnowledgeEntryPage from '@/features/knowledge/KnowledgeEntryPage'
+import KnowledgePage from '@/features/knowledge/KnowledgePage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import ShoppingListPage from '@/features/shopping-list/ShoppingListPage'
 import { BottomNav } from '@/app/layout/BottomNav'
+import { isDetailPage } from '@/app/layout/detail-page'
 import { FeatureGate } from '@/components/layout/FeatureGate'
 import type { FeatureKey } from '@shared/types'
 import { RecipeRoute } from '@/features/recipes/routes'
@@ -76,10 +79,39 @@ const featureRoutes: Record<FeatureKey, RouteObject> = {
       }
     },
   },
+  knowledge: {
+    path: '/knowledge',
+    children: [
+      {
+        index: true,
+        element: (
+          <FeatureGate feature="knowledge">
+            <KnowledgePage />
+          </FeatureGate>
+        ),
+      },
+      {
+        path: 'new',
+        element: (
+          <FeatureGate feature="knowledge">
+            <KnowledgeEntryPage />
+          </FeatureGate>
+        ),
+      },
+      {
+        path: ':id',
+        element: (
+          <FeatureGate feature="knowledge">
+            <KnowledgeEntryPage />
+          </FeatureGate>
+        ),
+      },
+    ],
+  },
 }
 
 // Tells globals.css which view transition animation to play for the page that is opening
-const pageKind = (pathname: string) => (pathname.startsWith('/r/') ? 'recipe' : 'list')
+const pageKind = (pathname: string) => (isDetailPage(pathname) ? 'detail' : 'list')
 
 function Root() {
   const { pathname } = useLocation()

@@ -12,4 +12,5 @@ export {
   undevelopIdea,
   updateIdea,
 } from './ideas'
+export { createEntry, deleteEntry, getEntry, listEntries, updateEntry } from './knowledge'
 export { exportAll, importAll } from './transfer'

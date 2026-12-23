@@ -81,6 +81,9 @@ describe('access rules', () => {
       ['DELETE', '/api/tags/abc'],
       ['PATCH', '/api/config', { language: 'hu' }],
       ['PUT', '/api/shopping-list', []],
+      ['POST', '/api/knowledge', { title: 'x', keywords: '', body: '' }],
+      ['PUT', '/api/knowledge/abc', { title: 'x', keywords: '', body: '' }],
+      ['DELETE', '/api/knowledge/abc'],
       ['POST', '/api/import', {}],
     ]
     for (const [method, path, json] of writes) {
@@ -89,8 +92,11 @@ describe('access rules', () => {
     }
   })
 
-  it('keeps the shopping list and export private', async () => {
+  it('keeps the shopping list, knowledge base and export private', async () => {
     expect((await call('/api/shopping-list')).status).toBe(401)
+    expect((await call('/api/knowledge')).status).toBe(401)
+    expect((await call('/api/knowledge/abc')).status).toBe(401)
+    expect((await asEditor('/api/knowledge')).status).toBe(200)
     expect((await call('/api/export')).status).toBe(401)
     expect((await asEditor('/api/shopping-list')).status).toBe(200)
     expect((await asEditor('/api/export')).status).toBe(200)

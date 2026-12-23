@@ -98,3 +98,50 @@ describe('normalizeImportData ideas', () => {
     expect(validateUniqueIds(data).valid).toBe(false)
   })
 })
+
+describe('normalizeImportData knowledge', () => {
+  const entry = {
+    id: 'k1',
+    title: 'Potatoes',
+    keywords: 'burgonya',
+    body: '# Types',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-02-01T00:00:00.000Z',
+  }
+
+  it('gives files from before the knowledge base existed an empty list', () => {
+    expect(normalizeImportData(library({})).knowledge).toEqual([])
+  })
+
+  it('keeps well-formed entries in order', () => {
+    const data = { ...library({}), knowledge: [entry, { ...entry, id: 'k2', title: 'Rice' }] }
+    expect(normalizeImportData(data).knowledge.map((e) => e.title)).toEqual(['Potatoes', 'Rice'])
+  })
+
+  it('fills in missing text and dates, and drops entries without an id or title', () => {
+    const data = {
+      ...library({}),
+      knowledge: [
+        { id: 'k1', title: 'Bare', createdAt: entry.createdAt },
+        { ...entry, id: 'k2', title: '' },
+        { title: 'x' },
+      ],
+    }
+    const { knowledge } = normalizeImportData(data)
+    expect(knowledge).toEqual([
+      {
+        id: 'k1',
+        title: 'Bare',
+        keywords: '',
+        body: '',
+        createdAt: entry.createdAt,
+        updatedAt: entry.createdAt,
+      },
+    ])
+  })
+
+  it('rejects duplicate entry ids', () => {
+    const data = normalizeImportData({ ...library({}), knowledge: [entry, entry] })
+    expect(validateUniqueIds(data).valid).toBe(false)
+  })
+})

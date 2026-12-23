@@ -5,14 +5,16 @@ import { listTags } from './tags'
 import { configStatements, getConfig } from './config'
 import { getShoppingList, shoppingListStatements } from './shopping-list'
 import { ideaStatements, listIdeas } from './ideas'
+import { knowledgeStatements, listEntries } from './knowledge'
 
 export async function exportAll(db: D1Database): Promise<DatabaseSchema> {
-  const [recipes, tags, userConfig, shoppingList, ideas] = await Promise.all([
+  const [recipes, tags, userConfig, shoppingList, ideas, knowledge] = await Promise.all([
     listRecipes(db),
     listTags(db),
     getConfig(db),
     getShoppingList(db),
     listIdeas(db),
+    listEntries(db),
   ])
   // The client types dates as Date, but they cross the wire as ISO strings.
   return {
@@ -21,6 +23,7 @@ export async function exportAll(db: D1Database): Promise<DatabaseSchema> {
     userConfig,
     shoppingList,
     ideas,
+    knowledge,
   }
 }
 
@@ -48,6 +51,7 @@ export async function importAll(db: D1Database, data: DatabaseSchema): Promise<v
     ...configStatements(db, data.userConfig),
     ...shoppingListStatements(db, data.shoppingList ?? []),
     ...ideaStatements(db, data.ideas ?? []),
+    ...knowledgeStatements(db, data.knowledge ?? []),
   ]
   await db.batch(statements)
 }

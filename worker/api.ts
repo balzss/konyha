@@ -4,7 +4,14 @@ import { z, ZodError } from 'zod'
 import { isEditor, requireEditor, sameOriginWrites } from './auth'
 import type { Env } from './env'
 import * as db from './db'
-import { FEATURE_KEYS, RECIPE_STATUSES, SHOPPING_ITEM_MAX_LENGTH } from '../shared/types'
+import {
+  FEATURE_KEYS,
+  KNOWLEDGE_BODY_MAX_LENGTH,
+  KNOWLEDGE_KEYWORDS_MAX_LENGTH,
+  KNOWLEDGE_TITLE_MAX_LENGTH,
+  RECIPE_STATUSES,
+  SHOPPING_ITEM_MAX_LENGTH,
+} from '../shared/types'
 import {
   isValidDatabaseSchema,
   normalizeImportData,
@@ -78,6 +85,11 @@ const ideaRestoreSchema = z.object({
   }),
 })
 const ideaOrderSchema = z.object({ ids: z.array(z.string()) })
+const knowledgeSchema = z.object({
+  title: z.string().trim().min(1).max(KNOWLEDGE_TITLE_MAX_LENGTH),
+  keywords: z.string().trim().max(KNOWLEDGE_KEYWORDS_MAX_LENGTH).default(''),
+  body: z.string().max(KNOWLEDGE_BODY_MAX_LENGTH).default(''),
+})
 const shoppingListSchema = z.array(
   z.object({ text: z.string().max(SHOPPING_ITEM_MAX_LENGTH), checked: z.boolean() })
 )
@@ -290,6 +302,33 @@ api.post('/ideas/restore', async (c) => {
     : c.json({ message: 'The recipe was edited, so it was kept' }, 409)
 })
 
+// ---------- Knowledge base (editor only) ----------
+
+api.get('/knowledge', async (c) => c.json(await db.listEntries(c.env.DB)))
+
+api.get('/knowledge/:id', async (c) => {
+  const entry = await db.getEntry(c.env.DB, c.req.param('id'))
+  return entry ? c.json(entry) : c.json({ message: 'Entry not found' }, 404)
+})
+
+api.post('/knowledge', async (c) => {
+  const input = knowledgeSchema.parse(await c.req.json())
+  return c.json(await db.createEntry(c.env.DB, input), 201)
+})
+
+api.put('/knowledge/:id', async (c) => {
+  const input = knowledgeSchema.parse(await c.req.json())
+  const entry = await db.updateEntry(c.env.DB, c.req.param('id'), input)
+  return entry ? c.json(entry) : c.json({ message: 'Entry not found' }, 404)
+})
+
+api.delete('/knowledge/:id', async (c) => {
+  const deleted = await db.deleteEntry(c.env.DB, c.req.param('id'))
+  return deleted
+    ? c.json({ message: 'Entry deleted successfully' })
+    : c.json({ message: 'Entry not found' }, 404)
+})
+
 // ---------- Import / export (editor only) ----------
 
 api.get('/export', async (c) => c.json(await db.exportAll(c.env.DB)))
@@ -310,6 +349,7 @@ api.post('/import', async (c) => {
       recipes: data.recipes.length,
       tags: data.tags.length,
       ideas: data.ideas.length,
+      knowledge: data.knowledge.length,
     },
   })
 })
