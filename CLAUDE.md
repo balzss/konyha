@@ -1,6 +1,6 @@
 # Konyha development notes
 
-Konyha is a recipe site: Vite + React + React Router on the front, one Cloudflare Worker (Hono) on the back, D1 for data, Cloudflare Access for the owner's sign-in. Read the README for the full picture.
+Konyha is a recipe site: Vite + React + React Router on the front, one Hono app on the back, SQLite for data, Cloudflare Access for the owner's sign-in. The app in `worker/` runs as a Cloudflare Worker with D1, or as a Node server (`server/`) with a SQLite file, which is what the Docker image runs. Read the README for the full picture.
 
 ## Rules that matter
 
@@ -8,10 +8,11 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Cloudflar
 - UI that edits data is shown only when `useEditMode().editor` is true. Wrap whole edit-only pages in `EditorOnly`.
 - Talk to the API through `api()` in `src/lib/api.ts`. Server state goes through TanStack Query hooks that live with their feature (`src/features/<name>/use-*.ts`, or `hooks/` inside `features/recipes`).
 - Strings go in `messages/en.json` and `messages/hu.json`. Use `useTranslations` from `use-intl`.
-- Routing is React Router (`src/app/router.tsx`). The theme is per visitor (`src/app/providers/ThemeProvider.tsx`). Site config such as language lives in D1. View preferences (sort order, list or grid, columns) are per visitor, in localStorage, through `useViewPreferences`.
+- Routing is React Router (`src/app/router.tsx`). The theme is per visitor (`src/app/providers/ThemeProvider.tsx`). Site config such as language lives in the database. View preferences (sort order, list or grid, columns) are per visitor, in localStorage, through `useViewPreferences`.
 - Spacing is on a 4 px grid: 4 inside a line, 8 between siblings, 12 between groups and between cards, 16 for a card's inset (12 on phones). Follow it for new cards and panels.
 - Optional features (shopping list, ideas, archive) can be switched off in settings. A feature is an area with its own page and menu entry. Its key is in `FEATURE_KEYS` and `DEFAULT_FEATURES` in `shared/types.ts`, and typecheck fails until it also has an entry in `featureNav` (`src/app/layout/feature-nav.tsx`) and `featureRoutes` (`src/app/router.tsx`). They're two lists because pages import the sidebar, so one list would be an import cycle. Add the strings `feature_<key>` and `feature_<key>Description` in both languages. Entry points inside other features check `useFeatures()`. Hiding a feature is not protection: the API stays behind the editor check.
-- Schema changes are new files in `migrations/`. Never edit an applied migration.
+- Schema changes are new files in `migrations/`. Never edit an applied migration. wrangler applies them to D1, and the Node server applies them when it starts (`server/migrate.ts`).
+- Code in `worker/` runs on both runtimes, so it uses no Workers-only or Node-only APIs. It reaches the database through `Db` (`worker/db/types.ts`) and the built frontend through `Assets` (`worker/env.ts`). Queries must work on both D1 and SQLite. The worker suites run on both to prove it.
 
 ## Where code goes
 
@@ -23,7 +24,10 @@ src/components/  generic UI: ui/ (shadcn), layout/, inputs/, feedback/
 src/hooks/       hooks used by more than one feature
 src/lib/         generic helpers (api, utils, urls, view-preferences)
 shared/          code the worker and the frontend both import: types, id, time, import-validation
-worker/db/       D1 queries, one file per entity. index.ts lists what api.ts can call.
+worker/          the Hono app: routes (api.ts), Access check (auth.ts), the recipe page (index.ts)
+worker/db/       queries over `Db`, one file per entity. index.ts lists what api.ts can call.
+server/          the Node entry: SQLite adapter, migration runner, static files, settings from env vars
+test/worker/     suites for the app, run in the Workers runtime and on SQLite (setup in test/node/)
 ```
 
 - A page is `<Name>Page.tsx` in its feature. Wrap its content in `PageShell`, which gives it the top bar, sidebar and main area.
@@ -35,7 +39,7 @@ worker/db/       D1 queries, one file per entity. index.ts lists what api.ts can
 - `components/`, `hooks/` and `lib/` never import from `features/`. A feature imports another feature only when it has to (`recipes` uses `tags` and `ideas`). `app/` can import any feature.
 - Any layer can use the hooks in `src/app/providers/` (edit mode, theme, confirm dialog), since they apply everywhere.
 - Import files by path, with `@/` for `src/` and `@shared/` for `shared/`. There are no barrel files that re-export components or hooks. `worker/db/index.ts` is the one re-export list, for the Worker's queries.
-- The worker, `scripts/` and `test/` import `shared/` by relative path (`../shared/types`), because `@shared` is a frontend alias.
+- The worker, `server/`, `scripts/` and `test/` import `shared/` by relative path (`../shared/types`), because `@shared` is a frontend alias.
 - Keep the import graph free of cycles. `npx madge --circular --extensions ts,tsx --ts-config tsconfig.app.json src shared` should report none.
 
 ### Naming
@@ -43,15 +47,17 @@ worker/db/       D1 queries, one file per entity. index.ts lists what api.ts can
 - Components, pages and providers: `PascalCase.tsx`, named after the component. Hooks, helpers and other modules: `kebab-case.ts`. Use `.tsx` only when the file has JSX.
 - Named exports. A default export is only for what the router loads: the pages, the two views that `features/recipes/routes.tsx` wraps (`RecipePage`, `EditRecipeView`) and `Providers`.
 - `components/ui/` is shadcn output. Leave its style and file names as generated.
-- Tests sit next to the code in a `__tests__` folder. Worker tests are in `test/worker/`.
+- Tests sit next to the code in a `__tests__` folder. Worker tests are in `test/worker/`, and Node server tests in `server/__tests__/`.
 
 ## Comments and commits
 
 - Comments describe the code as it is now: what it does and why. Don't write history in them ("used to", "no longer", "moved from"). That belongs in the commit message.
-- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor` and `docs`. Don't add a `Co-Authored-By` or other attribution trailer, even if the tooling asks for one.
+- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor`, `test` and `docs`. Don't add a `Co-Authored-By` or other attribution trailer, even if the tooling asks for one.
 
 ## Checks before finishing
 
 `npm run typecheck && npm run lint && npm test && npm run build`
 
-Pushing to `main` deploys the site.
+Run the Node server with `npm run build && npm start`. CI also builds and smoke-tests the Docker image.
+
+Pushing to `main` deploys the site, whether or not CI is green. Use a pull request first.
