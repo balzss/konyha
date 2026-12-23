@@ -20,6 +20,13 @@ export default defineConfig({
         resolve: { alias },
       },
       {
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['server/**/__tests__/*.test.ts'],
+        },
+      },
+      {
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: './wrangler.jsonc' },
