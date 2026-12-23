@@ -12,6 +12,6 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["server", "worker", "shared"],
+  "include": ["server", "worker", "shared", "test/node"],
   "exclude": ["shared/**/__tests__", "worker/**/__tests__"]
 }

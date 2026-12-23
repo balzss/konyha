@@ -27,6 +27,22 @@ export default defineConfig({
         },
       },
       {
+        // The same suites as `worker`, on the SQLite adapter instead of D1.
+        resolve: {
+          alias: {
+            'cloudflare:workers': fileURLToPath(
+              new URL('./test/node/cloudflare-workers.ts', import.meta.url)
+            ),
+          },
+        },
+        test: {
+          name: 'worker-node',
+          environment: 'node',
+          include: ['test/worker/**/*.test.ts'],
+          setupFiles: ['./test/node/setup.ts'],
+        },
+      },
+      {
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: './wrangler.jsonc' },
