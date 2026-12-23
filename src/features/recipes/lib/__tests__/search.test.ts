@@ -9,7 +9,7 @@ const makeRecipe = (overrides: Partial<Recipe>): Recipe => ({
   instructions: [],
   notes: [],
   tags: [],
-  status: 'ready',
+  status: 'ready_public',
   totalTime: null,
   yield: null,
   createdAt: new Date(0),
@@ -25,7 +25,7 @@ describe('searchRecipes', () => {
   })
 
   it('groups title matches by status', () => {
-    const ready = makeRecipe({ title: 'Tomato soup', status: 'ready' })
+    const ready = makeRecipe({ title: 'Tomato soup', status: 'ready_public' })
     const dev = makeRecipe({ title: 'Tomato tart', status: 'development' })
     const results = searchRecipes([dev, ready], 'tomato')
     expect(results.readyTitleMatches).toEqual([ready])

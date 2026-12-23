@@ -11,6 +11,7 @@ describe('loadConfig', () => {
       authMode: 'none',
       teamDomain: '',
       policyAud: '',
+      adminIdentity: '',
     })
   })
 

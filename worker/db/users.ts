@@ -1,0 +1,131 @@
+import { generateId } from '../../shared/id'
+import { randomHandle } from '../../shared/handle'
+import type { User } from '../../shared/types'
+import type { Db } from './types'
+
+type UserRow = {
+  id: string
+  handle: string
+  display_name: string | null
+  identity: string
+  language: string | null
+  created_at: string
+}
+
+const COLUMNS = 'id, handle, display_name, identity, language, created_at'
+
+const toUser = (row: UserRow): User => ({
+  id: row.id,
+  handle: row.handle,
+  displayName: row.display_name,
+  identity: row.identity,
+  language: row.language,
+  createdAt: row.created_at,
+})
+
+export async function getUserByIdentity(db: Db, identity: string): Promise<User | null> {
+  const row = await db
+    .prepare(`SELECT ${COLUMNS} FROM users WHERE identity = ?`)
+    .bind(identity)
+    .first<UserRow>()
+  return row ? toUser(row) : null
+}
+
+export async function getUserByHandle(db: Db, handle: string): Promise<User | null> {
+  const row = await db
+    .prepare(`SELECT ${COLUMNS} FROM users WHERE handle = ?`)
+    .bind(handle)
+    .first<UserRow>()
+  return row ? toUser(row) : null
+}
+
+export async function getUserById(db: Db, id: string): Promise<User | null> {
+  const row = await db
+    .prepare(`SELECT ${COLUMNS} FROM users WHERE id = ?`)
+    .bind(id)
+    .first<UserRow>()
+  return row ? toUser(row) : null
+}
+
+export async function listUsers(db: Db): Promise<User[]> {
+  const { results } = await db
+    .prepare(`SELECT ${COLUMNS} FROM users ORDER BY created_at, id`)
+    .all<UserRow>()
+  return results.map(toUser)
+}
+
+/** The only user, when exactly one exists. A single-user site opens on that user's recipes. */
+export async function getSoleUser(db: Db): Promise<User | null> {
+  const { results } = await db.prepare(`SELECT ${COLUMNS} FROM users LIMIT 2`).all<UserRow>()
+  return results.length === 1 ? toUser(results[0]) : null
+}
+
+/**
+ * Finds the user for a verified identity, creating them on first sign-in. Creating the admin also
+ * claims every row that has no owner yet and gives them the site language that was set before
+ * users existed. The claim looks the user up by identity, so a request that lost a creation race
+ * claims the rows for the same user.
+ */
+export async function findOrCreateUser(db: Db, identity: string, isAdmin: boolean): Promise<User> {
+  const existing = await getUserByIdentity(db, identity)
+  if (existing) return existing
+
+  const owner = '(SELECT id FROM users WHERE identity = ?)'
+  const claim = (table: string) =>
+    db.prepare(`UPDATE ${table} SET owner_id = ${owner} WHERE owner_id IS NULL`).bind(identity)
+
+  await db.batch([
+    db
+      .prepare('INSERT OR IGNORE INTO users (id, handle, identity, created_at) VALUES (?, ?, ?, ?)')
+      .bind(generateId(), randomHandle(), identity, new Date().toISOString()),
+    ...(isAdmin
+      ? [
+          claim('tags'),
+          claim('recipes'),
+          claim('shopping_list'),
+          claim('ideas'),
+          claim('knowledge_entries'),
+          db
+            .prepare(
+              `UPDATE users SET language = (SELECT value FROM config WHERE key = 'language')
+               WHERE identity = ? AND language IS NULL`
+            )
+            .bind(identity),
+        ]
+      : []),
+  ])
+  return (await getUserByIdentity(db, identity))!
+}
+
+export async function handleTaken(db: Db, handle: string, exceptId: string): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT id FROM users WHERE handle = ? AND id != ?')
+    .bind(handle, exceptId)
+    .first()
+  return row !== null
+}
+
+type ProfileUpdates = { handle?: string; displayName?: string | null; language?: string }
+
+export async function updateUser(
+  db: Db,
+  id: string,
+  updates: ProfileUpdates
+): Promise<User | null> {
+  const sets: string[] = []
+  const values: (string | null)[] = []
+  const set = (column: string, value: string | null) => {
+    sets.push(`${column} = ?`)
+    values.push(value)
+  }
+  if (updates.handle !== undefined) set('handle', updates.handle)
+  if (updates.displayName !== undefined) set('display_name', updates.displayName)
+  if (updates.language !== undefined) set('language', updates.language)
+  if (sets.length > 0) {
+    await db
+      .prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`)
+      .bind(...values, id)
+      .run()
+  }
+  return getUserById(db, id)
+}

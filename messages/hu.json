@@ -83,7 +83,7 @@
     "actionFailed": "Nem sikerült menteni a módosítást.",
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
-    "statusChanged": "Recept megjelölve: {status, select, ready {kész} other {vázlat}}",
+    "statusChanged": "Recept megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
     "undo": "Visszavonás",
     "unselect": "Kijelölés megszüntetése",
     "recipeLabel": "Recept: {title}",
@@ -97,7 +97,7 @@
     "noSearchResultsDescription": "Próbálj másik szót.",
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
-    "statusChanged": "{count, plural, one {# recept} other {# recept}} megjelölve: {status, select, ready {kész} other {vázlat}}",
+    "statusChanged": "{count, plural, one {# recept} other {# recept}} megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
     "archive": "Archiválás",
     "archivedItems": "{count, plural, one {# recept archiválva} other {# receptek archiválva}}",
     "undo": "Visszavonás",
@@ -171,8 +171,9 @@
     "leave": "Elhagy",
     "stay": "Marad",
     "status": "Állapot",
-    "status_development": "Vázlat",
-    "status_ready": "Kész"
+    "status_development": "Fejlesztés alatt",
+    "status_ready_private": "Kész (privát)",
+    "status_ready_public": "Kész (nyilvános)"
   },
   "RawView": {
     "badFormatting": "Rossz formázás",
@@ -219,7 +220,7 @@
     "recipeArchived": "Recept archiválva",
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
-    "statusChanged": "Recept megjelölve: {status, select, ready {kész} other {vázlat}}",
+    "statusChanged": "Recept megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
     "adjustAmounts": "Mennyiségek módosítása"
   },
   "ScaleDialog": {
@@ -370,8 +371,9 @@
     "maxCols": "Max oszlop: {cols}",
     "showRecipes": "Mutat",
     "statusAll": "Mind",
-    "status_development": "Vázlat",
-    "status_ready": "Kész"
+    "status_development": "Fejlesztés alatt",
+    "status_ready_private": "Kész (privát)",
+    "status_ready_public": "Kész (nyilvános)"
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",
@@ -412,6 +414,6 @@
     "minutes": "perc"
   },
   "RecipeStatus": {
-    "development": "Vázlat"
+    "development": "Fejlesztés alatt"
   }
 }

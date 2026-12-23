@@ -83,7 +83,7 @@
     "actionFailed": "Could not save the change.",
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
+    "statusChanged": "Recipe marked as {status, select, ready_public {ready (public)} ready_private {ready (private)} other {draft}}",
     "undo": "Undo",
     "unselect": "Unselect",
     "recipeLabel": "Recipe: {title}",
@@ -97,7 +97,7 @@
     "noSearchResultsDescription": "Try a different word.",
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "{count, plural, one {# recipe} other {# recipes}} marked as {status, select, ready {ready} other {draft}}",
+    "statusChanged": "{count, plural, one {# recipe} other {# recipes}} marked as {status, select, ready_public {ready (public)} ready_private {ready (private)} other {draft}}",
     "archive": "Archive",
     "archivedItems": "{count, plural, one {# item archived} other {# items archived}}",
     "undo": "Undo",
@@ -171,8 +171,9 @@
     "leave": "Leave",
     "stay": "Stay",
     "status": "Status",
-    "status_development": "Draft",
-    "status_ready": "Ready"
+    "status_development": "In development",
+    "status_ready_private": "Ready (private)",
+    "status_ready_public": "Ready (public)"
   },
   "RawView": {
     "badFormatting": "Bad formatting",
@@ -219,7 +220,7 @@
     "recipeArchived": "Recipe archived",
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
-    "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
+    "statusChanged": "Recipe marked as {status, select, ready_public {ready (public)} ready_private {ready (private)} other {draft}}",
     "adjustAmounts": "Adjust amounts"
   },
   "ScaleDialog": {
@@ -370,8 +371,9 @@
     "maxCols": "Max cols: {cols}",
     "showRecipes": "Show",
     "statusAll": "All recipes",
-    "status_development": "Draft",
-    "status_ready": "Ready"
+    "status_development": "In development",
+    "status_ready_private": "Ready (private)",
+    "status_ready_public": "Ready (public)"
   },
   "ConfirmDialog": {
     "deleteTitle": "Delete \"{name}\"",
@@ -412,6 +414,6 @@
     "minutes": "mins"
   },
   "RecipeStatus": {
-    "development": "Draft"
+    "development": "In development"
   }
 }

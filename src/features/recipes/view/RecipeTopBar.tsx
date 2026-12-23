@@ -77,7 +77,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
   const handleToggleStatus = () => {
     const { id, ...data } = recipe
     const previous = data.status
-    const next = previous === 'development' ? 'ready' : 'development'
+    const next = previous === 'development' ? 'ready_public' : 'development'
     updateRecipe.mutate(
       { id, data: { ...data, status: next } },
       {

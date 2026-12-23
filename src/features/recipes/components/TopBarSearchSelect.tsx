@@ -26,7 +26,7 @@ import { useEditMode } from '@/app/providers/EditModeProvider'
 import { DEFAULT_VIEW_PREFERENCES, GRID_COLS_RANGE } from '@/lib/view-preferences'
 import { type RecipeStatus, type SortOption } from '@shared/types'
 
-const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready', 'development']
+const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready_public', 'ready_private', 'development']
 
 const STATUS_ITEM_CLASS =
   'flex-1 rounded-none text-muted-foreground first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:border-l hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'

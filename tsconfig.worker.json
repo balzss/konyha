@@ -16,6 +16,7 @@
     "worker",
     "shared/id.ts",
     "shared/types.ts",
+    "shared/handle.ts",
     "shared/time.ts",
     "shared/import-validation.ts",
     "messages/*.json",

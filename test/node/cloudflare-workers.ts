@@ -9,5 +9,6 @@ export const env: Env = {
   ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) },
   TEAM_DOMAIN: 'test.cloudflareaccess.com',
   POLICY_AUD: 'test-audience',
+  ADMIN_IDENTITY: 'owner@example.com',
   DEV_AUTH_BYPASS: 'false',
 }

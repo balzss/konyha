@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -59,5 +59,54 @@ describe('applyMigrations', () => {
     expect(tables()).not.toContain('b')
     const recorded = database.prepare('SELECT name FROM d1_migrations').all() as { name: string }[]
     expect(recorded.map((row) => row.name)).toEqual(['0001_a.sql'])
+  })
+
+  it('moves existing data through the users migration', () => {
+    database.pragma('foreign_keys = ON')
+    const before = readdirSync(migrationsDir).filter((file) => file < '0006')
+    for (const file of before) copyFileSync(join(migrationsDir, file), join(dir, file))
+    applyMigrations(database, dir)
+
+    const now = '2025-01-01T00:00:00.000Z'
+    database.exec(`
+      INSERT INTO tags (id, display_name) VALUES ('t1', 'Soup'), ('t2', 'Dessert');
+      INSERT INTO recipes (id, title, ingredients, instructions, created_at, updated_at, status)
+        VALUES ('r1', 'Pho', '[]', '[]', '${now}', '${now}', 'ready'),
+               ('r2', 'Draft', '[]', '[]', '${now}', '${now}', 'development');
+      INSERT INTO recipe_tags (recipe_id, tag_id) VALUES ('r1', 't1'), ('r2', 't1'), ('r1', 't2');
+      INSERT INTO shopping_list (position, text) VALUES (0, 'milk'), (1, 'eggs');
+    `)
+
+    copyFileSync(join(migrationsDir, '0006_users.sql'), join(dir, '0006_users.sql'))
+    expect(applyMigrations(database, dir)).toEqual(['0006_users.sql'])
+
+    const rows = (sql: string) => database.prepare(sql).all()
+    expect(rows('SELECT id, status, owner_id FROM recipes ORDER BY id')).toEqual([
+      { id: 'r1', status: 'ready_public', owner_id: null },
+      { id: 'r2', status: 'development', owner_id: null },
+    ])
+    expect(rows('SELECT recipe_id, tag_id FROM recipe_tags ORDER BY recipe_id, tag_id')).toEqual([
+      { recipe_id: 'r1', tag_id: 't1' },
+      { recipe_id: 'r1', tag_id: 't2' },
+      { recipe_id: 'r2', tag_id: 't1' },
+    ])
+    expect(rows('SELECT position, text FROM shopping_list ORDER BY position')).toEqual([
+      { position: 0, text: 'milk' },
+      { position: 1, text: 'eggs' },
+    ])
+    expect(rows('PRAGMA foreign_key_check')).toEqual([])
+
+    // The new schema holds: three statuses, and a tag name per owner
+    database.exec(
+      "INSERT INTO users (id, handle, identity, created_at) VALUES ('u1', 'aaa', 'a@x', 'n'), ('u2', 'bbb', 'b@x', 'n')"
+    )
+    expect(() => database.exec("UPDATE recipes SET status = 'ready'")).toThrow(/CHECK/)
+    database.exec("UPDATE recipes SET status = 'ready_private' WHERE id = 'r2'")
+    database.exec(
+      "INSERT INTO tags (id, display_name, owner_id) VALUES ('t3', 'soup', 'u1'), ('t4', 'soup', 'u2')"
+    )
+    expect(() =>
+      database.exec("INSERT INTO tags (id, display_name, owner_id) VALUES ('t5', 'SOUP', 'u1')")
+    ).toThrow(/UNIQUE/)
   })
 })

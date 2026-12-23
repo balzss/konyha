@@ -8,6 +8,8 @@ export type ServerConfig = {
   authMode: AuthMode
   teamDomain: string
   policyAud: string
+  /** The email of the instance admin. Empty means there is none. */
+  adminIdentity: string
   /** The origin visitors use, such as https://recipes.example.com. Unset means the request's own. */
   publicOrigin: string | undefined
 }
@@ -61,6 +63,7 @@ export function loadConfig(env: Vars): ServerConfig {
     // Empty values make `isEditor` fail closed, which is what `none` means.
     teamDomain: mode === 'none' ? '' : teamDomain,
     policyAud: mode === 'none' ? '' : policyAud,
+    adminIdentity: (env.ADMIN_IDENTITY ?? '').trim().toLowerCase(),
     publicOrigin,
   }
 }

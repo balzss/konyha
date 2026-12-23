@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import type { FeatureKey } from '@shared/types'
+import { isReady, type FeatureKey } from '@shared/types'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Sidebar,
@@ -36,7 +36,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const { editor } = useEditMode()
   const { recipes } = useRecipes({ archived: false })
   const features = useFeatures()
-  const readyCount = recipes.filter((recipe) => recipe.status === 'ready').length
+  const readyCount = recipes.filter((recipe) => isReady(recipe.status)).length
 
   // Tags are only filtered on the recipe list
   const [searchParams] = useSearchParams()

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import app from '../../worker/index'
 import type { Env } from '../../worker/env'
 import { createRecipes } from '../../worker/db/recipes'
+import { findOrCreateUser } from '../../worker/db/users'
 import { fileAssets } from '../assets'
 import { createHandler } from '../handler'
 import { applyMigrations } from '../migrate'
@@ -33,12 +34,13 @@ beforeAll(async () => {
   applyMigrations(database, repo('migrations'))
   const assets = fileAssets(root)
   const env: Env = { DB: sqliteDb(database), ASSETS: assets, TEAM_DOMAIN: '', POLICY_AUD: '' }
-  const [recipe] = await createRecipes(env.DB, [
+  const owner = await findOrCreateUser(env.DB, 'owner@example.com', true)
+  const [recipe] = await createRecipes(env.DB, owner.id, [
     {
       title: 'Soup <b>',
       ingredients: [{ label: '', items: ['flour'] }],
       instructions: ['boil'],
-      status: 'ready',
+      status: 'ready_public',
     },
   ])
   recipeId = recipe.id
@@ -80,7 +82,7 @@ describe('static files', () => {
 
 describe('the app', () => {
   it('reports no editor and refuses writes', async () => {
-    expect(await (await get('/api/session')).json()).toEqual({ editor: false })
+    expect(await (await get('/api/session')).json()).toEqual({ editor: false, user: null })
     const write = await get('/api/recipes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

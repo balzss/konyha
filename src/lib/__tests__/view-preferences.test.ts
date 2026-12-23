@@ -13,13 +13,13 @@ describe('parseViewPreferences', () => {
       sort: 'title-desc',
       layout: 'grid',
       gridCols: 3,
-      status: 'ready',
+      status: 'ready_public',
     })
     expect(parseViewPreferences(raw)).toEqual({
       sort: 'title-desc',
       layout: 'grid',
       gridCols: 3,
-      status: 'ready',
+      status: 'ready_public',
     })
   })
 

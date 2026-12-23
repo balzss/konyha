@@ -1,5 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import type { MiddlewareHandler } from 'hono'
+import type { User } from '../shared/types'
+import { findOrCreateUser } from './db/users'
 import type { Env } from './env'
 
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>()
@@ -20,32 +22,62 @@ function readToken(req: Request): string | null {
   return match ? match[1] : null
 }
 
-/**
- * True when the request carries a valid Cloudflare Access token for this app.
- * Fails closed when the Access settings are missing.
- */
-export async function isEditor(env: Env, req: Request): Promise<boolean> {
-  if (env.DEV_AUTH_BYPASS === 'true') return true
-  if (!env.TEAM_DOMAIN || !env.POLICY_AUD) return false
+const DEV_IDENTITY = 'dev@localhost'
+
+const normalizeIdentity = (value: string) => value.trim().toLowerCase()
+
+/** The admin's identity, or '' when none is set. The dev bypass makes its own user the admin. */
+export function adminIdentity(env: Env): string {
+  if (env.ADMIN_IDENTITY) return normalizeIdentity(env.ADMIN_IDENTITY)
+  return env.DEV_AUTH_BYPASS === 'true' ? DEV_IDENTITY : ''
+}
+
+export const isAdmin = (env: Env, user: User) =>
+  adminIdentity(env) !== '' && user.identity === adminIdentity(env)
+
+/** The email in a valid Access token for this app, or null. Fails closed when Access isn't set up. */
+async function verifiedIdentity(env: Env, req: Request): Promise<string | null> {
+  if (env.DEV_AUTH_BYPASS === 'true') return adminIdentity(env)
+  if (!env.TEAM_DOMAIN || !env.POLICY_AUD) return null
 
   const token = readToken(req)
-  if (!token) return false
+  if (!token) return null
 
   try {
-    await jwtVerify(token, getKeySet(env.TEAM_DOMAIN), {
+    const { payload } = await jwtVerify(token, getKeySet(env.TEAM_DOMAIN), {
       issuer: `https://${env.TEAM_DOMAIN}`,
       audience: env.POLICY_AUD,
     })
-    return true
+    // Service tokens carry no email, so they never become users
+    return typeof payload.email === 'string' && payload.email.trim()
+      ? normalizeIdentity(payload.email)
+      : null
   } catch {
-    return false
+    return null
   }
 }
 
-export const requireEditor: MiddlewareHandler<{ Bindings: Env }> = async (c, next) => {
-  if (!(await isEditor(c.env, c.req.raw))) {
-    return c.json({ message: 'Unauthorized' }, 401)
-  }
+/**
+ * The user behind the request, or null for a visitor. A valid Access token for an identity that
+ * has no user yet creates one, so the proxy's policy is the allowlist.
+ */
+export async function getUser(env: Env, req: Request): Promise<User | null> {
+  const identity = await verifiedIdentity(env, req)
+  if (!identity) return null
+  return findOrCreateUser(env.DB, identity, identity === adminIdentity(env))
+}
+
+export type AppEnv = { Bindings: Env; Variables: { user: User | null } }
+
+export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
+  if (!c.var.user) return c.json({ message: 'Unauthorized' }, 401)
+  await next()
+}
+
+export const requireAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const user = c.var.user
+  if (!user) return c.json({ message: 'Unauthorized' }, 401)
+  if (!isAdmin(c.env, user)) return c.json({ message: 'Forbidden' }, 403)
   await next()
 }
 

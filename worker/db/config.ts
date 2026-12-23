@@ -1,12 +1,19 @@
 import { DEFAULT_FEATURES, FEATURE_KEYS, type Features, type UserConfig } from '../../shared/types'
 import type { Db, DbStatement } from './types'
 
-const CONFIG_KEYS = ['name', 'language'] as const
+const CONFIG_KEYS = ['name'] as const
 
 /** Feature flags are stored one per row, as `feature_<name>` with 'true' or 'false'. */
 const featureKey = (key: keyof Features) => `feature_${key}`
 
-export async function getConfig(db: Db): Promise<UserConfig> {
+/**
+ * The instance-wide settings, with the language of `languageFrom` when they have one. The
+ * `language` row that predates users is only the fallback.
+ */
+export async function getConfig(
+  db: Db,
+  languageFrom?: { language: string | null } | null
+): Promise<UserConfig> {
   const { results } = await db
     .prepare('SELECT key, value FROM config')
     .all<{ key: string; value: string }>()
@@ -21,12 +28,12 @@ export async function getConfig(db: Db): Promise<UserConfig> {
 
   return {
     name: config.name || 'KONYHA',
-    language: config.language || 'en',
+    language: languageFrom?.language || config.language || 'en',
     features,
   }
 }
 
-type ConfigUpdates = Partial<Omit<UserConfig, 'features'>> & { features?: Partial<Features> }
+type ConfigUpdates = { name?: string; features?: Partial<Features> }
 
 export function configStatements(db: Db, updates: ConfigUpdates): DbStatement[] {
   const upsert = (key: string, value: string) =>
@@ -46,8 +53,7 @@ export function configStatements(db: Db, updates: ConfigUpdates): DbStatement[] 
   ]
 }
 
-export async function updateConfig(db: Db, updates: ConfigUpdates): Promise<UserConfig> {
+export async function updateConfig(db: Db, updates: ConfigUpdates): Promise<void> {
   const statements = configStatements(db, updates)
   if (statements.length > 0) await db.batch(statements)
-  return getConfig(db)
 }

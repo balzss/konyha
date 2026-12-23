@@ -76,7 +76,7 @@ export default function HomePage() {
     sort: sortOption,
     archived: false,
     tags: searching ? undefined : activeTagIds,
-    status: !editor ? 'ready' : searching || statusFilter === 'all' ? undefined : statusFilter,
+    status: !editor ? undefined : searching || statusFilter === 'all' ? undefined : statusFilter,
   })
   // Search results read best as a single column, whatever layout the visitor picked for browsing
   const layout = searching ? 'list' : selectedLayout
@@ -215,7 +215,7 @@ export default function HomePage() {
                 {
                   icon: <CircleCheck />,
                   label: t('markReady'),
-                  onClick: () => handleSetStatusSelectedRecipes('ready'),
+                  onClick: () => handleSetStatusSelectedRecipes('ready_public'),
                 },
                 archiveEnabled
                   ? {
