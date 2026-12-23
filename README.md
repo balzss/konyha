@@ -45,7 +45,7 @@ The settings page links to `/auth/login`. Access guards that path, so you sign i
 
 ## Optional features
 
-The shopping list, ideas and the archive can be switched off under Features on the settings page, so the menus show only what you use. All three start on.
+The shopping list, ideas and the archive can be switched off under Features on the settings page, so the menus show only what you use. They start on. The knowledge base, a private place for cooking facts that aren't recipes, is in the same list and starts off.
 
 Switching a feature off hides it from the interface and stops its requests. It doesn't delete data or change the API, and switching it back on restores everything. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
 
@@ -53,7 +53,7 @@ Switching a feature off hides it from the interface and stops its requests. It d
 
 ```
 src/app/        Entry point, router, providers and the app shell (sidebar, page frame)
-src/features/   One folder per feature: recipes, tags, ideas, shopping-list, settings
+src/features/   One folder per feature: recipes, tags, ideas, knowledge, shopping-list, settings
 src/components/ Generic UI: shadcn primitives (ui/), layout, inputs, feedback
 src/hooks/      Hooks shared by several features
 src/lib/        Generic helpers (API client, URLs, view preferences)
