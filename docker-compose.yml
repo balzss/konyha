@@ -1,0 +1,16 @@
+services:
+  konyha:
+    build: .
+    ports:
+      - '8080:8080'
+    volumes:
+      - konyha-data:/data
+    restart: unless-stopped
+    # Behind Cloudflare Access, uncomment and fill these in:
+    # environment:
+    #   AUTH_MODE: cloudflare-access
+    #   TEAM_DOMAIN: your-team.cloudflareaccess.com
+    #   POLICY_AUD: your-application-audience-tag
+
+volumes:
+  konyha-data:

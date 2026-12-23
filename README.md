@@ -49,6 +49,14 @@ The shopping list, ideas and the archive can be switched off under Features on t
 
 Switching a feature off hides it from the interface and stops its requests. It doesn't delete data or change the API, and switching it back on restores everything. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
 
+## Run with Docker
+
+```
+docker compose up --build
+```
+
+The site is on http://localhost:8080 and the SQLite database lives in the `konyha-data` volume (`/data/konyha.db`). Set `AUTH_MODE=cloudflare-access` with `TEAM_DOMAIN` and `POLICY_AUD` to sign in through Cloudflare Access. Without it nobody can edit, so the site is read-only. Accounts without Cloudflare are planned in [docs/self-hosting-plan.md](docs/self-hosting-plan.md).
+
 ## Project layout
 
 ```
