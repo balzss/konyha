@@ -1,6 +1,8 @@
 # Self-hosting plan
 
-Goal: let other people run Konyha on their own server (Docker, Node, SQLite) without Cloudflare. Docker is the primary, documented path. Cloudflare Workers stays a supported, optional deploy target, and nothing in the docs or defaults should present it as the default. Nothing here is implemented yet.
+Goal: let other people run Konyha on their own server (Docker, Node, SQLite) without Cloudflare. Docker is the primary, documented path. Cloudflare Workers stays a supported, optional deploy target, and nothing in the docs or defaults should present it as the default.
+
+Status: the Node target with `cloudflare-access` and `none` has shipped (steps 1 to 4 and 6 to 9, the first PR below), including the Docker image and the README. Still to do: the `trusted-header` and `local` modes and `rateLimit` (step 5), client-only mode, and the project site. Multi-user work hasn't started.
 
 Users, ownership and the `local` accounts mode are in [multi-user-plan.md](multi-user-plan.md). A no-backend `client` mode, which doubles as the GitHub Pages demo, and the project site that hosts it are the last two sections of this file.
 
@@ -32,7 +34,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 1. **`Db` interface.** Define the subset the code already uses: `prepare().bind().all()/first()/run()` and `batch()`. Retype `worker/db/*.ts` and `worker/api.ts`. The D1 binding satisfies it as-is, so the Cloudflare build keeps working after this step.
 2. **SQLite adapter.** Wrap `better-sqlite3` to match `Db`. `batch()` runs inside a transaction. Add a migration runner that applies `migrations/*.sql` in order and records what ran.
 3. **Assets and HTML rewrite.** Add an `assets` interface to `Env`. Replace `HTMLRewriter` with a string-based rewrite so both runtimes use one code path. Update `og.ts` to load fonts and images through `assets`.
-4. **Node entry.** `server/index.ts`: open the DB, run migrations, mount the Hono app, serve `dist/` with SPA fallback, read config from env vars (`PORT`, `DB_PATH`, `AUTH_MODE`, `ADMIN_IDENTITY`, and so on).
+4. **Node entry.** `server/index.ts`: open the DB, run migrations, mount the Hono app, serve `dist/` with SPA fallback, read config from env vars (`PORT`, `HOST`, `PUBLIC_URL`, `DB_PATH`, `ASSETS_DIR`, `AUTH_MODE`, and so on, with `ADMIN_IDENTITY` arriving in step 5). `PUBLIC_URL` is needed behind a proxy that ends TLS, because the server only sees plain HTTP and would otherwise reject every write.
 5. **Auth modes.** Replace the boolean `isEditor` with a pluggable `getUser(req, env)` that returns a user or `null` and switches on `AUTH_MODE`. The user model is in the multi-user plan, so this step comes after its phase 1.
    - `cloudflare-access`: current behavior. The Access email is the identity.
    - `trusted-header`: trust a header such as `Remote-User` set by Authelia, Authentik, or Pocket ID. The header value is the identity. Only safe when the proxy is the sole way in. The docs must say so.
@@ -56,7 +58,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 
 ## Suggested order if split into PRs
 
-1. Steps 1 to 4, 6, 7 (Node target with `cloudflare-access` and `none`), plus steps 8 and 9 for what exists.
+1. Steps 1 to 4, 6, 7 (Node target with `cloudflare-access` and `none`), plus steps 8 and 9 for what exists. Shipped.
 2. Client-only mode (see below). It needs only the `Db` interface from step 1 and a constant implicit user, so it doesn't wait for multi-user. Later PRs keep it working through its CI build.
 3. Multi-user phases 1 and 2: users, ownership, `/u/:handle` routing. See [multi-user-plan.md](multi-user-plan.md).
 4. The rest of step 5 (`trusted-header` and `local`, plus `rateLimit`), with the login and signup pages, tests, and docs. This is multi-user phase 3.
