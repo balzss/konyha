@@ -30,3 +30,9 @@ npm-debug.log*
 
 # local Claude Code settings
 .claude/settings.local.json
+
+# self-hosted database
+/data
+*.db
+*.db-wal
+*.db-shm

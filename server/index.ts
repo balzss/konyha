@@ -1,0 +1,46 @@
+import { mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { serve } from '@hono/node-server'
+import app from '../worker/index'
+import type { Env } from '../worker/env'
+import { fileAssets } from './assets'
+import { loadConfig } from './config'
+import { createHandler } from './handler'
+import { applyMigrations } from './migrate'
+import { openSqlite, sqliteDb } from './sqlite'
+
+const config = loadConfig(process.env)
+
+mkdirSync(dirname(config.dbPath), { recursive: true })
+const database = openSqlite(config.dbPath)
+const applied = applyMigrations(database, 'migrations')
+if (applied.length) console.log(`Applied migrations: ${applied.join(', ')}`)
+
+const env: Env = {
+  DB: sqliteDb(database),
+  ASSETS: fileAssets(config.assetsDir),
+  TEAM_DOMAIN: config.teamDomain,
+  POLICY_AUD: config.policyAud,
+}
+
+const server = serve(
+  {
+    fetch: createHandler({ app, env, assets: env.ASSETS }),
+    port: config.port,
+    hostname: config.host,
+  },
+  (info) => {
+    console.log(`Konyha listening on http://${info.address}:${info.port}`)
+    console.log(`Auth mode: ${config.authMode}. Database: ${config.dbPath}`)
+  }
+)
+
+// Closing the database flushes the write-ahead log, so a stop never leaves half a write.
+function shutdown() {
+  server.close(() => {
+    database.close()
+    process.exit(0)
+  })
+}
+process.on('SIGINT', shutdown)
+process.on('SIGTERM', shutdown)

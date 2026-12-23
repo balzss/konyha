@@ -59,6 +59,7 @@ src/hooks/      Hooks shared by several features
 src/lib/        Generic helpers (API client, URLs, view preferences)
 shared/         Types and helpers both the app and the Worker import
 worker/         Worker: API routes (api.ts), D1 queries (db/), Access check (auth.ts)
+server/         Node entry: runs the same app on SQLite (`npm run build`, then `npm start`)
 migrations/     D1 schema migrations
 db/             Seed data
 test/           Worker tests (run in the Workers runtime)
