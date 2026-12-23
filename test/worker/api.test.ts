@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import app from '../../worker'
+import { DEFAULT_FEATURES, type Features } from '../../shared/types'
 import { asEditor, call, testEnv } from './helpers'
 
 type Tag = { id: string; displayName: string }
@@ -394,6 +395,48 @@ describe('config', () => {
   it('rejects unsupported values', async () => {
     const response = await asEditor('/api/config', { method: 'PATCH', json: { language: 'xx' } })
     expect(response.status).toBe(400)
+  })
+
+  it('starts with every feature on and keeps the ones a patch leaves out', async () => {
+    const before = (await (await call('/api/config')).json()) as { features: Features }
+    expect(before.features).toEqual(DEFAULT_FEATURES)
+
+    const patched = (await asEditor('/api/config', {
+      method: 'PATCH',
+      json: { features: { ideas: false, archive: false } },
+    }).then((r) => r.json())) as { features: Features }
+    expect(patched.features).toEqual({ ...DEFAULT_FEATURES, ideas: false, archive: false })
+
+    const after = (await asEditor('/api/config', {
+      method: 'PATCH',
+      json: { features: { ideas: true } },
+    }).then((r) => r.json())) as { features: Features }
+    expect(after.features).toEqual({ ...DEFAULT_FEATURES, archive: false })
+  })
+
+  it('rejects unknown or non-boolean feature values', async () => {
+    const notBoolean = await asEditor('/api/config', {
+      method: 'PATCH',
+      json: { features: { ideas: 'no' } },
+    })
+    expect(notBoolean.status).toBe(400)
+  })
+
+  it('round trips the features through export and import, and defaults them for old files', async () => {
+    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: false } } })
+    const exported = (await (await asEditor('/api/export')).json()) as {
+      userConfig: { features: Features }
+    }
+    expect(exported.userConfig.features.archive).toBe(false)
+
+    const oldFile = { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } }
+    expect((await asEditor('/api/import', { method: 'POST', json: oldFile })).status).toBe(200)
+    const config = (await (await call('/api/config')).json()) as { features: Features }
+    expect(config.features).toEqual(DEFAULT_FEATURES)
+
+    expect((await asEditor('/api/import', { method: 'POST', json: exported })).status).toBe(200)
+    const restored = (await (await call('/api/config')).json()) as { features: Features }
+    expect(restored.features.archive).toBe(false)
   })
 })
 

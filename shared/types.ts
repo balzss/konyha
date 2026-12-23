@@ -52,9 +52,21 @@ export type SortOption =
   | 'time-asc'
   | 'time-desc'
 
+/** Parts of the interface the editor can switch off. Recipes, tags, settings and export are always on. */
+export const FEATURE_KEYS = ['shoppingList', 'ideas', 'archive'] as const
+export type FeatureKey = (typeof FEATURE_KEYS)[number]
+export type Features = Record<FeatureKey, boolean>
+
+export const DEFAULT_FEATURES: Features = {
+  shoppingList: true,
+  ideas: true,
+  archive: true,
+}
+
 export type UserConfig = {
   name: string
   language: string
+  features: Features
 }
 
 /** Longest text a shopping list item can have; the worker rejects more. */

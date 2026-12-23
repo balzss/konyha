@@ -6,21 +6,22 @@ Two changes are open. Optional features keeps the interface small, and the knowl
 
 Non-essential, editor-only areas can be switched on and off in settings, so the sidebar, bottom nav and recipe menus show only what the editor uses. A recipe site that only holds recipes stays that way until the editor asks for more.
 
-- **Features:** shopping list, ideas and knowledge base. Recipes, tags, settings and export are always on.
-- **Defaults:** shopping list and ideas start on, so the live site doesn't change. The knowledge base starts off.
-- **Storage.** The setting is site config in D1, next to `name` and `language`, because it describes the site and should follow the editor across devices. It isn't a view preference. Add `features: { shoppingList, ideas, knowledge }` to `UserConfig` in `shared/types.ts`, extend `CONFIG_KEYS` and `configSchema`, and store each flag as a key in the `config` table (for example `feature_ideas`), so no migration is needed. Missing keys fall back to the defaults. In the multi-user plan these become per-user, like language.
+- **Features:** shopping list, ideas, archive and, once it exists, the knowledge base. A feature is an area with its own page and menu entry. Smaller behaviours inside a page, such as recipe scaling, aren't features and are always on. Recipes, tags, status, print, share, drafts, settings and export are always on.
+- **Defaults:** everything that exists today starts on, so the live site doesn't change. The knowledge base starts off.
+- **Storage.** The setting is site config in D1, next to `name` and `language`, because it describes the site and should follow the editor across devices. It isn't a view preference. Add `features` to `UserConfig` in `shared/types.ts` (`FEATURE_KEYS` and `DEFAULT_FEATURES` live there; the knowledge base adds its key with its feature), and store each flag as a key in the `config` table (for example `feature_ideas`), so no migration is needed. Missing keys fall back to the defaults. In the multi-user plan these become per-user, like language.
 - **Hiding is not protection.** Turning a feature off removes it from the UI and stops its queries. It doesn't delete data and doesn't change the API. The routes stay behind the editor check, and turning a feature back on restores everything. Say so under the switch.
 - **A `useFeatures()` hook** in `src/hooks/` (used by the app shell and several features) reads the config and returns the flags. It treats a loading config as the defaults, so the nav doesn't flicker.
 - **What changes when a feature is off:**
   - `AppSidebar` and `BottomNav` drop the entry. Both call `useIdeas` and `useShoppingList` for badge counts today, so those calls move into the entry that renders, or take an `enabled` option, so a disabled feature makes no request.
   - The routes in `router.tsx` render `NotFoundPage` for a disabled feature, so old bookmarks don't land on an empty page.
   - Entry points inside other features follow the flag: the recipe page's add-to-shopping-list button, and anything in the recipe edit and view code that creates or shows ideas.
+  - Archive off: the `/archive` route is a not-found page, and the sidebar link and every archive action (recipe page, card menu, bulk select) go. Archived recipes can't be reached until it's on again.
   - Export and import still carry the data for every feature, on or off.
-- **Settings UI.** A "Features" section in `SettingsPage` with one switch and a one-line description per feature. Switching is instant and saved through `useUpdateConfig`. The section is editor-only, like the rest of settings.
+- **Settings UI.** A "Features" section in `SettingsPage` with one checkbox and a one-line description per feature. Switching is instant and saved through `useUpdateConfig`. The section is editor-only, like the rest of settings.
 - **Tests.** Defaults and config round trip in `test/worker/`. Component tests for the sidebar and bottom nav with each flag off, and for a disabled route.
 - Strings in `messages/en.json` and `messages/hu.json`.
 
-**Not planned:** per-visitor feature toggles, and a way to make a feature visible to visitors.
+**Not planned:** per-visitor feature toggles, a way to make a feature visible to visitors, and toggles for status, tags, print, share and drafts, which are too tied into the core screens to switch off cleanly.
 
 ## Knowledge base
 

@@ -3,6 +3,7 @@ import {
   Navigate,
   Outlet,
   useLocation,
+  type RouteObject,
   ScrollRestoration,
   useParams,
 } from 'react-router-dom'
@@ -12,6 +13,8 @@ import IdeasPage from '@/features/ideas/IdeasPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import ShoppingListPage from '@/features/shopping-list/ShoppingListPage'
 import { BottomNav } from '@/app/layout/BottomNav'
+import { FeatureGate } from '@/components/layout/FeatureGate'
+import type { FeatureKey } from '@shared/types'
 import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
@@ -34,6 +37,45 @@ if (typeof window !== 'undefined') {
 function LegacyRecipeRedirect({ suffix = '' }: { suffix?: string }) {
   const { id } = useParams()
   return <Navigate to={`/r/${id}${suffix}`} replace />
+}
+
+// The page of each optional feature, shown only while the feature is on. How each one appears in
+// the sidebar and bottom nav is in feature-nav.tsx. Typed by key, so a new feature needs a page.
+const featureRoutes: Record<FeatureKey, RouteObject> = {
+  ideas: {
+    path: '/ideas',
+    element: (
+      <FeatureGate feature="ideas">
+        <IdeasPage />
+      </FeatureGate>
+    ),
+  },
+  shoppingList: {
+    path: '/shopping-list',
+    element: (
+      <FeatureGate feature="shoppingList">
+        <ShoppingListPage />
+      </FeatureGate>
+    ),
+  },
+  archive: {
+    path: '/archive',
+    lazy: async () => {
+      const [{ default: ArchivePage }, { EditorOnly }] = await Promise.all([
+        pages.archive(),
+        import('@/components/layout/EditorOnly'),
+      ])
+      return {
+        Component: () => (
+          <FeatureGate feature="archive">
+            <EditorOnly>
+              <ArchivePage />
+            </EditorOnly>
+          </FeatureGate>
+        ),
+      }
+    },
+  },
 }
 
 // Tells globals.css which view transition animation to play for the page that is opening
@@ -62,25 +104,8 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           { path: '/', element: <HomePage /> },
-          {
-            path: '/archive',
-            lazy: async () => {
-              const [{ default: ArchivePage }, { EditorOnly }] = await Promise.all([
-                pages.archive(),
-                import('@/components/layout/EditorOnly'),
-              ])
-              return {
-                Component: () => (
-                  <EditorOnly>
-                    <ArchivePage />
-                  </EditorOnly>
-                ),
-              }
-            },
-          },
-          { path: '/ideas', element: <IdeasPage /> },
           { path: '/settings', element: <SettingsPage /> },
-          { path: '/shopping-list', element: <ShoppingListPage /> },
+          ...Object.values(featureRoutes),
           {
             path: '/r/new',
             lazy: async () => ({ Component: (await pages.edit()).NewRecipeRoute }),

@@ -2,6 +2,7 @@ import { useTranslations } from 'use-intl'
 import {
   Archive,
   ArchiveRestore,
+  Trash2,
   Share2,
   EllipsisVertical,
   Pencil,
@@ -19,9 +20,15 @@ import {
 import { IconButton } from '@/components/inputs/IconButton'
 import { myToast } from '@/components/feedback/toast'
 import { ShareDialog } from './ShareDialog'
-import { useCreateRecipe, useUpdateRecipes } from '@/features/recipes/hooks/use-recipe-mutations'
+import {
+  useCreateRecipe,
+  useDeleteRecipe,
+  useUpdateRecipes,
+} from '@/features/recipes/hooks/use-recipe-mutations'
 import { getRecipeViewUrl, getRecipeEditUrl } from '@/lib/urls'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
+import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { swallowNextClick } from '@/lib/swallow-next-click'
 import { getErrorMessage } from '@/lib/utils'
@@ -38,9 +45,12 @@ type RecipeCardActionsProps = {
 export function RecipeCardActions({ recipeData, archivedMode, onSelect }: RecipeCardActionsProps) {
   const t = useTranslations('RecipeCard')
   const { editor } = useEditMode()
+  const { archive: archiveEnabled } = useFeatures()
   const isMobile = useIsMobile()
   const createRecipe = useCreateRecipe()
   const updateRecipes = useUpdateRecipes()
+  const deleteRecipe = useDeleteRecipe()
+  const { confirmDelete } = useConfirmDialog()
   const { id, status } = recipeData
   const inDevelopment = status === 'development'
 
@@ -87,6 +97,16 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         onError: showError,
       }
     )
+  }
+
+  // Without the archive, deleting is how a recipe leaves the list
+  const handleDeleteRecipe = async () => {
+    const confirmed = await confirmDelete({ name: recipeData.title })
+    if (!confirmed) return
+    deleteRecipe.mutate(id, {
+      onSuccess: () => myToast({ message: t('recipeDeleted') }),
+      onError: showError,
+    })
   }
 
   const handleToggleStatus = () => {
@@ -176,10 +196,17 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
               )}
               {inDevelopment ? t('markReady') : t('markDevelopment')}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => handleArchiveRecipe()}>
-              <Archive className="mr-2 h-4 w-4" />
-              {t('archive')}
-            </DropdownMenuItem>
+            {archiveEnabled ? (
+              <DropdownMenuItem onClick={() => handleArchiveRecipe()}>
+                <Archive className="mr-2 h-4 w-4" />
+                {t('archive')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={handleDeleteRecipe}>
+                <Trash2 className="mr-2 h-4 w-4" />
+                {t('delete')}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

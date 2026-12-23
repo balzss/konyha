@@ -1,6 +1,9 @@
-import type { UserConfig } from '../../shared/types'
+import { DEFAULT_FEATURES, FEATURE_KEYS, type Features, type UserConfig } from '../../shared/types'
 
 const CONFIG_KEYS = ['name', 'language'] as const
+
+/** Feature flags are stored one per row, as `feature_<name>` with 'true' or 'false'. */
+const featureKey = (key: keyof Features) => `feature_${key}`
 
 export async function getConfig(db: D1Database): Promise<UserConfig> {
   const { results } = await db
@@ -9,29 +12,40 @@ export async function getConfig(db: D1Database): Promise<UserConfig> {
   const config: Record<string, string> = {}
   for (const row of results) config[row.key] = row.value
 
+  const features = { ...DEFAULT_FEATURES }
+  for (const key of FEATURE_KEYS) {
+    const stored = config[featureKey(key)]
+    if (stored !== undefined) features[key] = stored === 'true'
+  }
+
   return {
     name: config.name || 'KONYHA',
     language: config.language || 'en',
+    features,
   }
 }
 
-export function configStatements(
-  db: D1Database,
-  updates: Partial<UserConfig>
-): D1PreparedStatement[] {
-  return CONFIG_KEYS.filter((key) => updates[key] !== undefined).map((key) =>
+type ConfigUpdates = Partial<Omit<UserConfig, 'features'>> & { features?: Partial<Features> }
+
+export function configStatements(db: D1Database, updates: ConfigUpdates): D1PreparedStatement[] {
+  const upsert = (key: string, value: string) =>
     db
       .prepare(
         'INSERT INTO config (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
       )
-      .bind(key, String(updates[key]))
-  )
+      .bind(key, value)
+
+  return [
+    ...CONFIG_KEYS.filter((key) => updates[key] !== undefined).map((key) =>
+      upsert(key, String(updates[key]))
+    ),
+    ...FEATURE_KEYS.filter((key) => updates.features?.[key] !== undefined).map((key) =>
+      upsert(featureKey(key), String(updates.features?.[key]))
+    ),
+  ]
 }
 
-export async function updateConfig(
-  db: D1Database,
-  updates: Partial<UserConfig>
-): Promise<UserConfig> {
+export async function updateConfig(db: D1Database, updates: ConfigUpdates): Promise<UserConfig> {
   const statements = configStatements(db, updates)
   if (statements.length > 0) await db.batch(statements)
   return getConfig(db)

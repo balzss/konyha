@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { RECIPE_STATUSES, type DatabaseSchema, type Tag, type UserConfig } from './types'
+import {
+  DEFAULT_FEATURES,
+  FEATURE_KEYS,
+  RECIPE_STATUSES,
+  type DatabaseSchema,
+  type Tag,
+  type UserConfig,
+} from './types'
 import { isGroupData, normalizeIngredients, parseStoredIngredients } from './ingredients'
 import { normalizeTotalTime } from './time'
 
@@ -19,6 +26,7 @@ function isValidTag(obj: unknown): obj is Tag {
   )
 }
 
+// `features` is optional here: exports from before the switches existed don't carry it
 function isValidUserConfig(obj: unknown): obj is UserConfig {
   if (typeof obj !== 'object' || obj === null) return false
   const record = obj as Record<string, unknown>
@@ -145,6 +153,15 @@ export function normalizeImportData(data: any): DatabaseSchema {
       ...data.userConfig,
       name: data.userConfig.name || 'Konyha',
       language: data.userConfig.language || 'en',
+      // Files from before feature switches existed have none. Anything that isn't a boolean falls back.
+      features: Object.fromEntries(
+        FEATURE_KEYS.map((key) => [
+          key,
+          typeof data.userConfig.features?.[key] === 'boolean'
+            ? data.userConfig.features[key]
+            : DEFAULT_FEATURES[key],
+        ])
+      ),
     },
     shoppingList: data.shoppingList || [],
     // Files from before ideas existed have none. Entries without an id and a title are dropped.

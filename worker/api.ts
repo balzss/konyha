@@ -4,7 +4,7 @@ import { z, ZodError } from 'zod'
 import { isEditor, requireEditor, sameOriginWrites } from './auth'
 import type { Env } from './env'
 import * as db from './db'
-import { RECIPE_STATUSES, SHOPPING_ITEM_MAX_LENGTH } from '../shared/types'
+import { FEATURE_KEYS, RECIPE_STATUSES, SHOPPING_ITEM_MAX_LENGTH } from '../shared/types'
 import {
   isValidDatabaseSchema,
   normalizeImportData,
@@ -60,6 +60,7 @@ const configSchema = z
   .object({
     name: z.string().max(100),
     language: z.enum(['en', 'hu']),
+    features: z.object(Object.fromEntries(FEATURE_KEYS.map((key) => [key, z.boolean()]))).partial(),
   })
   .partial()
 const ideaSchema = z.object({

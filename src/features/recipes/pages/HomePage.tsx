@@ -1,6 +1,14 @@
 import { useDeferredValue, useMemo } from 'react'
 import { useTranslations } from 'use-intl'
-import { Archive, ListChecks, FilePlus, BookOpenText, Hammer, CircleCheck } from 'lucide-react'
+import {
+  Archive,
+  ListChecks,
+  FilePlus,
+  BookOpenText,
+  Hammer,
+  CircleCheck,
+  Trash2,
+} from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -16,6 +24,8 @@ import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useRecipeSelection } from '@/features/recipes/hooks/use-recipe-selection'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { useTags } from '@/features/tags/use-tags'
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
+import { useFeatures } from '@/hooks/use-features'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import { searchRecipes, type ContentMatch } from '@/features/recipes/lib/search'
@@ -28,6 +38,7 @@ export default function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const { editor } = useEditMode()
+  const { archive: archiveEnabled } = useFeatures()
 
   const {
     sort: sortOption,
@@ -75,7 +86,8 @@ export default function HomePage() {
       ? t('taggedTitle', { tags: filterTags.map((tag) => tag.displayName).join(', ') })
       : tNav('recipes')
   )
-  const { updateRecipes } = useRecipeMutations()
+  const { updateRecipes, deleteRecipes } = useRecipeMutations()
+  const { confirmDelete } = useConfirmDialog()
 
   const { selection, select, selectAll, clear, topBarMode } = useRecipeSelection()
   const searchResults = useMemo(() => searchRecipes(recipes, searchTerm), [recipes, searchTerm])
@@ -146,6 +158,20 @@ export default function HomePage() {
     )
   }
 
+  // Without the archive, deleting is how a recipe leaves the list
+  const handleDeleteSelectedRecipes = async () => {
+    const confirmed = await confirmDelete({
+      name: t('deleteSelection', { count: selection.length }),
+    })
+    if (!confirmed) return
+    deleteRecipes.mutate(selection, {
+      onSuccess: (ids) => {
+        myToast({ message: t('deletedItems', { count: ids.length }) })
+        clear()
+      },
+    })
+  }
+
   const handleSetStatusSelectedRecipes = (status: RecipeStatus) => {
     updateRecipes.mutate(
       { ids: selection, data: { status } },
@@ -191,11 +217,17 @@ export default function HomePage() {
                   label: t('markReady'),
                   onClick: () => handleSetStatusSelectedRecipes('ready'),
                 },
-                {
-                  icon: <Archive />,
-                  label: t('archive'),
-                  onClick: handleArchiveSelectedRecipes,
-                },
+                archiveEnabled
+                  ? {
+                      icon: <Archive />,
+                      label: t('archive'),
+                      onClick: handleArchiveSelectedRecipes,
+                    }
+                  : {
+                      icon: <Trash2 />,
+                      label: t('delete'),
+                      onClick: handleDeleteSelectedRecipes,
+                    },
               ]}
             />
           </div>

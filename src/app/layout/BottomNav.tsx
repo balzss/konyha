@@ -1,36 +1,51 @@
+import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { BookOpenText, FilePlus, Lightbulb, ShoppingCart } from 'lucide-react'
+import { BookOpenText, FilePlus } from 'lucide-react'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
+import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import type { FeatureKey } from '@shared/types'
+import { featureNav } from './feature-nav'
+
+type NavItem = {
+  href: string
+  label: string
+  icon: ReactNode
+  isActive: boolean
+  viewTransition?: boolean
+  badge?: string
+}
 
 export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
   const { editor } = useEditMode()
   const hasDraft = useHasRecipeDraft()
+  const features = useFeatures()
   const { pathname } = useLocation()
 
   // Groceries, ideas and new recipe are private to the editor. Recipe pages are detail pages:
   // they close with the X in the top bar instead.
   if (!isMobile || !editor || pathname.startsWith('/r/')) return null
 
-  const items = [
+  const featureItems = Object.entries(featureNav)
+    .flatMap(([key, { path, bottomNav }]) =>
+      bottomNav && features[key as FeatureKey] ? [{ path, ...bottomNav }] : []
+    )
+    .sort((a, b) => a.order - b.order)
+    .map(({ path, label, icon }) => ({
+      href: path,
+      label: t(label),
+      icon,
+      isActive: pathname.startsWith(path),
+    }))
+
+  const items: NavItem[] = [
     { href: '/', label: t('recipes'), icon: <BookOpenText />, isActive: pathname === '/' },
-    {
-      href: '/shopping-list',
-      label: t('groceries'),
-      icon: <ShoppingCart />,
-      isActive: pathname.startsWith('/shopping-list'),
-    },
-    {
-      href: '/ideas',
-      label: t('ideas'),
-      icon: <Lightbulb />,
-      isActive: pathname.startsWith('/ideas'),
-    },
+    ...featureItems,
     {
       href: '/r/new',
       label: t('new-recipe-button'),
@@ -45,7 +60,10 @@ export function BottomNav() {
     <>
       {/* Same height as the nav below: 4rem, its 1px top border and the bottom safe area. */}
       <div aria-hidden className="h-[calc(4rem+1px+env(safe-area-inset-bottom))]" />
-      <nav className="fixed bottom-0 left-0 z-50 grid h-16 w-full grid-cols-4 border-0 border-t bg-background pb-[env(safe-area-inset-bottom)] box-content">
+      <nav
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        className="fixed bottom-0 left-0 z-50 grid h-16 w-full border-0 border-t bg-background pb-[env(safe-area-inset-bottom)] box-content"
+      >
         {items.map(({ href, label, icon, isActive, viewTransition, badge }) => (
           <Link
             key={href}

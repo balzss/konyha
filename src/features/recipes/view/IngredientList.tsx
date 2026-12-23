@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { useEditMode } from '@/app/providers/EditModeProvider'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useFeatures } from '@/hooks/use-features'
 import { AddToShoppingList } from '@/features/recipes/components/AddToShoppingList'
 import { ScaleDialog } from '@/features/recipes/components/ScaleDialog'
 import { ScaledText } from './ScaledText'
@@ -26,6 +27,7 @@ export function IngredientList({
 }: IngredientListProps) {
   const t = useTranslations('RecipeView')
   const { editor } = useEditMode()
+  const features = useFeatures()
   const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(new Set())
 
   const handleIngredientCheckChange = (checked: boolean, key: string) => {
@@ -48,7 +50,7 @@ export function IngredientList({
         <div className="flex items-center justify-between mt-4">
           <h2 className="text-xl text-muted-foreground">{t('ingredients')}</h2>
           <div className="flex items-center gap-3">
-            {editor && (
+            {editor && features.shoppingList && (
               <AddToShoppingList
                 groups={groups}
                 factor={factor}

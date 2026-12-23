@@ -50,7 +50,17 @@
     "importComplete": "Az importálás kész. Az adatok sikeresen importálva.",
     "importFailed": "Az importálás sikertelen: {message}",
     "invalidFile": "Érvénytelen fájl. A JSON nem olvasható.",
-    "unknownError": "Ismeretlen hiba"
+    "unknownError": "Ismeretlen hiba",
+    "featuresConfigure": "Funkciók kiválasztása",
+    "features": "Funkciók",
+    "featuresIntro": "Válaszd ki, mely választható részek jelenjenek meg a menükben.",
+    "featuresNote": "A funkció kikapcsolása elrejti a felületről. Az adataid megmaradnak, és visszakapcsolva minden visszatér.",
+    "feature_shoppingList": "Bevásárlólista",
+    "feature_shoppingListDescription": "A bevásárlólista oldal, a menüpontja és a bevásárlólistához adás gomb a receptekben.",
+    "feature_ideas": "Ötletek",
+    "feature_ideasDescription": "Receptek listája, amiket egyszer érdemes kidolgozni.",
+    "feature_archive": "Archívum",
+    "feature_archiveDescription": "Receptek félretétele törlés nélkül. Kikapcsolva az archivált receptek nem érhetők el."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -73,7 +83,9 @@
     "statusChanged": "Recept megjelölve: {status, select, ready {kész} other {vázlat}}",
     "undo": "Visszavonás",
     "unselect": "Kijelölés megszüntetése",
-    "recipeLabel": "Recept: {title}"
+    "recipeLabel": "Recept: {title}",
+    "delete": "Törlés",
+    "recipeDeleted": "Recept törölve"
   },
   "HomePage": {
     "taggedTitle": "{tags} címkéjű receptek",
@@ -93,7 +105,10 @@
     "emptyCta": "Új recept",
     "emptyFilteredTitle": "Nincs egyező recept",
     "emptyFilteredDescription": "A nézetbeállításokban módosíthatod az állapotszűrőt.",
-    "selectAll": "Összes kijelölése"
+    "selectAll": "Összes kijelölése",
+    "delete": "Törlés",
+    "deletedItems": "{count, plural, one {# recept törölve} other {# recept törölve}}",
+    "deleteSelection": "{count, plural, one {# recept} other {# recept}}"
   },
   "ArchivePage": {
     "title": "Archívum",

@@ -10,6 +10,7 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Cloudflar
 - Strings go in `messages/en.json` and `messages/hu.json`. Use `useTranslations` from `use-intl`.
 - Routing is React Router (`src/app/router.tsx`). The theme is per visitor (`src/app/providers/ThemeProvider.tsx`). Site config such as language lives in D1. View preferences (sort order, list or grid, columns) are per visitor, in localStorage, through `useViewPreferences`.
 - Spacing is on a 4 px grid: 4 inside a line, 8 between siblings, 12 between groups and between cards, 16 for a card's inset (12 on phones). Follow it for new cards and panels.
+- Optional features (shopping list, ideas, archive) can be switched off in settings. A feature is an area with its own page and menu entry. Its key is in `FEATURE_KEYS` and `DEFAULT_FEATURES` in `shared/types.ts`, and typecheck fails until it also has an entry in `featureNav` (`src/app/layout/feature-nav.tsx`) and `featureRoutes` (`src/app/router.tsx`). They're two lists because pages import the sidebar, so one list would be an import cycle. Add the strings `feature_<key>` and `feature_<key>Description` in both languages. Entry points inside other features check `useFeatures()`. Hiding a feature is not protection: the API stays behind the editor check.
 - Schema changes are new files in `migrations/`. Never edit an applied migration.
 
 ## Where code goes

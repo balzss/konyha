@@ -11,7 +11,8 @@ import {
 } from '@/components/ui/select'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
-import { useConfig } from './use-config'
+import { useConfig } from '@/hooks/use-config'
+import { FeaturesDialog } from './FeaturesDialog'
 import { useUpdateConfig } from './use-update-config'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
@@ -74,6 +75,11 @@ export default function SettingsPage() {
                 </Select>
               </div>
             )}
+            <div className="flex flex-col items-start gap-2 mt-4">
+              <Label>{t('features')}</Label>
+              <p className="text-sm text-muted-foreground">{t('featuresIntro')}</p>
+              <FeaturesDialog disabled={configLoading} />
+            </div>
             <div className="flex flex-col items-start gap-2 mt-4">
               <Label>{t('data')}</Label>
 

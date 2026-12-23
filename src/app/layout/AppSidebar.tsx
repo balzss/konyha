@@ -1,4 +1,5 @@
 import { useTranslations } from 'use-intl'
+import type { FeatureKey } from '@shared/types'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Sidebar,
@@ -13,20 +14,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { IconButton } from '@/components/inputs/IconButton'
-import {
-  X,
-  Settings,
-  Archive,
-  Lightbulb,
-  ShoppingCart,
-  BookOpenText,
-  ExternalLink,
-} from 'lucide-react'
+import { X, Settings, BookOpenText, ExternalLink } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useFeatures } from '@/hooks/use-features'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
-import { useIdeas } from '@/features/ideas/use-ideas'
-import { useShoppingList } from '@/features/shopping-list/use-shopping-list'
+import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
 import { SidebarTagList } from './SidebarTagList'
@@ -42,10 +35,8 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   const { editor } = useEditMode()
   const { recipes } = useRecipes({ archived: false })
-  const { ideas } = useIdeas()
-  const { shoppingList } = useShoppingList()
+  const features = useFeatures()
   const readyCount = recipes.filter((recipe) => recipe.status === 'ready').length
-  const toBuyCount = shoppingList.filter((item) => !item.checked).length
 
   // Tags are only filtered on the recipe list
   const [searchParams] = useSearchParams()
@@ -87,26 +78,11 @@ export function AppSidebar({ path }: AppSidebarProps) {
               {/* The ideas, the shopping list and the archive are private to the editor */}
               {editor && (
                 <>
-                  <SidebarNavLink
-                    href="/ideas"
-                    icon={<Lightbulb />}
-                    label={t('ideas')}
-                    badge={String(ideas.length)}
-                    isActive={path === '/ideas'}
-                  />
-                  <SidebarNavLink
-                    href="/shopping-list"
-                    icon={<ShoppingCart />}
-                    label={t('shopping-list')}
-                    badge={String(toBuyCount)}
-                    isActive={path === '/shopping-list'}
-                  />
-                  <SidebarNavLink
-                    href="/archive"
-                    icon={<Archive />}
-                    label={t('archive')}
-                    isActive={path === '/archive'}
-                  />
+                  {Object.entries(featureNav).map(([key, { path: featurePath, SidebarEntry }]) =>
+                    features[key as FeatureKey] ? (
+                      <SidebarEntry key={key} isActive={path === featurePath} />
+                    ) : null
+                  )}
                 </>
               )}
               <SidebarNavLink

@@ -50,7 +50,17 @@
     "importComplete": "Import complete. Data imported successfully.",
     "importFailed": "Import failed: {message}",
     "invalidFile": "Invalid file. Could not parse JSON.",
-    "unknownError": "Unknown error"
+    "unknownError": "Unknown error",
+    "featuresConfigure": "Choose features",
+    "features": "Features",
+    "featuresIntro": "Choose which optional parts of the site show up in the menus.",
+    "featuresNote": "Turning a feature off hides it from the interface. Your data stays, and turning it back on restores everything.",
+    "feature_shoppingList": "Shopping list",
+    "feature_shoppingListDescription": "The groceries page, its entry in the menu and the add to shopping list button on recipes.",
+    "feature_ideas": "Ideas",
+    "feature_ideasDescription": "A list of recipes worth developing someday.",
+    "feature_archive": "Archive",
+    "feature_archiveDescription": "Put recipes away without deleting them. Archived recipes can't be reached while this is off."
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",
@@ -73,7 +83,9 @@
     "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
     "undo": "Undo",
     "unselect": "Unselect",
-    "recipeLabel": "Recipe: {title}"
+    "recipeLabel": "Recipe: {title}",
+    "delete": "Delete",
+    "recipeDeleted": "Recipe deleted"
   },
   "HomePage": {
     "taggedTitle": "Recipes tagged {tags}",
@@ -93,7 +105,10 @@
     "emptyCta": "Add recipe",
     "emptyFilteredTitle": "No matching recipes",
     "emptyFilteredDescription": "Change the status filter in the view options to see more.",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "delete": "Delete",
+    "deletedItems": "{count, plural, one {# recipe deleted} other {# recipes deleted}}",
+    "deleteSelection": "{count, plural, one {# recipe} other {# recipes}}"
   },
   "ArchivePage": {
     "title": "Archive",

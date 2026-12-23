@@ -25,6 +25,7 @@ import { ShareDialog } from '@/features/recipes/components/ShareDialog'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useFeatures } from '@/hooks/use-features'
 import { getRecipeEditUrl } from '@/lib/urls'
 import type { Recipe } from '@shared/types'
 
@@ -40,6 +41,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
   const t = useTranslations('RecipeView')
   const navigate = useNavigate()
   const { editor } = useEditMode()
+  const features = useFeatures()
   const { confirmDelete } = useConfirmDialog()
   const { deleteRecipe, updateRecipe } = useRecipeMutations()
 
@@ -140,10 +142,12 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
                   )}
                   {recipe.status === 'development' ? t('markReady') : t('markDevelopment')}
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleArchiveRecipe}>
-                  <Archive className="mr-2 h-4 w-4" />
-                  {t('archiveRecipe')}
-                </DropdownMenuItem>
+                {features.archive && (
+                  <DropdownMenuItem onClick={handleArchiveRecipe}>
+                    <Archive className="mr-2 h-4 w-4" />
+                    {t('archiveRecipe')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleDeleteRecipe}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   {t('deleteRecipe')}

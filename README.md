@@ -41,7 +41,13 @@ The settings page links to `/auth/login`. Access guards that path, so you sign i
 - Export and import (JSON) are on the settings page in edit mode. Import replaces everything.
 - Dates are stored as ISO strings, and ingredients and instructions as JSON text.
 - The shopping list is only visible in edit mode.
-- Site settings (name, language) live in D1. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+- Site settings (name, language, optional features) live in D1. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+
+## Optional features
+
+The shopping list, ideas and the archive can be switched off under Features on the settings page, so the menus show only what you use. All three start on.
+
+Switching a feature off hides it from the interface and stops its requests. It doesn't delete data or change the API, and switching it back on restores everything. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
 
 ## Project layout
 
