@@ -4,7 +4,9 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Hono app 
 
 ## Rules that matter
 
-- Reads are public. Every write, the shopping list and export need a valid Access token, checked in `worker/auth.ts`. New write endpoints go under `/api` and are protected by the existing middleware in `worker/api.ts`. Never rely on hiding UI.
+- Every user owns their recipes, tags, ideas, knowledge entries and shopping list. `getUser` in `worker/auth.ts` turns a valid Access token into a user (created on first sign-in), and the middleware in `worker/api.ts` puts it in `c.var.user`. Queries in `worker/db/` take the owner id and filter on `owner_id`, so another user's row is not found and the API answers 404. Any new query on user data must do the same, with a test in `test/worker/ownership.test.ts`.
+- Reads are public, but a visitor sees only `ready_public` recipes. `development` and `ready_private` are visible to their owner alone, the admin included. Every write, the shopping list and export need a user. New write endpoints go under `/api` and are protected by the existing middleware. Never rely on hiding UI.
+- `ADMIN_IDENTITY` (the admin's email, an env var on both runtimes) names the admin. Their first sign-in claims every row with no owner. Only the admin changes the site name and the feature switches. The language is per user.
 - UI that edits data is shown only when `useEditMode().editor` is true. Wrap whole edit-only pages in `EditorOnly`.
 - Talk to the API through `api()` in `src/lib/api.ts`. Server state goes through TanStack Query hooks that live with their feature (`src/features/<name>/use-*.ts`, or `hooks/` inside `features/recipes`).
 - Strings go in `messages/en.json` and `messages/hu.json`. Use `useTranslations` from `use-intl`.

@@ -1,6 +1,6 @@
 # Multi-user plan
 
-Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. Nothing here is implemented yet.
+Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. Phase 1 (worker side) is implemented. Phases 2 and 3 are not.
 
 Related plans: [self-hosting](self-hosting-plan.md) covers the runtime and the auth modes, and [guest contributions](guest-contributions-plan.md) covers the per-user inbox. This plan starts after the `Db` interface (self-hosting step 1) and client-only mode, and comes before guest contributions. The `client` build supplies a constant implicit user, so every phase here must keep it building.
 
@@ -85,7 +85,7 @@ Local accounts (phase 3) get their own migration:
 - **Settings.** A profile section with handle (with availability check), display name, language and, in `local` mode, password. Show a note that changing the handle breaks old `/u/` links and that recipe links keep working.
 - **Admin page.** User list, create signup link, create reset link. It's reachable only for the admin identity.
 - Strings in `messages/en.json` and `messages/hu.json`. Page titles use `usePageTitle`. Spacing follows the 4 px grid.
-- `CLAUDE.md` describes the current model ("Reads are public", `EditorOnly`). Update it when phase 1 lands, not before.
+- `CLAUDE.md` describes the ownership model since phase 1. Update the `EditorOnly` and `useEditMode` rules when phase 2 lands.
 
 ## Tests
 

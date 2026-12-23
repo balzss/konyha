@@ -2,3 +2,5 @@
 # Never commit .dev.vars. The Node server reads .env.example instead.
 # Treats every request as the signed-in editor. Local only.
 DEV_AUTH_BYPASS=true
+# Optional. The bypass signs you in as dev@localhost, who is the admin unless this names someone else.
+# ADMIN_IDENTITY=you@example.com
