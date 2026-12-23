@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bodyPreview, parseBody } from '../knowledge-body'
+import { bodyPreview, parseBody, parseInline } from '../knowledge-body'
 
 describe('parseBody', () => {
   it('reads headings of two sizes', () => {
@@ -75,7 +75,41 @@ describe('bodyPreview', () => {
     expect(bodyPreview('first\nsecond', 'nothing')).toBe('first')
   })
 
+  it('drops bold and italic markers', () => {
+    expect(bodyPreview('Use **cold** water and *rest* it')).toBe('Use cold water and rest it')
+  })
+
   it('is empty for an empty body', () => {
     expect(bodyPreview('  \n ')).toBe('')
+  })
+})
+
+describe('parseInline', () => {
+  it('splits bold, italic and plain text', () => {
+    expect(parseInline('a **b** c *d* e')).toEqual([
+      { type: 'text', text: 'a ' },
+      { type: 'bold', text: 'b' },
+      { type: 'text', text: ' c ' },
+      { type: 'italic', text: 'd' },
+      { type: 'text', text: ' e' },
+    ])
+  })
+
+  it('handles several words inside one pair', () => {
+    expect(parseInline('**two words**')).toEqual([{ type: 'bold', text: 'two words' }])
+  })
+
+  it('leaves unmatched or spaced asterisks as text', () => {
+    expect(parseInline('2 * 3 * 4')).toEqual([{ type: 'text', text: '2 * 3 * 4' }])
+    expect(parseInline('**open')).toEqual([{ type: 'text', text: '**open' }])
+    expect(parseInline('** spaced **')).toEqual([{ type: 'text', text: '** spaced **' }])
+  })
+
+  it('keeps markup as text', () => {
+    expect(parseInline('**<b>x</b>**')).toEqual([{ type: 'bold', text: '<b>x</b>' }])
+  })
+
+  it('is empty for an empty line', () => {
+    expect(parseInline('')).toEqual([])
   })
 })

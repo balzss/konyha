@@ -316,7 +316,7 @@
     "keywordsLabel": "Kulcsszavak",
     "keywordsPlaceholder": "Vesszővel elválasztott további keresőszavak",
     "bodyLabel": "Szöveg",
-    "formattingHint": "Formázás: # cím, ## kisebb cím, - vagy * felsoroláshoz, 1. számozott listához. A webcímek hivatkozássá válnak. Az üres sor új bekezdést kezd.",
+    "formattingHint": "Formázás: # cím, ## kisebb cím, - vagy * felsoroláshoz, 1. számozott listához, **félkövér**, *dőlt*. A webcímek hivatkozássá válnak. Az üres sor új bekezdést kezd.",
     "save": "Mentés",
     "cancel": "Mégse",
     "edit": "Bejegyzés szerkesztése",

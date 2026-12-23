@@ -316,7 +316,7 @@
     "keywordsLabel": "Keywords",
     "keywordsPlaceholder": "Other words that should find this entry, separated by commas",
     "bodyLabel": "Text",
-    "formattingHint": "Formatting: # heading, ## smaller heading, - or * for a bullet list, 1. for a numbered list. Web addresses become links. Blank lines separate paragraphs.",
+    "formattingHint": "Formatting: # heading, ## smaller heading, - or * for a bullet list, 1. for a numbered list, **bold**, *italic*. Web addresses become links. Blank lines separate paragraphs.",
     "save": "Save",
     "cancel": "Cancel",
     "edit": "Edit entry",
