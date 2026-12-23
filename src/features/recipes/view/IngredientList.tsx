@@ -4,7 +4,6 @@ import { useEditMode } from '@/app/providers/EditModeProvider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { AddToShoppingList } from '@/features/recipes/components/AddToShoppingList'
 import { ScaleDialog } from '@/features/recipes/components/ScaleDialog'
-import { formatAmount } from '@/features/recipes/lib/scale-quantity'
 import { ScaledText } from './ScaledText'
 import type { GroupData } from '@shared/types'
 
@@ -49,17 +48,6 @@ export function IngredientList({
         <div className="flex items-center justify-between mt-4">
           <h2 className="text-xl text-muted-foreground">{t('ingredients')}</h2>
           <div className="flex items-center gap-3">
-            {factor !== 1 && (
-              <button
-                type="button"
-                onClick={() => onFactorChange(1)}
-                aria-label={t('resetAmounts')}
-                title={t('resetAmounts')}
-                className="text-primary text-sm font-medium px-1 animate-in fade-in-0 zoom-in-95 duration-150 motion-reduce:animate-none"
-              >
-                ×{formatAmount(factor, separator)}
-              </button>
-            )}
             {editor && (
               <AddToShoppingList
                 groups={groups}

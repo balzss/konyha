@@ -4,7 +4,8 @@ import { Users, Timer } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { RecipeStatusBadge } from '@/features/recipes/components/RecipeStatusBadge'
 import { useFormatTotalTime } from '@/features/recipes/hooks/use-format-total-time'
-import { ScaledText } from './ScaledText'
+import { formatAmount, scaleEquation } from '@/features/recipes/lib/scale-quantity'
+import type { ReactNode } from 'react'
 import type { Recipe } from '@shared/types'
 
 type RecipeHeaderProps = {
@@ -26,25 +27,43 @@ export function RecipeHeader({
 }: RecipeHeaderProps) {
   const t = useTranslations('RecipeView')
   const formatTotalTime = useFormatTotalTime()
+  const scaled = factor !== 1
+
+  // "1.5 × 4 = 6 servings". A yield without a leading amount can't be multiplied, so it only gets the factor.
+  let yieldText: ReactNode = recipe.yield
+  if (scaled) {
+    const equation = recipe.yield ? scaleEquation(recipe.yield, factor, separator) : null
+    const factorText = formatAmount(factor, separator)
+    yieldText = equation ? (
+      <>
+        {equation.factor} × {equation.original} ={' '}
+        <span className="text-primary">{equation.amount}</span>
+        {equation.rest}
+      </>
+    ) : (
+      <>
+        <span className="text-primary">{factorText} ×</span> {recipe.yield}
+      </>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-1">
       <h1 ref={titleRef} className="font-bold text-3xl md:text-4xl">
         {recipe.title}
       </h1>
-      <div className="text-muted-foreground flex gap-4">
+      <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
         <RecipeStatusBadge status={recipe.status} />
-        {recipe.yield && (
+        {(recipe.yield || scaled) && (
           <button
             type="button"
             onClick={onOpenScale}
-            aria-label={`${t('adjustAmounts')}: ${recipe.yield}`}
+            aria-label={
+              recipe.yield ? `${t('adjustAmounts')}: ${recipe.yield}` : t('adjustAmounts')
+            }
             className="flex gap-1 items-center transition-colors hover:text-foreground"
           >
-            <Users size="1rem" />{' '}
-            <span>
-              <ScaledText text={recipe.yield} factor={factor} separator={separator} />
-            </span>
+            <Users size="1rem" /> <span>{yieldText}</span>
           </button>
         )}
         {formatTotalTime(recipe.totalTime) && (

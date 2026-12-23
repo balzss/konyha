@@ -29,6 +29,7 @@ const GLYPH_CLASS = `[${Object.keys(GLYPHS).join('')}]`
 // Order matters: the longer forms must be tried before the plain integer or decimal
 const TOKEN = `(?:\\d+\\s+\\d+\\/\\d+|\\d+\\s?${GLYPH_CLASS}|\\d+\\/\\d+|${GLYPH_CLASS}|\\d+(?:[.,]\\d+)?)`
 const LEADING_AMOUNT = new RegExp(`^(\\s*)(${TOKEN})(?:(\\s*[-–]\\s*)(${TOKEN}))?`)
+const DIMENSION_SEPARATOR = /^\s*[*×xX]\s*\d/
 const WHOLE_TOKEN = new RegExp(`^${TOKEN}$`)
 
 function parseToken(token: string): number | null {
@@ -56,7 +57,7 @@ export function formatAmount(value: number, separator: DecimalSeparator = '.') {
 /**
  * Scales the leading amount of an ingredient line (or the yield). Handles integers, decimals
  * with a point or comma, 1/2, 1 1/2, ½, 1½ and ranges like 1-2. The result is always a decimal. Lines without a leading amount
- * ("salt to taste") and percentages are returned as they are.
+ * ("salt to taste"), percentages and sizes like 15*20 are returned as they are.
  */
 export function scaleLine(
   text: string,
@@ -72,6 +73,8 @@ export function scaleLine(
   const [whole, space, firstToken, dash, secondToken] = match
   const rest = text.slice(whole.length)
   if (/^\s*%/.test(rest)) return unchanged
+  // "15*20 tepsi" is a size, not an amount, so a number that starts "15x20" stays as written
+  if (DIMENSION_SEPARATOR.test(rest)) return unchanged
 
   const first = parseToken(firstToken)
   const second = secondToken ? parseToken(secondToken) : null
@@ -80,6 +83,34 @@ export function scaleLine(
   const scaled = (value: number) => formatAmount(value * factor, separator)
   const amount = second !== null ? `${scaled(first)}${dash}${scaled(second)}` : scaled(first)
   return { amount: space + amount, rest, changed: true }
+}
+
+/** A scaled line broken into the parts of "1.5 × 4 = 6 servings" */
+export type ScaleEquation = {
+  /** The multiplier, formatted */
+  factor: string
+  /** The leading amount as written */
+  original: string
+  /** The scaled amount */
+  amount: string
+  /** Everything after the amount */
+  rest: string
+}
+
+/** The equation behind a scaled line, or null when nothing was scaled (factor 1, or no leading amount) */
+export function scaleEquation(
+  text: string,
+  factor: number,
+  separator: DecimalSeparator = '.'
+): ScaleEquation | null {
+  const { amount, rest, changed } = scaleLine(text, factor, separator)
+  if (!changed) return null
+  return {
+    factor: formatAmount(factor, separator),
+    original: text.slice(0, text.length - rest.length).trim(),
+    amount: amount.trim(),
+    rest,
+  }
 }
 
 /** The line without its leading amount. Lines without one, and percentages, are returned as they are. */

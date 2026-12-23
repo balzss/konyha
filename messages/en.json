@@ -201,8 +201,7 @@
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
     "statusChanged": "Recipe marked as {status, select, ready {ready} other {draft}}",
-    "adjustAmounts": "Adjust amounts",
-    "resetAmounts": "Back to the original amounts"
+    "adjustAmounts": "Adjust amounts"
   },
   "ScaleDialog": {
     "title": "Adjust amounts",
@@ -211,7 +210,7 @@
     "invalid": "Enter a number above 0, like 2, 1.5 or 1/2.",
     "cancel": "Cancel",
     "apply": "Apply",
-    "reset": "Reset to ×1"
+    "reset": "Reset to 1 ×"
   },
   "AddToShoppingList": {
     "buttonLabel": "Add {count, plural, one {# ingredient} other {# ingredients}} to the shopping list",

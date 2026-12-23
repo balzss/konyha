@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { formatAmount, parseFactor, scaleLine } from '@/features/recipes/lib/scale-quantity'
+import {
+  formatAmount,
+  parseFactor,
+  scaleEquation,
+  scaleLine,
+} from '@/features/recipes/lib/scale-quantity'
 
 const scaled = (text: string, factor: number, separator: '.' | ',' = '.') => {
   const { amount, rest } = scaleLine(text, factor, separator)
@@ -25,6 +30,17 @@ describe('scaleLine', () => {
     for (const line of ['Só, bors, vegeta ízlés szerint', 'csipet só', 'a pinch of salt', '']) {
       expect(scaleLine(line, 2)).toEqual({ amount: '', rest: line, changed: false })
     }
+  })
+
+  it('leaves sizes like 15*20 alone', () => {
+    for (const line of ['15*20 tepsi', '15 * 20 cm tepsi', '15x20 cm tepsi', '20×30 cm-es tepsi']) {
+      expect(scaleLine(line, 2)).toEqual({ amount: '', rest: line, changed: false })
+    }
+    expect(scaleEquation('15*20 tepsi', 2)).toBeNull()
+  })
+
+  it('still scales a leading amount followed by words that start with x', () => {
+    expect(scaled('2 xylitol', 2)).toBe('4 xylitol')
   })
 
   it('leaves percentages alone', () => {
@@ -105,5 +121,36 @@ describe('parseFactor', () => {
     for (const input of ['', '0', '-2', '101', 'abc', '2x', '1/0', '1-2']) {
       expect(parseFactor(input)).toBeNull()
     }
+  })
+})
+
+describe('scaleEquation', () => {
+  it('breaks a scaled line into the factor, the original and the scaled amount', () => {
+    expect(scaleEquation('4 servings', 1.5)).toEqual({
+      factor: '1.5',
+      original: '4',
+      amount: '6',
+      rest: ' servings',
+    })
+  })
+
+  it('keeps the original amount as written and uses the decimal separator', () => {
+    expect(scaleEquation('1/2 liter', 3, ',')).toEqual({
+      factor: '3',
+      original: '1/2',
+      amount: '1,5',
+      rest: ' liter',
+    })
+    expect(scaleEquation('4-6 adag', 1.5, ',')).toMatchObject({
+      factor: '1,5',
+      original: '4-6',
+      amount: '6-9',
+    })
+  })
+
+  it('returns null when nothing is scaled', () => {
+    expect(scaleEquation('4 servings', 1)).toBeNull()
+    expect(scaleEquation('one loaf', 2)).toBeNull()
+    expect(scaleEquation('', 2)).toBeNull()
   })
 })

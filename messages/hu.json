@@ -201,8 +201,7 @@
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
     "statusChanged": "Recept megjelölve: {status, select, ready {kész} other {vázlat}}",
-    "adjustAmounts": "Mennyiségek módosítása",
-    "resetAmounts": "Vissza az eredeti mennyiségekhez"
+    "adjustAmounts": "Mennyiségek módosítása"
   },
   "ScaleDialog": {
     "title": "Mennyiségek módosítása",
@@ -211,7 +210,7 @@
     "invalid": "Adj meg 0-nál nagyobb számot, pl. 2, 1,5 vagy 1/2.",
     "cancel": "Mégse",
     "apply": "Alkalmaz",
-    "reset": "Vissza ×1-re"
+    "reset": "Visszaállítás (1 ×)"
   },
   "AddToShoppingList": {
     "buttonLabel": "{count, plural, one {# hozzávaló} other {# hozzávaló}} hozzáadása a bevásárló listához",
