@@ -721,6 +721,15 @@ describe('single recipe', () => {
     expect(html.indexOf('<h1>')).toBeGreaterThan(html.indexOf('<div id="root">'))
   })
 
+  it('keeps replacement patterns in a recipe title literal', async () => {
+    const created = await createRecipe({ title: 'Cost: $& more' })
+    const shell =
+      '<!doctype html><html><head><title>Konyha</title></head><body><div id="root"></div></body></html>'
+    const env = { ...testEnv, ASSETS: { fetch: async () => new Response(shell) } }
+    const response = await app.request(`https://knyh.test/r/${created.id}`, {}, env as never)
+    expect(await response.text()).toContain('<title>Recipe | Cost: $&amp; more</title>')
+  })
+
   it('serves the generic page for an unknown or archived recipe', async () => {
     const archived = await createRecipe({ archived: true })
     const shell =

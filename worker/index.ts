@@ -49,7 +49,7 @@ app.get('/r/:id', async (c) => {
   const { language } = await getConfig(c.env.DB)
   const messages = language === 'hu' ? MESSAGES.hu : MESSAGES.en
   const template = messages.RecipeView.shareTitle
-  const title = template.replace('{title}', recipe.title)
+  const title = template.replace('{title}', () => recipe.title)
   const tags = [
     ['og:type', 'article'],
     ['og:title', title],
