@@ -1,8 +1,16 @@
 import type { Db } from './db/types'
 
+/**
+ * The built frontend files. Cloudflare's ASSETS binding satisfies it as is and ignores the host,
+ * so callers build URLs with `assetUrl`.
+ */
+export type Assets = { fetch(url: URL): Promise<Response> }
+
+export const assetUrl = (path: string) => new URL(path, 'https://assets.invalid')
+
 export type Env = {
   DB: Db
-  ASSETS: Fetcher
+  ASSETS: Assets
   /** Cloudflare Access team domain, e.g. myteam.cloudflareaccess.com */
   TEAM_DOMAIN: string
   /** Audience (AUD) tag of the Access application */

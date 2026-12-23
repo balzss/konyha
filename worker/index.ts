@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { api, serveRecipe } from './api'
-import type { Env } from './env'
+import { assetUrl, type Env } from './env'
 import { getConfig } from './db/config'
 import { getRecipe } from './db/recipes'
+import { rewriteShell } from './html-shell'
 import { renderCard } from './og'
 import { recipeToHtml, recipeToJsonLd, escapeHtml } from './recipe-html'
 import { formatTotalTime } from '../shared/time'
@@ -29,7 +30,7 @@ app.get('/r/:id/og.png', async (c) => {
   if (!recipe || recipe.archived) return c.notFound()
   const { language } = await getConfig(c.env.DB)
   const timeLabels = (language === 'hu' ? MESSAGES.hu : MESSAGES.en).Time
-  const png = await renderCard(c.env, new URL(c.req.url).origin, recipe, timeLabels)
+  const png = await renderCard(c.env, recipe, timeLabels)
   return new Response(png, {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },
   })
@@ -40,7 +41,7 @@ app.get('/r/:id', async (c) => {
   const param = c.req.param('id')
   if (/\.(md|txt|json)$/.test(param)) return serveRecipe(c, param)
 
-  const page = await c.env.ASSETS.fetch(new URL('/', c.req.url))
+  const page = await c.env.ASSETS.fetch(assetUrl('/'))
   const recipe = await getRecipe(c.env.DB, c.req.param('id'))
   if (!recipe || recipe.archived) return page
 
@@ -82,13 +83,11 @@ app.get('/r/:id', async (c) => {
     messages.RecipeView,
     formatTotalTime(recipe.totalTime, messages.Time)
   )
-  const html = new HTMLRewriter()
-    .on('title', { element: (el) => void el.setInnerContent(title) })
-    .on('meta[name="description"]', { element: (el) => void el.remove() })
-    .on('head', { element: (el) => void el.append(head, { html: true }) })
-    .on('#root', { element: (el) => void el.setInnerContent(body, { html: true }) })
-    .transform(page)
-  return new Response(html.body, { headers: page.headers })
+  // The body changes, so the size and validator of the stored shell no longer apply.
+  const headers = new Headers(page.headers)
+  headers.delete('Content-Length')
+  headers.delete('ETag')
+  return new Response(rewriteShell(await page.text(), { title, head, body }), { headers })
 })
 
 app.notFound((c) => c.json({ message: 'Not found' }, 404))

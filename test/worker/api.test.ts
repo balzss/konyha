@@ -696,6 +696,43 @@ describe('single recipe', () => {
     expect(html).not.toContain('secret')
   })
 
+  it('sets the title and share tags on the recipe page and drops the generic description', async () => {
+    const created = await createRecipe({ title: 'Soup <b> &' })
+    const shell =
+      '<!doctype html><html><head><meta name="description" content="Recipe Manager" /><title>Konyha</title></head><body><div id="root"></div></body></html>'
+    const env = {
+      ...testEnv,
+      ASSETS: {
+        fetch: async () =>
+          new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
+      },
+    }
+    const response = await app.request(`https://knyh.test/r/${created.id}`, {}, env as never)
+    const html = await response.text()
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toContain('text/html')
+    expect(html).toContain('<title>Recipe | Soup &lt;b&gt; &amp;</title>')
+    expect(html).toContain('<meta property="og:title" content="Recipe | Soup &lt;b&gt; &amp;" />')
+    expect(html).toContain(`<meta property="og:url" content="https://knyh.test/r/${created.id}" />`)
+    expect(html).toContain(`https://knyh.test/r/${created.id}/og.png?v=`)
+    expect(html).toContain('<meta property="twitter:card" content="summary_large_image" />')
+    expect(html).not.toContain('name="description"')
+    expect(html.indexOf('og:title')).toBeLessThan(html.indexOf('</head>'))
+    expect(html.indexOf('<h1>')).toBeGreaterThan(html.indexOf('<div id="root">'))
+  })
+
+  it('serves the generic page for an unknown or archived recipe', async () => {
+    const archived = await createRecipe({ archived: true })
+    const shell =
+      '<!doctype html><html><head><title>Konyha</title></head><body><div id="root"></div></body></html>'
+    const env = { ...testEnv, ASSETS: { fetch: async () => new Response(shell) } }
+    for (const id of ['nope', archived.id]) {
+      const response = await app.request(`https://knyh.test/r/${id}`, {}, env as never)
+      expect(response.status).toBe(200)
+      expect(await response.text()).toBe(shell)
+    }
+  })
+
   it('hides archived recipes from visitors but not the editor', async () => {
     const created = await createRecipe({ archived: true })
     expect((await call(`/api/recipes/${created.id}`)).status).toBe(404)

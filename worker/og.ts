@@ -1,5 +1,5 @@
 import { render } from '@cf-wasm/og/workerd'
-import type { Env } from './env'
+import { assetUrl, type Env } from './env'
 import { formatTotalTime } from '../shared/time'
 
 type Card = {
@@ -15,10 +15,13 @@ const COLORS = { bg: '#101010', fg: '#f7f5fb', muted: '#a0a0a0', accent: '#ffcba
 
 let fonts: Promise<{ regular: ArrayBuffer; bold: ArrayBuffer; logo: string }> | undefined
 
-function loadAssets(env: Env, origin: string) {
+function loadAssets(env: Env) {
   fonts ??= (async () => {
-    const get = (path: string) =>
-      env.ASSETS.fetch(new URL(path, origin)).then((r) => r.arrayBuffer())
+    const get = async (path: string) => {
+      const response = await env.ASSETS.fetch(assetUrl(path))
+      if (!response.ok) throw new Error(`Could not load ${path}: ${response.status}`)
+      return response.arrayBuffer()
+    }
     const [regular, bold, logo] = await Promise.all([
       get('/fonts/noto-sans-latin-400-normal.woff'),
       get('/fonts/noto-sans-latin-700-normal.woff'),
@@ -62,11 +65,10 @@ function titleSize(title: string) {
 // The card has no viewer locale, so the caller passes labels in the site language.
 export async function renderCard(
   env: Env,
-  origin: string,
   recipe: Card,
   timeLabels: { hours: string; minutes: string }
 ) {
-  const { regular, bold, logo } = await loadAssets(env, origin)
+  const { regular, bold, logo } = await loadAssets(env)
   const colors = COLORS
 
   // Same order as the recipe page: yield first, then time.
