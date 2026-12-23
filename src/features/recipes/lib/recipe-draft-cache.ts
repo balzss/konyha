@@ -3,6 +3,34 @@ import type { RecipeDraft } from '@shared/types'
 
 const STORAGE_KEY = 'konyha:new-recipe-draft'
 
+const listeners = new Set<() => void>()
+
+function notify() {
+  listeners.forEach((listener) => listener())
+}
+
+/** Calls `listener` when the draft is saved or cleared, here or in another tab. Returns the unsubscribe. */
+export function subscribeRecipeDraft(listener: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) listener()
+  }
+  listeners.add(listener)
+  window.addEventListener('storage', onStorage)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+/** Whether a draft is stored. Cheaper than `loadRecipeDraft`, which parses and checks it. */
+export function hasRecipeDraft() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null
+  } catch {
+    return false
+  }
+}
+
 /** Reads the unsaved new-recipe draft kept on this device, if any. */
 export function loadRecipeDraft(): RecipeDraft | null {
   try {
@@ -20,6 +48,7 @@ export function loadRecipeDraft(): RecipeDraft | null {
 export function saveRecipeDraft(draft: RecipeDraft) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft))
+    notify()
   } catch {
     // Losing the draft cache is not worth interrupting the user
   }
@@ -56,6 +85,7 @@ export function clearRecipeDraft() {
   pendingWrite = null
   try {
     localStorage.removeItem(STORAGE_KEY)
+    notify()
   } catch {
     // Nothing to clear
   }

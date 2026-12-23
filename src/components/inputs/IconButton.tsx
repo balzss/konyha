@@ -2,6 +2,7 @@ import { forwardRef } from 'react'
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
+import { DotBadge } from '@/components/feedback/DotBadge'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 type IconButtonProps = ButtonProps & {
@@ -79,12 +80,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
             ) : (
               <>
                 {icon}
-                {showDot && (
-                  <span
-                    aria-hidden
-                    className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background animate-in fade-in-0 zoom-in-50 duration-150 motion-reduce:animate-none"
-                  />
-                )}
+                {showDot && <DotBadge className="right-1.5 top-1.5" />}
               </>
             )}
           </Button>
