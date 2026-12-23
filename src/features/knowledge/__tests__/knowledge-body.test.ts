@@ -3,6 +3,7 @@ import {
   bodyPreview,
   parseBody,
   parseInline,
+  withArrows,
   type ListBlock,
   type ListItem,
 } from '../knowledge-body'
@@ -128,6 +129,10 @@ describe('bodyPreview', () => {
     expect(bodyPreview('Use **cold** water and *rest* it')).toBe('Use cold water and rest it')
   })
 
+  it('shows arrows in the preview', () => {
+    expect(bodyPreview('mix -> bake')).toBe('mix → bake')
+  })
+
   it('is empty for an empty body', () => {
     expect(bodyPreview('  \n ')).toBe('')
   })
@@ -160,5 +165,15 @@ describe('parseInline', () => {
 
   it('is empty for an empty line', () => {
     expect(parseInline('')).toEqual([])
+  })
+})
+
+describe('withArrows', () => {
+  it('turns -> into an arrow', () => {
+    expect(withArrows('boil -> simmer -> rest')).toBe('boil → simmer → rest')
+  })
+
+  it('leaves other dashes and brackets alone', () => {
+    expect(withArrows('a - b > c <- d')).toBe('a - b > c <- d')
   })
 })

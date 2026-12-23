@@ -85,6 +85,9 @@ export function parseBody(body: string): BodyBlock[] {
   return blocks
 }
 
+/** Shows "->" as an arrow. */
+export const withArrows = (text: string) => text.replaceAll('->', '→')
+
 export type InlineSegment = { type: 'text' | 'bold' | 'italic'; text: string }
 
 // **bold** or *italic*. The text inside starts and ends with a non-space, so "2 * 3 * 4" stays text.
@@ -115,7 +118,7 @@ export function bodyPreview(body: string, query = ''): string {
     .split(/\r?\n/)
     .map((line) =>
       parseInline(line.trim().replace(/^(#{1,2} |[-*] |\d+\. )/, ''))
-        .map((segment) => segment.text)
+        .map((segment) => withArrows(segment.text))
         .join('')
     )
     .filter((line) => line !== '')

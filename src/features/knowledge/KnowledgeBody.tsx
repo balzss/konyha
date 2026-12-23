@@ -1,12 +1,12 @@
 import { LinkifiedText } from '@/components/layout/LinkifiedText'
-import { parseBody, parseInline, type ListBlock } from './knowledge-body'
+import { parseBody, parseInline, withArrows, type ListBlock } from './knowledge-body'
 
 /** A line of text with its bold and italic parts and web addresses */
 function Inline({ text }: { text: string }) {
   return (
     <>
       {parseInline(text).map((segment, index) => {
-        const content = <LinkifiedText text={segment.text} />
+        const content = <LinkifiedText text={withArrows(segment.text)} />
         if (segment.type === 'bold') return <strong key={index}>{content}</strong>
         if (segment.type === 'italic') return <em key={index}>{content}</em>
         return <span key={index}>{content}</span>
