@@ -35,7 +35,7 @@ Proxy modes can serve several people, because each proxy identity becomes its ow
 
 ## Data model
 
-New migration, `migrations/0005_users.sql`:
+New migration, `migrations/0006_users.sql`:
 
 - `users`: `id`, `handle` (unique), `display_name` (nullable), `identity` (unique), `language` (nullable), `created_at`.
 - `owner_id` on `recipes`, `tags`, `ideas` and the shopping list items. It's nullable in SQL so existing rows migrate, and code always sets it.
