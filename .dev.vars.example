@@ -1,3 +1,4 @@
-# Copy to .dev.vars for local development with `npm run dev`. Never commit .dev.vars.
+# Copy to .dev.vars for local development with `npm run dev` (the Cloudflare Worker).
+# Never commit .dev.vars. The Node server reads .env.example instead.
 # Treats every request as the signed-in editor. Local only.
 DEV_AUTH_BYPASS=true

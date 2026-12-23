@@ -3,7 +3,7 @@
   "name": "konyha",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
-  // Serves the site on this domain. The zone must be on the same Cloudflare account.
+  // Serves the site on this domain. The zone must be on the same Cloudflare account. A fork replaces it.
   "routes": [{ "pattern": "konyha.bazsi.org", "custom_domain": true }],
   "assets": {
     "binding": "ASSETS",
@@ -13,13 +13,14 @@
   },
   "d1_databases": [
     {
+      // A fork replaces database_id with the one `wrangler d1 create konyha` prints.
       "binding": "DB",
       "database_name": "konyha",
       "database_id": "33d069fa-537e-4467-aa56-9bc540c70589",
       "migrations_dir": "migrations"
     }
   ],
-  // Cloudflare Access settings. See README for where to find these values.
+  // Cloudflare Access settings. A fork replaces both. See README for where to find them.
   "vars": {
     "TEAM_DOMAIN": "bsaros.cloudflareaccess.com",
     "POLICY_AUD": "f71d8a0be3e292abf981008b1f8f2e288a8520dcef7c0d842329dcbe7fe556df"

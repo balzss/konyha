@@ -24,7 +24,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 | `@cf-wasm/og` | `worker/og.ts` | Import the bare `@cf-wasm/og` instead of `@cf-wasm/og/workerd`. It resolves to the package's Node build under Node, which renders a PNG with the repo's Noto Sans fonts. |
 | Cloudflare Access JWT | `worker/auth.ts` | Pluggable `getUser` (see Auth) |
 | Rate limiting (needed by login and guest contributions) | not built yet | One `rateLimit` function over `Db`, backed by a counter table (see step 5) |
-| Custom domain, `TEAM_DOMAIN`, `POLICY_AUD`, `database_id` | `wrangler.jsonc` | Move out of the committed config so forks don't inherit them |
+| Custom domain, `TEAM_DOMAIN`, `POLICY_AUD`, `database_id` | `wrangler.jsonc` | Stay committed (Workers Builds reads them there). The README says which to replace in a fork |
 | Workers vitest pool | `vitest.config.ts`, `test/worker/setup.ts` | Second Node config running the same suites against SQLite |
 
 ## Steps
@@ -44,7 +44,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
    Add one `rateLimit(key, limit, windowSeconds)` function over `Db`, backed by a small table of counters (`key`, `window_start`, `count`). The same code runs on D1 and SQLite, survives restarts, and needs no Cloudflare binding. Login limits by email and by IP. Signup and guest contributions limit by IP. The client IP comes from the socket address on Node, or from the header named in `TRUSTED_PROXY_HEADER` when a reverse proxy sits in front (`CF-Connecting-IP` on Cloudflare). Expired counter rows are deleted on write.
 6. **Packaging.** `Dockerfile` (multi-stage: build, then slim runtime), `docker-compose.yml` with one volume for the SQLite file, `.dockerignore`.
 7. **Tests.** Add a Node vitest config that runs the existing `test/worker/*` suites against the SQLite adapter. Only `test/worker/setup.ts` (`env`, `applyD1Migrations`) and `test/worker/helpers.ts` (`env`) import from `cloudflare:`; the suites themselves call `app.request()`. The Node config builds the same env from the SQLite adapter and the step 2 migration runner. The `/r/:id` test needs the string rewrite from step 3, because `HTMLRewriter` only exists in workerd. Add tests for each auth mode.
-8. **Config cleanup.** Move the personal domain, `TEAM_DOMAIN`, `POLICY_AUD`, `ADMIN_IDENTITY` and D1 `database_id` into an example file or documented vars. Update `.dev.vars.example`.
+8. **Config cleanup.** `wrangler.jsonc` stays committed, because Workers Builds deploys from it, and the README lists the four values a fork replaces (they are identifiers, not secrets). Document the Node settings in `.env.example` and update `.dev.vars.example`. `ADMIN_IDENTITY` is configured with step 5.
 9. **Docs.** Restructure the README deploy section with Docker first, static hosting for client mode second, and Cloudflare last as an optional target. Cover env vars, each auth mode and its trust assumptions, the admin and how users get added, reverse proxy and TLS (Caddy or Traefik example), and backups (copy the SQLite file, or use Litestream).
 
 ## Risks and open questions
