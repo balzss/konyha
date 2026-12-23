@@ -6,8 +6,9 @@ import { configStatements, getConfig } from './config'
 import { getShoppingList, shoppingListStatements } from './shopping-list'
 import { ideaStatements, listIdeas } from './ideas'
 import { knowledgeStatements, listEntries } from './knowledge'
+import type { Db, DbStatement } from './types'
 
-export async function exportAll(db: D1Database): Promise<DatabaseSchema> {
+export async function exportAll(db: Db): Promise<DatabaseSchema> {
   const [recipes, tags, userConfig, shoppingList, ideas, knowledge] = await Promise.all([
     listRecipes(db),
     listTags(db),
@@ -28,10 +29,10 @@ export async function exportAll(db: D1Database): Promise<DatabaseSchema> {
 }
 
 /** Replaces everything in the database with the given data, in one transaction. */
-export async function importAll(db: D1Database, data: DatabaseSchema): Promise<void> {
+export async function importAll(db: Db, data: DatabaseSchema): Promise<void> {
   const tagIds = new Set(data.tags.map((tag) => tag.id))
 
-  const statements: D1PreparedStatement[] = [
+  const statements: DbStatement[] = [
     db.prepare('DELETE FROM recipe_tags'),
     db.prepare('DELETE FROM recipes'),
     db.prepare('DELETE FROM tags'),

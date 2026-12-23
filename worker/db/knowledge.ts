@@ -1,6 +1,7 @@
 import type { KnowledgeEntry } from '../../shared/types'
 import { generateId } from '../../shared/id'
 import { toIso } from './util'
+import type { Db, DbStatement } from './types'
 
 type KnowledgeRow = {
   id: string
@@ -25,14 +26,14 @@ const toEntry = (row: KnowledgeRow): KnowledgeEntry => ({
 type KnowledgeInput = { title: string; keywords: string; body: string }
 
 /** Most recently edited first. */
-export async function listEntries(db: D1Database): Promise<KnowledgeEntry[]> {
+export async function listEntries(db: Db): Promise<KnowledgeEntry[]> {
   const { results } = await db
     .prepare(`SELECT ${COLUMNS} FROM knowledge_entries ORDER BY updated_at DESC, id`)
     .all<KnowledgeRow>()
   return results.map(toEntry)
 }
 
-export async function getEntry(db: D1Database, id: string): Promise<KnowledgeEntry | null> {
+export async function getEntry(db: Db, id: string): Promise<KnowledgeEntry | null> {
   const row = await db
     .prepare(`SELECT ${COLUMNS} FROM knowledge_entries WHERE id = ?`)
     .bind(id)
@@ -40,7 +41,7 @@ export async function getEntry(db: D1Database, id: string): Promise<KnowledgeEnt
   return row ? toEntry(row) : null
 }
 
-export async function createEntry(db: D1Database, input: KnowledgeInput): Promise<KnowledgeEntry> {
+export async function createEntry(db: Db, input: KnowledgeInput): Promise<KnowledgeEntry> {
   const id = generateId()
   const now = new Date().toISOString()
   await db
@@ -51,7 +52,7 @@ export async function createEntry(db: D1Database, input: KnowledgeInput): Promis
 }
 
 export async function updateEntry(
-  db: D1Database,
+  db: Db,
   id: string,
   input: KnowledgeInput
 ): Promise<KnowledgeEntry | null> {
@@ -64,15 +65,12 @@ export async function updateEntry(
   return meta.changes > 0 ? getEntry(db, id) : null
 }
 
-export async function deleteEntry(db: D1Database, id: string): Promise<boolean> {
+export async function deleteEntry(db: Db, id: string): Promise<boolean> {
   const { meta } = await db.prepare('DELETE FROM knowledge_entries WHERE id = ?').bind(id).run()
   return meta.changes > 0
 }
 
-export function knowledgeStatements(
-  db: D1Database,
-  entries: KnowledgeEntry[]
-): D1PreparedStatement[] {
+export function knowledgeStatements(db: Db, entries: KnowledgeEntry[]): DbStatement[] {
   return [
     db.prepare('DELETE FROM knowledge_entries'),
     ...entries.map((entry) =>

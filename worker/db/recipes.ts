@@ -1,6 +1,7 @@
 import { sortTags, type GroupData, type RecipeStatus, type Tag } from '../../shared/types'
 import { parseStoredIngredients } from '../../shared/ingredients'
 import { generateId } from '../../shared/id'
+import type { Db, DbStatement } from './types'
 
 /** A recipe as sent over the wire: dates are ISO strings. */
 export type RecipeJson = {
@@ -44,7 +45,7 @@ type RecipeRow = {
   updated_at: string
 }
 
-async function tagsByRecipe(db: D1Database, recipeId?: string): Promise<Map<string, Tag[]>> {
+async function tagsByRecipe(db: Db, recipeId?: string): Promise<Map<string, Tag[]>> {
   const sql = `SELECT rt.recipe_id AS recipe_id, t.id AS id, t.display_name AS display_name
     FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
     ${recipeId ? 'WHERE rt.recipe_id = ?' : ''}`
@@ -88,7 +89,7 @@ const toRecipe = (row: RecipeRow, tags: Tag[]): RecipeJson => ({
   updatedAt: row.updated_at,
 })
 
-export async function listRecipes(db: D1Database, archived?: boolean): Promise<RecipeJson[]> {
+export async function listRecipes(db: Db, archived?: boolean): Promise<RecipeJson[]> {
   const stmt = db.prepare(
     `SELECT * FROM recipes ${archived === undefined ? '' : 'WHERE archived = ?'} ORDER BY created_at DESC`
   )
@@ -99,7 +100,7 @@ export async function listRecipes(db: D1Database, archived?: boolean): Promise<R
   return results.map((row) => toRecipe(row, tags.get(row.id) ?? []))
 }
 
-export async function getRecipe(db: D1Database, id: string): Promise<RecipeJson | null> {
+export async function getRecipe(db: Db, id: string): Promise<RecipeJson | null> {
   const row = await db.prepare('SELECT * FROM recipes WHERE id = ?').bind(id).first<RecipeRow>()
   if (!row) return null
   const tags = await tagsByRecipe(db, id)
@@ -107,12 +108,12 @@ export async function getRecipe(db: D1Database, id: string): Promise<RecipeJson 
 }
 
 export function insertRecipeStatements(
-  db: D1Database,
+  db: Db,
   id: string,
   recipe: RecipeInput,
   createdAt: string,
   updatedAt: string
-): D1PreparedStatement[] {
+): DbStatement[] {
   return [
     db
       .prepare(
@@ -140,7 +141,7 @@ export function insertRecipeStatements(
   ]
 }
 
-export async function createRecipes(db: D1Database, recipes: RecipeInput[]): Promise<RecipeJson[]> {
+export async function createRecipes(db: Db, recipes: RecipeInput[]): Promise<RecipeJson[]> {
   const now = new Date().toISOString()
   const ids = recipes.map(() => generateId())
   await db.batch(
@@ -151,7 +152,7 @@ export async function createRecipes(db: D1Database, recipes: RecipeInput[]): Pro
 }
 
 export async function updateRecipe(
-  db: D1Database,
+  db: Db,
   id: string,
   updates: Partial<RecipeInput>
 ): Promise<RecipeJson | null> {
@@ -196,7 +197,7 @@ export async function updateRecipe(
   return getRecipe(db, id)
 }
 
-export async function deleteRecipe(db: D1Database, id: string): Promise<boolean> {
+export async function deleteRecipe(db: Db, id: string): Promise<boolean> {
   const result = await db.prepare('DELETE FROM recipes WHERE id = ?').bind(id).run()
   return result.meta.changes > 0
 }

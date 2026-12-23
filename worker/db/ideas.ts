@@ -2,6 +2,7 @@ import type { Idea } from '../../shared/types'
 import { generateId } from '../../shared/id'
 import { toIso } from './util'
 import { getRecipe, insertRecipeStatements, type RecipeJson } from './recipes'
+import type { Db, DbStatement } from './types'
 
 type IdeaRow = { id: string; title: string; notes: string; created_at: string }
 
@@ -12,14 +13,14 @@ const toIdea = (row: IdeaRow): Idea => ({
   createdAt: row.created_at,
 })
 
-export async function listIdeas(db: D1Database): Promise<Idea[]> {
+export async function listIdeas(db: Db): Promise<Idea[]> {
   const { results } = await db
     .prepare('SELECT id, title, notes, created_at FROM ideas ORDER BY position')
     .all<IdeaRow>()
   return results.map(toIdea)
 }
 
-async function getIdea(db: D1Database, id: string): Promise<Idea | null> {
+async function getIdea(db: Db, id: string): Promise<Idea | null> {
   const row = await db
     .prepare('SELECT id, title, notes, created_at FROM ideas WHERE id = ?')
     .bind(id)
@@ -29,7 +30,7 @@ async function getIdea(db: D1Database, id: string): Promise<Idea | null> {
 
 /** New ideas go to the top of the list. */
 export async function createIdea(
-  db: D1Database,
+  db: Db,
   input: { title: string; notes?: string[] }
 ): Promise<Idea> {
   const id = generateId()
@@ -44,7 +45,7 @@ export async function createIdea(
 }
 
 export async function updateIdea(
-  db: D1Database,
+  db: Db,
   id: string,
   input: { title: string; notes: string[] }
 ): Promise<Idea | null> {
@@ -55,13 +56,13 @@ export async function updateIdea(
   return meta.changes > 0 ? getIdea(db, id) : null
 }
 
-export async function deleteIdea(db: D1Database, id: string): Promise<boolean> {
+export async function deleteIdea(db: Db, id: string): Promise<boolean> {
   const { meta } = await db.prepare('DELETE FROM ideas WHERE id = ?').bind(id).run()
   return meta.changes > 0
 }
 
 /** Ranks ideas by their place in `ids`. Ideas left out keep their order, after the listed ones. */
-export async function reorderIdeas(db: D1Database, ids: string[]): Promise<Idea[]> {
+export async function reorderIdeas(db: Db, ids: string[]): Promise<Idea[]> {
   await db.batch(
     ids.map((id, index) =>
       db.prepare('UPDATE ideas SET position = ? WHERE id = ?').bind(index - ids.length, id)
@@ -74,7 +75,7 @@ export async function reorderIdeas(db: D1Database, ids: string[]): Promise<Idea[
  * Turns an idea into an in-development recipe: the title and notes carry over and the idea is
  * removed. Both happen in one batch, so a failure leaves the idea where it was.
  */
-export async function developIdea(db: D1Database, id: string): Promise<RecipeJson | null> {
+export async function developIdea(db: Db, id: string): Promise<RecipeJson | null> {
   const idea = await getIdea(db, id)
   if (!idea) return null
   const recipeId = generateId()
@@ -103,7 +104,7 @@ export async function developIdea(db: D1Database, id: string): Promise<RecipeJso
  * Refuses when the recipe has been edited since it was created, so no work is thrown away.
  */
 export async function undevelopIdea(
-  db: D1Database,
+  db: Db,
   recipeId: string,
   idea: Idea,
   index: number
@@ -131,7 +132,7 @@ export async function undevelopIdea(
   return 'restored'
 }
 
-export function ideaStatements(db: D1Database, ideas: Idea[]): D1PreparedStatement[] {
+export function ideaStatements(db: Db, ideas: Idea[]): DbStatement[] {
   return [
     db.prepare('DELETE FROM ideas'),
     ...ideas.map((idea, index) =>

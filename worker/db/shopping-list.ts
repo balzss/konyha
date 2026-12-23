@@ -1,16 +1,14 @@
 import type { ShoppingListItem } from '../../shared/types'
+import type { Db, DbStatement } from './types'
 
-export async function getShoppingList(db: D1Database): Promise<ShoppingListItem[]> {
+export async function getShoppingList(db: Db): Promise<ShoppingListItem[]> {
   const { results } = await db
     .prepare('SELECT text, checked FROM shopping_list ORDER BY position')
     .all<{ text: string; checked: number }>()
   return results.map((row) => ({ text: row.text, checked: Boolean(row.checked) }))
 }
 
-export function shoppingListStatements(
-  db: D1Database,
-  items: ShoppingListItem[]
-): D1PreparedStatement[] {
+export function shoppingListStatements(db: Db, items: ShoppingListItem[]): DbStatement[] {
   return [
     db.prepare('DELETE FROM shopping_list'),
     ...items.map((item, index) =>
@@ -21,9 +19,6 @@ export function shoppingListStatements(
   ]
 }
 
-export async function replaceShoppingList(
-  db: D1Database,
-  items: ShoppingListItem[]
-): Promise<void> {
+export async function replaceShoppingList(db: Db, items: ShoppingListItem[]): Promise<void> {
   await db.batch(shoppingListStatements(db, items))
 }

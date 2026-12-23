@@ -1,5 +1,7 @@
+import type { Db } from './db/types'
+
 export type Env = {
-  DB: D1Database
+  DB: Db
   ASSETS: Fetcher
   /** Cloudflare Access team domain, e.g. myteam.cloudflareaccess.com */
   TEAM_DOMAIN: string

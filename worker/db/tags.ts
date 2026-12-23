@@ -1,7 +1,8 @@
 import { sortTags, type Tag, type TagWithCount } from '../../shared/types'
 import { generateId } from '../../shared/id'
+import type { Db } from './types'
 
-export async function listTags(db: D1Database): Promise<TagWithCount[]> {
+export async function listTags(db: Db): Promise<TagWithCount[]> {
   const { results } = await db
     .prepare(
       `SELECT t.id, t.display_name, COUNT(r.id) AS recipe_count
@@ -21,17 +22,13 @@ export async function listTags(db: D1Database): Promise<TagWithCount[]> {
   )
 }
 
-export async function createTag(db: D1Database, displayName: string): Promise<Tag> {
+export async function createTag(db: Db, displayName: string): Promise<Tag> {
   const id = generateId()
   await db.prepare('INSERT INTO tags (id, display_name) VALUES (?, ?)').bind(id, displayName).run()
   return { id, displayName }
 }
 
-export async function renameTag(
-  db: D1Database,
-  id: string,
-  displayName: string
-): Promise<Tag | null> {
+export async function renameTag(db: Db, id: string, displayName: string): Promise<Tag | null> {
   const result = await db
     .prepare('UPDATE tags SET display_name = ? WHERE id = ?')
     .bind(displayName, id)
@@ -40,17 +37,13 @@ export async function renameTag(
 }
 
 /** Deleting a tag removes it from every recipe through the ON DELETE CASCADE on recipe_tags. */
-export async function deleteTag(db: D1Database, id: string): Promise<boolean> {
+export async function deleteTag(db: Db, id: string): Promise<boolean> {
   const result = await db.prepare('DELETE FROM tags WHERE id = ?').bind(id).run()
   return result.meta.changes > 0
 }
 
 /** Case-insensitive name check, ignoring the tag with `exceptId`. */
-export async function tagNameTaken(
-  db: D1Database,
-  name: string,
-  exceptId?: string
-): Promise<boolean> {
+export async function tagNameTaken(db: Db, name: string, exceptId?: string): Promise<boolean> {
   const row = await db
     .prepare('SELECT id FROM tags WHERE display_name = ? AND id != ?')
     .bind(name, exceptId ?? '')

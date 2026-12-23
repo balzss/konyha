@@ -1,11 +1,12 @@
 import { DEFAULT_FEATURES, FEATURE_KEYS, type Features, type UserConfig } from '../../shared/types'
+import type { Db, DbStatement } from './types'
 
 const CONFIG_KEYS = ['name', 'language'] as const
 
 /** Feature flags are stored one per row, as `feature_<name>` with 'true' or 'false'. */
 const featureKey = (key: keyof Features) => `feature_${key}`
 
-export async function getConfig(db: D1Database): Promise<UserConfig> {
+export async function getConfig(db: Db): Promise<UserConfig> {
   const { results } = await db
     .prepare('SELECT key, value FROM config')
     .all<{ key: string; value: string }>()
@@ -27,7 +28,7 @@ export async function getConfig(db: D1Database): Promise<UserConfig> {
 
 type ConfigUpdates = Partial<Omit<UserConfig, 'features'>> & { features?: Partial<Features> }
 
-export function configStatements(db: D1Database, updates: ConfigUpdates): D1PreparedStatement[] {
+export function configStatements(db: Db, updates: ConfigUpdates): DbStatement[] {
   const upsert = (key: string, value: string) =>
     db
       .prepare(
@@ -45,7 +46,7 @@ export function configStatements(db: D1Database, updates: ConfigUpdates): D1Prep
   ]
 }
 
-export async function updateConfig(db: D1Database, updates: ConfigUpdates): Promise<UserConfig> {
+export async function updateConfig(db: Db, updates: ConfigUpdates): Promise<UserConfig> {
   const statements = configStatements(db, updates)
   if (statements.length > 0) await db.batch(statements)
   return getConfig(db)
