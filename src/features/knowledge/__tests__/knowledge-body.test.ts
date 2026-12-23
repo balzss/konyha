@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { bodyPreview, parseBody, parseInline } from '../knowledge-body'
+import {
+  bodyPreview,
+  parseBody,
+  parseInline,
+  type ListBlock,
+  type ListItem,
+} from '../knowledge-body'
+
+const item = (text: string, children: ListBlock[] = []): ListItem => ({ text, children })
+const list = (ordered: boolean, ...items: ListItem[]): ListBlock => ({
+  type: 'list',
+  ordered,
+  items,
+})
 
 describe('parseBody', () => {
   it('reads headings of two sizes', () => {
@@ -11,13 +24,13 @@ describe('parseBody', () => {
 
   it('groups bullet lines of both markers into one list', () => {
     expect(parseBody('- one\n* two')).toEqual([
-      { type: 'list', ordered: false, items: ['one', 'two'] },
+      { type: 'list', ordered: false, items: [item('one'), item('two')] },
     ])
   })
 
   it('groups numbered lines into an ordered list', () => {
     expect(parseBody('1. first\n2. second')).toEqual([
-      { type: 'list', ordered: true, items: ['first', 'second'] },
+      { type: 'list', ordered: true, items: [item('first'), item('second')] },
     ])
   })
 
@@ -30,6 +43,42 @@ describe('parseBody', () => {
       { type: 'paragraph', text: 'one\ntwo' },
       { type: 'paragraph', text: 'three' },
     ])
+  })
+
+  it('nests an indented item under the item before it', () => {
+    expect(parseBody('- a\n  - b\n  - c\n- d')).toEqual([
+      list(false, item('a', [list(false, item('b'), item('c'))]), item('d')),
+    ])
+  })
+
+  it('nests several levels and steps back out to the right one', () => {
+    expect(parseBody('- a\n  - b\n    - c\n  - d\n- e')).toEqual([
+      list(
+        false,
+        item('a', [list(false, item('b', [list(false, item('c'))]), item('d'))]),
+        item('e')
+      ),
+    ])
+  })
+
+  it('allows a numbered sublist under a bullet and tabs for indent', () => {
+    expect(parseBody('- a\n\t1. b\n\t2. c')).toEqual([
+      list(false, item('a', [list(true, item('b'), item('c'))])),
+    ])
+  })
+
+  it('starts a new list when the kind changes at the same level', () => {
+    expect(parseBody('- a\n  - b\n  1. c')).toEqual([
+      list(false, item('a', [list(false, item('b')), list(true, item('c'))])),
+    ])
+  })
+
+  it('ends sublists at a blank line', () => {
+    expect(parseBody('- a\n  - b\n\n  - c')).toHaveLength(2)
+  })
+
+  it('treats an indented first item as a plain list', () => {
+    expect(parseBody('  - a\n  - b')).toEqual([list(false, item('a'), item('b'))])
   })
 
   it('ends a paragraph where a heading or list starts', () => {

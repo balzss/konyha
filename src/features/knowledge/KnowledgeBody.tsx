@@ -1,5 +1,5 @@
 import { LinkifiedText } from '@/components/layout/LinkifiedText'
-import { parseBody, parseInline } from './knowledge-body'
+import { parseBody, parseInline, type ListBlock } from './knowledge-body'
 
 /** A line of text with its bold and italic parts and web addresses */
 function Inline({ text }: { text: string }) {
@@ -12,6 +12,25 @@ function Inline({ text }: { text: string }) {
         return <span key={index}>{content}</span>
       })}
     </>
+  )
+}
+
+/** A list and the lists nested under its items */
+function List({ block }: { block: ListBlock }) {
+  const Tag = block.ordered ? 'ol' : 'ul'
+  return (
+    <Tag className={`flex flex-col gap-1 pl-6 ${block.ordered ? 'list-decimal' : 'list-disc'}`}>
+      {block.items.map((item, index) => (
+        <li key={index}>
+          <Inline text={item.text} />
+          {item.children.map((child, childIndex) => (
+            <div key={childIndex} className="mt-1">
+              <List block={child} />
+            </div>
+          ))}
+        </li>
+      ))}
+    </Tag>
   )
 }
 
@@ -31,21 +50,7 @@ export function KnowledgeBody({ body }: { body: string }) {
             </h3>
           )
         }
-        if (block.type === 'list') {
-          const List = block.ordered ? 'ol' : 'ul'
-          return (
-            <List
-              key={index}
-              className={`flex flex-col gap-1 pl-6 ${block.ordered ? 'list-decimal' : 'list-disc'}`}
-            >
-              {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}>
-                  <Inline text={item} />
-                </li>
-              ))}
-            </List>
-          )
-        }
+        if (block.type === 'list') return <List key={index} block={block} />
         return (
           <p key={index} className="whitespace-pre-line">
             <Inline text={block.text} />
