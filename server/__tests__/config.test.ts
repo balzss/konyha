@@ -53,6 +53,27 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ PORT: '70000' })).toThrow(/PORT/)
   })
 
+  it('reads the public origin', () => {
+    expect(loadConfig({ PUBLIC_URL: 'https://recipes.example.com' }).publicOrigin).toBe(
+      'https://recipes.example.com'
+    )
+    expect(loadConfig({ PUBLIC_URL: 'https://recipes.example.com/' }).publicOrigin).toBe(
+      'https://recipes.example.com'
+    )
+    expect(loadConfig({}).publicOrigin).toBeUndefined()
+  })
+
+  it('rejects a public URL that is not an origin', () => {
+    for (const value of [
+      'recipes.example.com',
+      'ftp://recipes.example.com',
+      'https://a.test/app',
+      'https://a.test/?x=1',
+    ]) {
+      expect(() => loadConfig({ PUBLIC_URL: value })).toThrow(/PUBLIC_URL/)
+    }
+  })
+
   it('never turns on the auth bypass from the environment', () => {
     const config = loadConfig({ DEV_AUTH_BYPASS: 'true' })
     expect(JSON.stringify(config)).not.toContain('true')

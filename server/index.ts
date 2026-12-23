@@ -25,13 +25,14 @@ const env: Env = {
 
 const server = serve(
   {
-    fetch: createHandler({ app, env, assets: env.ASSETS }),
+    fetch: createHandler({ app, env, assets: env.ASSETS, publicOrigin: config.publicOrigin }),
     port: config.port,
     hostname: config.host,
   },
   (info) => {
     console.log(`Konyha listening on http://${info.address}:${info.port}`)
     console.log(`Auth mode: ${config.authMode}. Database: ${config.dbPath}`)
+    if (config.publicOrigin) console.log(`Public URL: ${config.publicOrigin}`)
   }
 )
 

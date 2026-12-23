@@ -25,6 +25,8 @@ const sign = (audience: string) =>
     .sign(privateKey)
 
 let handler: (request: Request) => Promise<Response>
+let proxied: (request: Request) => Promise<Response>
+let recipeId: string
 
 beforeAll(() => {
   // jose fetches the Access signing keys from the team domain. Serve ours instead.
@@ -39,9 +41,17 @@ beforeAll(() => {
   const database = new Database(':memory:')
   database.pragma('foreign_keys = ON')
   applyMigrations(database, fileURLToPath(new URL('../../migrations', import.meta.url)))
-  const assets = { fetch: async () => new Response('Not found', { status: 404 }) }
+  const shell =
+    '<!doctype html><html><head><title>Konyha</title></head><body><div id="root"></div></body></html>'
+  const assets = {
+    fetch: async (url: URL) =>
+      url.pathname === '/'
+        ? new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+        : new Response('Not found', { status: 404 }),
+  }
   const env: Env = { DB: sqliteDb(database), ASSETS: assets, TEAM_DOMAIN, POLICY_AUD }
   handler = createHandler({ app, env, assets })
+  proxied = createHandler({ app, env, assets, publicOrigin: 'https://konyha.test' })
 })
 
 afterAll(() => vi.restoreAllMocks())
@@ -74,5 +84,53 @@ describe('cloudflare-access mode', () => {
   it('keeps a token for another application read-only', async () => {
     const token = await sign('someone-elses-audience')
     expect(await (await as(token, '/api/session')).json()).toEqual({ editor: false })
+  })
+})
+
+describe('behind a proxy that ends TLS', () => {
+  // The proxy talks plain HTTP to the server, while the browser sends an https origin.
+  const write = (token: string, h: typeof handler) =>
+    h(
+      new Request('http://konyha.test/api/tags', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://konyha.test',
+          Cookie: `CF_Authorization=${token}`,
+        },
+        body: JSON.stringify({ displayName: 'stew' }),
+      })
+    )
+
+  it('rejects the write without PUBLIC_URL', async () => {
+    expect((await write(await sign(POLICY_AUD), handler)).status).toBe(403)
+  })
+
+  it('accepts the write, with its body, once PUBLIC_URL is set', async () => {
+    const response = await write(await sign(POLICY_AUD), proxied)
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ displayName: 'stew' })
+  })
+
+  it('puts the public URL into the share tags', async () => {
+    const token = await sign(POLICY_AUD)
+    const created = await proxied(
+      new Request('http://konyha.test/api/recipes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://konyha.test',
+          Cookie: `CF_Authorization=${token}`,
+        },
+        body: JSON.stringify([
+          { title: 'Stew', ingredients: [], instructions: [], status: 'ready' },
+        ]),
+      })
+    )
+    recipeId = ((await created.json()) as { id: string }[])[0].id
+    const html = await (await proxied(new Request(`http://konyha.test/r/${recipeId}`))).text()
+    expect(html).toContain(`content="https://konyha.test/r/${recipeId}"`)
+    expect(html).toContain(`href="https://konyha.test/r/${recipeId}.md"`)
+    expect(html).not.toContain('http://konyha.test')
   })
 })

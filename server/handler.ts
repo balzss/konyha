@@ -14,19 +14,29 @@ function cacheControl(path: string) {
   return 'public, max-age=86400'
 }
 
+/**
+ * `publicOrigin` is where visitors reach the site. Behind a proxy that ends TLS the server only
+ * sees plain HTTP, so without it the same-origin check on writes would reject the browser's
+ * `https` origin and the share tags would carry `http` links.
+ */
 export function createHandler({
   app,
   env,
   assets,
+  publicOrigin,
 }: {
   app: Hono<{ Bindings: Env }>
   env: Env
   assets: Assets
+  publicOrigin?: string
 }) {
   return async (request: Request): Promise<Response> => {
     const url = new URL(request.url)
     if (APP_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
-      return app.fetch(request, env)
+      const seen = publicOrigin
+        ? new Request(publicOrigin + url.pathname + url.search, request)
+        : request
+      return app.fetch(seen, env)
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })

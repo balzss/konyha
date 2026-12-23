@@ -8,6 +8,8 @@ export type ServerConfig = {
   authMode: AuthMode
   teamDomain: string
   policyAud: string
+  /** The origin visitors use, such as https://recipes.example.com. Unset means the request's own. */
+  publicOrigin: string | undefined
 }
 
 type Vars = Record<string, string | undefined>
@@ -30,6 +32,26 @@ export function loadConfig(env: Vars): ServerConfig {
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error(`PORT must be a number from 0 to 65535, got "${env.PORT}"`)
   }
+  let publicOrigin: string | undefined
+  if (env.PUBLIC_URL) {
+    let url: URL
+    try {
+      url = new URL(env.PUBLIC_URL)
+    } catch {
+      throw new Error(
+        `PUBLIC_URL must be a URL such as https://recipes.example.com, got "${env.PUBLIC_URL}"`
+      )
+    }
+    if (
+      (url.protocol !== 'http:' && url.protocol !== 'https:') ||
+      url.pathname !== '/' ||
+      url.search ||
+      url.hash
+    ) {
+      throw new Error('PUBLIC_URL must be an http or https origin without a path')
+    }
+    publicOrigin = url.origin
+  }
   return {
     port,
     host: env.HOST || '127.0.0.1',
@@ -39,5 +61,6 @@ export function loadConfig(env: Vars): ServerConfig {
     // Empty values make `isEditor` fail closed, which is what `none` means.
     teamDomain: mode === 'none' ? '' : teamDomain,
     policyAud: mode === 'none' ? '' : policyAud,
+    publicOrigin,
   }
 }

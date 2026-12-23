@@ -6,8 +6,9 @@ services:
     volumes:
       - konyha-data:/data
     restart: unless-stopped
-    # Behind Cloudflare Access, uncomment and fill these in:
+    # Behind a proxy that ends TLS, set PUBLIC_URL. Behind Cloudflare Access, set the auth values:
     # environment:
+    #   PUBLIC_URL: https://recipes.example.com
     #   AUTH_MODE: cloudflare-access
     #   TEAM_DOMAIN: your-team.cloudflareaccess.com
     #   POLICY_AUD: your-application-audience-tag
