@@ -38,7 +38,7 @@ Proxy modes can serve several people, because each proxy identity becomes its ow
 New migration, `migrations/0006_users.sql`:
 
 - `users`: `id`, `handle` (unique), `display_name` (nullable), `identity` (unique), `language` (nullable), `created_at`.
-- `owner_id` on `recipes`, `tags`, `ideas` and the shopping list items. It's nullable in SQL so existing rows migrate, and code always sets it.
+- `owner_id` on `recipes`, `tags`, `ideas`, `knowledge_entries` and the shopping list items. It's nullable in SQL so existing rows migrate, and code always sets it.
 - Tag names become unique per owner instead of globally. Check how the current uniqueness is declared. A table-level constraint means a table rebuild.
 - `status` accepts the three new values, and existing `ready` rows become `ready_public`. If the original migration put a `CHECK` on `status`, widening it also means a table rebuild.
 - The existing `language` site config value becomes the admin's `users.language` on backfill. Any other site config stays instance-wide.
