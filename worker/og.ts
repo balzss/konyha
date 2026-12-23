@@ -1,4 +1,4 @@
-import { render } from '@cf-wasm/og/workerd'
+import { render } from '@cf-wasm/og'
 import { assetUrl, type Env } from './env'
 import { formatTotalTime } from '../shared/time'
 
