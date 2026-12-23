@@ -347,6 +347,10 @@
     "description": "Only the owner can add or change recipes and use the shopping list.",
     "signIn": "Sign in"
   },
+  "UpdateNotice": {
+    "message": "A new version is available",
+    "action": "Update"
+  },
   "Inputs": {
     "removeItem": "Remove item",
     "clearInput": "Clear input field"

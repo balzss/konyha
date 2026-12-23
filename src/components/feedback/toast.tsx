@@ -5,13 +5,15 @@ type MyToastProps = {
   message: string
   /** How long the toast stays, in milliseconds. */
   duration?: number
+  /** Showing a toast with the same id replaces the earlier one instead of stacking. */
+  id?: string
   action?: {
     label: string
     onClick: React.MouseEventHandler<HTMLButtonElement>
   }
 }
 
-export function myToast({ message, action, duration }: MyToastProps) {
+export function myToast({ message, action, duration, id }: MyToastProps) {
   return toast(
     <div className="flex justify-between w-full items-center font-bold">
       {message}
@@ -21,6 +23,6 @@ export function myToast({ message, action, duration }: MyToastProps) {
         </Button>
       )}
     </div>,
-    { duration }
+    { duration, id }
   )
 }

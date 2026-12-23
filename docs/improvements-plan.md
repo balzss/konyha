@@ -40,20 +40,3 @@ A place for cooking facts that aren't recipes: the water-to-rice ratio that work
 **Later, if it proves useful:** link an entry from a recipe ("see: potato types"), and a quick search from the recipe page. Both need a way to reference entries by id.
 
 **Not planned:** sharing entries with visitors, images or attachments, and nested structure. If entries should be public one day, that's a different feature with its own visibility rules.
-
-## Update notice
-
-When a new frontend version is deployed, an open tab or installed app tells the user and offers an "Update" button. Nothing here is implemented.
-
-Today `VitePWA` in `vite.config.ts` uses `registerType: 'autoUpdate'`, and nothing in `src/` handles updates, so a new version is applied without asking. That can reload the page under someone who is editing a recipe. Pushing to `main` deploys, so new versions arrive often.
-
-- **Switch to prompting.** Set `registerType: 'prompt'` and register the service worker with `useRegisterSW` from `virtual:pwa-register/react`. The hook reports `needRefresh` and gives an `updateServiceWorker(true)` function that activates the new version and reloads.
-- **UI.** A small component in `src/app/` (mounted once, next to the other providers) shows a toast through `myToast` when `needRefresh` is true. The message says a new version is available, and the action button says "Update". The toast stays until it's used or dismissed. Dismissing leaves the old version running until the next visit.
-- **Checking for updates.** A browser only checks for a new service worker on navigation and every 24 hours or so. Installed apps on a phone can stay open for days, so also call `registration.update()` when the tab becomes visible again, and at most once every hour or so.
-- **Unsaved work.** The update reloads the page, so the toast must not reload on its own. The recipe form already keeps a draft in `recipe-draft-cache.ts`, so check that the draft survives the reload, and that a pending shopping list save is flushed first (it sits in IndexedDB and is sent on the next load, so this should already hold).
-- **Old front end against a new Worker.** The Worker deploys with the front end, but a stale tab keeps calling the new API. Keep API changes backward compatible for one release, or this notice is the only protection. Mention that in the release habits if a breaking change is needed.
-- **Client mode.** The `VITE_MODE=client` build turns the service worker off (see the self-hosting plan), so it needs no update notice.
-- **Strings** in `messages/en.json` and `messages/hu.json`.
-- **Testing.** There's no DOM test setup, so test by hand: build and serve version A, open it, build version B, and check that the toast appears, that dismissing keeps A running, and that "Update" loads B. Do the same with the form open and a draft typed.
-
-**Not planned:** forced updates, release notes in the notice, and a version number in the UI.
