@@ -166,9 +166,15 @@ api.onError((error, c) => {
 })
 
 // Public: tells the UI whether to show edit controls.
-api.get('/session', (c) => {
+// A visitor on a one-user site also learns whose page to open.
+api.get('/session', async (c) => {
   const user = c.var.user
-  return c.json({ editor: user !== null, user: user ? toMe(c.env, user) : null })
+  const sole = user ? null : await db.getSoleUser(c.env.DB)
+  return c.json({
+    editor: user !== null,
+    user: user ? toMe(c.env, user) : null,
+    soleUser: sole ? { handle: sole.handle, displayName: sole.displayName } : null,
+  })
 })
 
 // ---------- Users ----------

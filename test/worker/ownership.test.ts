@@ -401,3 +401,28 @@ describe('backfill', () => {
     expect(await titles(asUser(BOB, '/api/recipes'))).toEqual([])
   })
 })
+
+describe('what the frontend needs to name an owner', () => {
+  it('puts the owner on a single recipe but not in lists', async () => {
+    await asUser(BOB, '/api/me', {
+      method: 'PATCH',
+      json: { handle: 'bob-cooks', displayName: 'Bob' },
+    })
+    const recipe = await createRecipe(BOB, { status: 'ready_public' })
+    const single = await json<Recipe & { owner: unknown }>(call(`/api/recipes/${recipe.id}`))
+    expect(single.owner).toEqual({ handle: 'bob-cooks', displayName: 'Bob' })
+    const [listed] = await json<(Recipe & { owner?: unknown })[]>(call('/api/recipes'))
+    expect(listed.owner).toBeUndefined()
+    expect(listed.ownerId).toBe(single.ownerId)
+  })
+
+  it('tells a visitor of a one-user site whose page to open, and nobody else', async () => {
+    const session = () => json<{ soleUser: unknown }>(call('/api/session'))
+    expect((await session()).soleUser).toBeNull()
+    const bob = await me(BOB)
+    expect((await session()).soleUser).toEqual({ handle: bob.handle, displayName: null })
+    await me(CARA)
+    expect((await session()).soleUser).toBeNull()
+    expect((await json<{ soleUser: unknown }>(asUser(BOB, '/api/session'))).soleUser).toBeNull()
+  })
+})
