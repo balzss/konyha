@@ -1,6 +1,6 @@
 # Multi-user plan
 
-Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. Phase 1 (worker side) is implemented. Phases 2 and 3 are not.
+Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. Phases 1 (worker) and 2 (frontend) are implemented. Phase 3 is not.
 
 Related plans: [self-hosting](self-hosting-plan.md) covers the runtime and the auth modes, and [guest contributions](guest-contributions-plan.md) covers the per-user inbox. This plan starts after the `Db` interface (self-hosting step 1) and client-only mode, and comes before guest contributions. The `client` build supplies a constant implicit user, so every phase here must keep it building.
 
@@ -78,7 +78,7 @@ Local accounts (phase 3) get their own migration:
 
 ## Frontend
 
-- **Routes.** `/` (redirect or sign-in), `/u/:handle` and `/u/:handle/tags/:tag`, `/r/:id`, `/login`, `/signup/:token`, and an admin users page.
+- **Routes.** `/` (redirect or sign-in), `/u/:handle`, `/r/:id`, `/login`, `/signup/:token`, and an admin users page. Tag filters stay in `?tag=` on the user's page, so there is no per-tag route.
 - **Edit mode.** `useEditMode().editor` is replaced by a session hook that returns the current user. A recipe's edit UI shows when `user.id === recipe.ownerId`. `EditorOnly` becomes a guard for signed-in pages, plus an owner check on recipe pages. UI hiding is never the protection, and the worker checks ownership regardless.
 - **Owner context in `PageShell`.** It carries the page owner. It renders the owner header, scopes the sidebar to that owner's tags, and shows "Back to my recipes" when a signed-in user views someone else's page.
 - **Own-only pages.** The shopping list, ideas, settings and export belong to the signed-in user.
