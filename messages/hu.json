@@ -214,6 +214,7 @@
     "copyFailed": "A prompt másolása nem sikerült"
   },
   "RecipeView": {
+    "by": "Készítette:",
     "recipeDeleted": "Recept sikeresen törölve!",
     "undo": "Visszavonás",
     "closeRecipe": "Recept bezárása",

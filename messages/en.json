@@ -214,6 +214,7 @@
     "copyFailed": "Could not copy the prompt"
   },
   "RecipeView": {
+    "by": "By",
     "recipeDeleted": "Recipe deleted successfully!",
     "undo": "Undo",
     "closeRecipe": "Close recipe",
