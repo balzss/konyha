@@ -14,7 +14,7 @@ import { ConfirmDialogProvider } from './ConfirmDialogProvider'
 import { NavigationGuardProvider } from './NavigationGuardProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { I18nProvider } from './I18nProvider'
-import { EditModeProvider } from './EditModeProvider'
+import { SessionProvider } from './SessionProvider'
 
 const CACHE_KEY = 'konyha-query-cache'
 const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7
@@ -61,7 +61,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: __BUILD_SHA__ }}
         >
           <I18nProvider>
-            <EditModeProvider>
+            <SessionProvider>
               <ConfirmDialogProvider>
                 <NavigationGuardProvider>
                   <MotionConfig reducedMotion="user">
@@ -75,7 +75,7 @@ export default function Providers({ children }: { children: ReactNode }) {
                   <UpdateNotice />
                 </NavigationGuardProvider>
               </ConfirmDialogProvider>
-            </EditModeProvider>
+            </SessionProvider>
           </I18nProvider>
         </PersistQueryClientProvider>
       </ThemeProvider>

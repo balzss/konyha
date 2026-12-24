@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
 import type { KnowledgeEntry } from '@shared/types'
 
@@ -11,7 +11,7 @@ type EntryInput = { title: string; keywords: string; body: string }
  * nothing is requested while the feature is off.
  */
 export const useKnowledge = () => {
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const { knowledge } = useFeatures()
   const {
     data: entries,
@@ -20,7 +20,7 @@ export const useKnowledge = () => {
   } = useQuery({
     queryKey: ['knowledge'],
     queryFn: () => api<KnowledgeEntry[]>('/api/knowledge'),
-    enabled: editor && knowledge,
+    enabled: signedIn && knowledge,
   })
 
   return { entries: entries || [], loading: isPending, error }

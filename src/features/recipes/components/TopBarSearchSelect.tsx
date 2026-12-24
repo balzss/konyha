@@ -22,7 +22,7 @@ import { Label } from '@/components/ui/label'
 import { TextInput } from '@/components/inputs/TextInput'
 import { IconButton } from '@/components/inputs/IconButton'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { DEFAULT_VIEW_PREFERENCES, GRID_COLS_RANGE } from '@/lib/view-preferences'
 import { type RecipeStatus, type SortOption } from '@shared/types'
 
@@ -38,8 +38,8 @@ const ALL_DISPLAY_OPTION_SECTIONS: DisplayOptionSection[] = ['status', 'sort']
 function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayOptionsMenuProps) {
   const t = useTranslations('TopBar')
   const { sort, layout, gridCols, status, update } = useViewPreferences()
-  const { editor } = useEditMode()
-  const showStatus = editor && sections.includes('status')
+  const { signedIn } = useSession()
+  const showStatus = signedIn && sections.includes('status')
   const showSort = sections.includes('sort')
   const statusFilterActive = showStatus && status !== DEFAULT_VIEW_PREFERENCES.status
   const [open, setOpen] = useState<boolean>(false)

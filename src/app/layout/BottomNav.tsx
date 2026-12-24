@@ -6,7 +6,7 @@ import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import type { FeatureKey } from '@shared/types'
 import { featureNav } from './feature-nav'
 import { isDetailPage } from './detail-page'
@@ -23,14 +23,14 @@ type NavItem = {
 export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
   const { pathname } = useLocation()
 
-  // Groceries, ideas and new recipe are private to the editor. Recipe and knowledge entry pages
+  // Groceries, ideas and new recipe are private to the signed-in user. Recipe and knowledge entry pages
   // are detail pages: they close with the arrow or X in the top bar instead.
-  if (!isMobile || !editor || isDetailPage(pathname)) return null
+  if (!isMobile || !signedIn || isDetailPage(pathname)) return null
 
   const featureItems = Object.entries(featureNav)
     .flatMap(([key, { path, bottomNav }]) =>

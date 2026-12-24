@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from '@/lib/api'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { appendToList } from './lib/append-to-list'
 import {
   clearPendingShoppingList,
@@ -21,7 +21,7 @@ const fetchShoppingList = async () =>
  * Pass `poll` on the page that edits the list, so changes from another device show up there.
  */
 export const useShoppingList = ({ poll = false }: { poll?: boolean } = {}) => {
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const {
     data: shoppingList,
     isPending: loading,
@@ -29,7 +29,7 @@ export const useShoppingList = ({ poll = false }: { poll?: boolean } = {}) => {
   } = useQuery({
     queryKey: ['shoppingList'],
     queryFn: fetchShoppingList,
-    enabled: editor,
+    enabled: signedIn,
     refetchInterval: poll ? 5_000 : false,
   })
 

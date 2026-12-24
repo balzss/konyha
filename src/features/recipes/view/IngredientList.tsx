@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useFeatures } from '@/hooks/use-features'
 import { AddToShoppingList } from '@/features/recipes/components/AddToShoppingList'
@@ -26,7 +26,7 @@ export function IngredientList({
   onScaleOpenChange,
 }: IngredientListProps) {
   const t = useTranslations('RecipeView')
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const features = useFeatures()
   const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(new Set())
 
@@ -50,7 +50,7 @@ export function IngredientList({
         <div className="flex items-center justify-between mt-4">
           <h2 className="text-xl text-muted-foreground">{t('ingredients')}</h2>
           <div className="flex items-center gap-3">
-            {editor && features.shoppingList && (
+            {signedIn && features.shoppingList && (
               <AddToShoppingList
                 groups={groups}
                 factor={factor}

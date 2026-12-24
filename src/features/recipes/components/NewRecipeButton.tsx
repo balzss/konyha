@@ -4,15 +4,15 @@ import { FilePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 
 /** Desktop only. On mobile the bottom nav has its own tab. */
 export function NewRecipeButton() {
   const tNav = useTranslations('Navigation')
-  const { editor, loading } = useEditMode()
+  const { signedIn, loading } = useSession()
   const hasDraft = useHasRecipeDraft()
 
-  if (!editor && !loading) return null
+  if (!signedIn && !loading) return null
 
   // While the session is unknown the button only holds its space, so the content next to it doesn't resize
   return (

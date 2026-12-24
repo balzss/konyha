@@ -29,7 +29,7 @@ import { useFeatures } from '@/hooks/use-features'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import { searchRecipes, type ContentMatch } from '@/features/recipes/lib/search'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import type { Recipe, RecipeStatus, Tag } from '@shared/types'
 
 export default function HomePage() {
@@ -37,7 +37,7 @@ export default function HomePage() {
   const tNav = useTranslations('Navigation')
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const { archive: archiveEnabled } = useFeatures()
 
   const {
@@ -76,11 +76,11 @@ export default function HomePage() {
     sort: sortOption,
     archived: false,
     tags: searching ? undefined : activeTagIds,
-    status: !editor ? undefined : searching || statusFilter === 'all' ? undefined : statusFilter,
+    status: !signedIn ? undefined : searching || statusFilter === 'all' ? undefined : statusFilter,
   })
   // Search results read best as a single column, whatever layout the visitor picked for browsing
   const layout = searching ? 'list' : selectedLayout
-  const filtersActive = Boolean(tagParam) || (editor && statusFilter !== 'all')
+  const filtersActive = Boolean(tagParam) || (signedIn && statusFilter !== 'all')
   usePageTitle(
     tagParam && filterTags?.length
       ? t('taggedTitle', { tags: filterTags.map((tag) => tag.displayName).join(', ') })
@@ -121,7 +121,7 @@ export default function HomePage() {
         tags={recipe.tags}
         recipeData={recipe}
         isSelected={selection.includes(recipe.id)}
-        onSelect={editor ? select : undefined}
+        onSelect={signedIn ? select : undefined}
       />
     </motion.div>
   )
@@ -293,7 +293,7 @@ export default function HomePage() {
             }
             icon={BookOpenText}
             action={
-              editor &&
+              signedIn &&
               !searching && (
                 <Button asChild>
                   <Link to="/r/new" viewTransition className="inline-flex items-center gap-2">

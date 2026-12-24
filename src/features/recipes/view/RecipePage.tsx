@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { BackButton } from '@/components/layout/BackButton'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { useGoBack } from '@/hooks/use-go-back'
 import { InstructionList } from './InstructionList'
 import { IngredientList } from './IngredientList'
@@ -41,7 +41,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   const recipe = recipes?.[0]
   usePageTitle(recipe?.title)
 
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
 
   // Show the top bar title only once the main title has scrolled under the top bar (h-14 = 56px)
   useEffect(() => {
@@ -121,7 +121,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
           onScaleOpenChange={setScaleOpen}
         />
         <InstructionList instructions={recipe.instructions ?? []} />
-        {editor && recipe.notes.length > 0 && (
+        {signedIn && recipe.notes.length > 0 && (
           <div className="flex flex-col gap-1">
             <h2 className="text-xl text-muted-foreground mt-4">{t('notes')}</h2>
             <ul className="flex flex-col gap-2 ml-4 list-disc text-md leading-6">
@@ -133,7 +133,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
             </ul>
           </div>
         )}
-        {editor && (
+        {signedIn && (
           <div className="mt-6 text-xs italic text-muted-foreground">
             {recipe.updatedAt && !isSameMinute(recipe.createdAt, recipe.updatedAt) && (
               <span>

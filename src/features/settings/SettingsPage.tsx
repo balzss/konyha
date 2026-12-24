@@ -16,7 +16,7 @@ import { FeaturesDialog } from './FeaturesDialog'
 import { useUpdateConfig } from './use-update-config'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { clearPersistedCache } from '@/app/providers'
 import { usePageTitle } from '@/hooks/use-page-title'
 
@@ -26,7 +26,7 @@ export default function SettingsPage() {
   const t = useTranslations('SettingsPage')
   usePageTitle(t('settings'))
   const { theme, setTheme } = useTheme()
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const { data: config, isLoading: configLoading } = useConfig()
   const updateConfig = useUpdateConfig()
   const { handleExport, handleImport } = useImportExport()
@@ -59,7 +59,7 @@ export default function SettingsPage() {
           </Select>
         </div>
 
-        {editor && (
+        {signedIn && (
           <>
             {!configLoading && (
               <div className="flex flex-col gap-2 animate-in fade-in-0 duration-150 motion-reduce:animate-none">
@@ -106,9 +106,9 @@ export default function SettingsPage() {
         <div className="flex flex-col items-start gap-2 mt-6">
           <Label>{t('editMode')}</Label>
           <p className="text-sm text-muted-foreground">
-            {editor ? t('editModeOn') : t('editModeOff')}
+            {signedIn ? t('editModeOn') : t('editModeOff')}
           </p>
-          {editor ? (
+          {signedIn ? (
             <Button asChild variant="outline">
               <a href="/cdn-cgi/access/logout" onClick={() => void clearPersistedCache()}>
                 <LogOut />

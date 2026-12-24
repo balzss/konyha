@@ -19,6 +19,9 @@ export type User = {
   createdAt: string
 }
 
+/** The signed-in user, as the session reports them */
+export type Me = User & { isAdmin: boolean }
+
 /** How a page names the person whose recipes it shows. */
 export type OwnerRef = { handle: string; displayName: string | null }
 

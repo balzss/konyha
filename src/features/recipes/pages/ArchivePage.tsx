@@ -16,13 +16,13 @@ import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutation
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import type { Recipe } from '@shared/types'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { usePageTitle } from '@/hooks/use-page-title'
 
 export default function ArchivePage() {
   const t = useTranslations('ArchivePage')
   usePageTitle(t('title'))
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const { layout: selectedLayout } = useViewPreferences()
   const { recipes, loading: recipesLoading } = useRecipes({ archived: true })
   const { updateRecipes, deleteRecipes } = useRecipeMutations()
@@ -122,7 +122,7 @@ export default function ArchivePage() {
                 recipeData={recipe}
                 tags={recipe.tags}
                 isSelected={selection.includes(recipe.id)}
-                onSelect={editor ? select : undefined}
+                onSelect={signedIn ? select : undefined}
                 archivedMode
               />
             </motion.div>

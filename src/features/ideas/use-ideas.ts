@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import type { Idea, Recipe } from '@shared/types'
 
 type IdeaInput = { title: string; notes?: string[] }
@@ -9,7 +9,7 @@ type IdeaInput = { title: string; notes?: string[] }
  * Hook to fetch the ideas, best first. They are only readable in edit mode.
  */
 export const useIdeas = () => {
-  const { editor } = useEditMode()
+  const { signedIn } = useSession()
   const {
     data: ideas,
     isPending: loading,
@@ -17,7 +17,7 @@ export const useIdeas = () => {
   } = useQuery({
     queryKey: ['ideas'],
     queryFn: () => api<Idea[]>('/api/ideas'),
-    enabled: editor,
+    enabled: signedIn,
   })
 
   return { ideas: ideas || [], loading, error }
