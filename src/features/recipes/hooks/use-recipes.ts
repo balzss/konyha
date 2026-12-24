@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { shuffleArray } from '@/lib/utils'
 import { api } from '@/lib/api'
+import { ownerQuery } from '@/lib/urls'
+import { usePageOwner } from '@/hooks/use-page-owner'
 import { parseTotalTime } from '@shared/time'
 import type { Recipe, RecipeStatus, SortOption } from '@shared/types'
 
@@ -29,15 +31,17 @@ type UseRecipesOptions = {
  * @param options - Optional configuration for filtering and sorting.
  */
 export const useRecipes = (options?: UseRecipesOptions) => {
+  const { handle, loading: ownerLoading } = usePageOwner()
   const {
     data: recipes,
     isPending: loading,
     error,
   } = useQuery({
-    // Every filter runs in `select`, so the home page, sidebar and recipe page share one cached list
-    queryKey: ['recipes'],
+    // Every filter runs in `select`, so the home page and the sidebar share one cached list per owner
+    queryKey: ['recipes', handle],
+    enabled: !ownerLoading,
 
-    queryFn: () => api<Recipe[]>('/api/recipes'),
+    queryFn: () => api<Recipe[]>(`/api/recipes${ownerQuery(handle)}`),
 
     // The 'select' option transforms or selects a part of the data.
     // TanStack Query will memoize the result of this function, re-running it

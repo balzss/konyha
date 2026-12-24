@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/layout/EmptyState'
 import { Button } from '@/components/ui/button'
 import { BackButton } from '@/components/layout/BackButton'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
-import { useRecipes } from '@/features/recipes/hooks/use-recipes'
+import { useRecipe } from '@/features/recipes/hooks/use-recipe'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useGoBack } from '@/hooks/use-go-back'
 import { InstructionList } from './InstructionList'
@@ -37,8 +37,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   const t = useTranslations('RecipeView')
   const separator = useLocale() === 'hu' ? ',' : '.'
 
-  const { recipes, loading } = useRecipes({ ids: [recipeId], sort: 'random' })
-  const recipe = recipes?.[0]
+  const { recipe, loading } = useRecipe(recipeId)
   usePageTitle(recipe?.title)
 
   const { signedIn } = useSession()
@@ -95,6 +94,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   return (
     <PageShell
       hideSidebarToggleMobile
+      owner={recipe.owner?.handle}
       topBarContent={
         <RecipeTopBar
           recipe={recipe}
