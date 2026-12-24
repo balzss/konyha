@@ -17,7 +17,7 @@ import { useUpdateConfig } from './use-update-config'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
-import { clearPersistedCache } from '@/app/providers'
+import { clearPersistedCache } from '@/app/providers/persisted-cache'
 import { usePageTitle } from '@/hooks/use-page-title'
 
 type Language = 'hu' | 'en'

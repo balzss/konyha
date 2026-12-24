@@ -1,7 +1,8 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import { useIsRestoring, useQuery } from '@tanstack/react-query'
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { useIsRestoring, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { Me, OwnerRef } from '@shared/types'
+import { clearPersistedCache } from './persisted-cache'
 
 type SessionContextType = {
   /** The signed-in user, or null for a visitor */
@@ -16,17 +17,40 @@ type SessionContextType = {
 
 type SessionResponse = { user: Me | null; soleUser: OwnerRef | null }
 
+/** The id of the user the cached data on this device belongs to. Empty for a visitor. */
+const CACHE_OWNER_KEY = 'konyha-cache-owner'
+
 const SessionContext = createContext<SessionContextType | undefined>(undefined)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // The persisted cache restores asynchronously, and until it has, the query reports neither data nor loading
   const isRestoring = useIsRestoring()
-  const { data, isLoading } = useQuery({
+  const queryClient = useQueryClient()
+  const { data, isLoading, isFetching, isFetchedAfterMount, isError } = useQuery({
     queryKey: ['session'],
     queryFn: () => api<SessionResponse>('/api/session'),
     staleTime: 60_000,
     retry: false,
   })
+
+  // Everything cached here belongs to one user. When the server says someone else is signed in,
+  // or no one is (an expired cookie, a sign-out), drop it. A session that is only restored from
+  // the cache, or that couldn't be fetched, proves nothing, so it waits.
+  const settled = isFetchedAfterMount && !isFetching && !isError && data !== undefined
+  const userId = data?.user?.id ?? ''
+  useEffect(() => {
+    if (!settled) return
+    try {
+      const previous = localStorage.getItem(CACHE_OWNER_KEY)
+      if (previous !== null && previous !== userId) {
+        void clearPersistedCache()
+        void queryClient.resetQueries({ predicate: (query) => query.queryKey[0] !== 'session' })
+      }
+      localStorage.setItem(CACHE_OWNER_KEY, userId)
+    } catch {
+      // Storage can be blocked. Sign-out still clears the cache on its own.
+    }
+  }, [settled, userId, queryClient])
 
   const value = useMemo(
     () => ({
