@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "backToMyRecipes": "Back to my recipes",
     "recipes": "Recipes",
     "tags": "Tags",
     "shopping-list": "Shopping list",
@@ -380,6 +381,11 @@
     "deleteDescription": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
     "deleteConfirmButton": "Delete",
     "cancelButton": "Cancel"
+  },
+  "LoginPage": {
+    "title": "Sign in",
+    "description": "Sign in to see and edit your recipes.",
+    "signIn": "Sign in"
   },
   "NotFoundPage": {
     "title": "Page not found",

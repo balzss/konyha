@@ -13,7 +13,8 @@ import { useTagMutations } from '@/features/tags/use-tag-mutations'
 import { RenameTagDialog } from '@/features/tags/RenameTagDialog'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { myToast } from '@/components/feedback/toast'
-import { useSession } from '@/app/providers/SessionProvider'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
 import { getErrorMessage } from '@/lib/utils'
 import { SidebarItemRow } from './SidebarItemRow'
 import type { Tag } from '@shared/types'
@@ -26,7 +27,7 @@ export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] })
   const t = useTranslations('Navigation')
   const tTag = useTranslations('TagActions')
   const { isMobile, setOpenMobile } = useSidebar()
-  const { signedIn } = useSession()
+  const { handle, isOwn } = usePageOwner()
   const { tags } = useTags()
   const { deleteTag } = useTagMutations()
   const { confirmDelete } = useConfirmDialog()
@@ -76,7 +77,7 @@ export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] })
                 <SidebarItemRow
                   alwaysShowActionsOnMobile={false}
                   key={tag.id}
-                  href={`/?tag=${tag.id}`}
+                  href={`${getUserUrl(handle)}?tag=${tag.id}`}
                   displayName={tag.displayName}
                   count={tag.recipeCount}
                   isMobile={isMobile}
@@ -85,7 +86,7 @@ export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] })
                   onNavigate={() => setOpenMobile(false)}
                   isActive={selectedTagIds.includes(tag.id)}
                   actions={
-                    !signedIn
+                    !isOwn
                       ? []
                       : [
                           {

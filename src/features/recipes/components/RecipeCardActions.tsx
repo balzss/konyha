@@ -26,7 +26,7 @@ import {
   useUpdateRecipes,
 } from '@/features/recipes/hooks/use-recipe-mutations'
 import { getRecipeViewUrl, getRecipeEditUrl } from '@/lib/urls'
-import { useSession } from '@/app/providers/SessionProvider'
+import { useIsRecipeOwner } from '@/features/recipes/hooks/use-is-recipe-owner'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -44,7 +44,7 @@ type RecipeCardActionsProps = {
 /** The buttons in the bottom corner of a recipe card. Which ones show depends on the mode. */
 export function RecipeCardActions({ recipeData, archivedMode, onSelect }: RecipeCardActionsProps) {
   const t = useTranslations('RecipeCard')
-  const { signedIn } = useSession()
+  const isOwner = useIsRecipeOwner(recipeData)
   const { archive: archiveEnabled } = useFeatures()
   const isMobile = useIsMobile()
   const createRecipe = useCreateRecipe()
@@ -137,7 +137,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
 
   if (archivedMode) {
     return (
-      signedIn && (
+      isOwner && (
         <IconButton
           icon={<ArchiveRestore />}
           tooltip={t('restore')}
@@ -150,7 +150,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
 
   return (
     <>
-      {signedIn && (
+      {isOwner && (
         <IconButton
           icon={<Pencil />}
           tooltip={t('edit')}
@@ -165,7 +165,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         trigger={<IconButton icon={<Share2 />} tooltip={t('share')} iconSize="small" />}
         recipeUrl={recipeUrl}
       />
-      {signedIn && (
+      {isOwner && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} iconSize="small" />

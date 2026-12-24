@@ -24,7 +24,7 @@ import { PrintRecipe } from '@/features/recipes/components/PrintRecipe'
 import { ShareDialog } from '@/features/recipes/components/ShareDialog'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
-import { useSession } from '@/app/providers/SessionProvider'
+import { useIsRecipeOwner } from '@/features/recipes/hooks/use-is-recipe-owner'
 import { useFeatures } from '@/hooks/use-features'
 import { getRecipeEditUrl } from '@/lib/urls'
 import type { Recipe } from '@shared/types'
@@ -40,7 +40,7 @@ type RecipeTopBarProps = {
 export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: RecipeTopBarProps) {
   const t = useTranslations('RecipeView')
   const navigate = useNavigate()
-  const { signedIn } = useSession()
+  const isOwner = useIsRecipeOwner(recipe)
   const features = useFeatures()
   const { confirmDelete } = useConfirmDialog()
   const { deleteRecipe, updateRecipe } = useRecipeMutations()
@@ -104,7 +104,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
         {recipe.title}
       </span>
       <div className="flex gap-2 items-center">
-        {signedIn && (
+        {isOwner && (
           <IconButton
             icon={<Pen />}
             tooltip={t('editRecipe')}
@@ -132,7 +132,7 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
               <Printer className="mr-2 h-4 w-4" />
               {t('printRecipe')}
             </DropdownMenuItem>
-            {signedIn && (
+            {isOwner && (
               <>
                 <DropdownMenuItem onClick={handleToggleStatus}>
                   {recipe.status === 'development' ? (

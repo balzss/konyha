@@ -6,6 +6,8 @@ import { RecipeStatusBadge } from '@/features/recipes/components/RecipeStatusBad
 import { useFormatTotalTime } from '@/features/recipes/hooks/use-format-total-time'
 import { formatAmount, scaleEquation } from '@/features/recipes/lib/scale-quantity'
 import type { ReactNode } from 'react'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
 import type { Recipe } from '@shared/types'
 
 type RecipeHeaderProps = {
@@ -26,6 +28,7 @@ export function RecipeHeader({
   titleRef,
 }: RecipeHeaderProps) {
   const t = useTranslations('RecipeView')
+  const { handle } = usePageOwner()
   const formatTotalTime = useFormatTotalTime()
   const scaled = factor !== 1
 
@@ -75,7 +78,9 @@ export function RecipeHeader({
       <div className="flex gap-3 flex-wrap mt-3">
         {recipe.tags.map(({ id, displayName }) => (
           <Badge key={id} className="cursor-pointer">
-            <Link to={`/?tag=${id}`}>{displayName}</Link>
+            <Link to={`${getUserUrl(recipe.owner?.handle ?? handle)}?tag=${id}`}>
+              {displayName}
+            </Link>
           </Badge>
         ))}
       </div>

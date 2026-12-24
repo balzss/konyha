@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "tags": "Címkék",
     "shopping-list": "Bevásárló lista",
@@ -380,6 +381,11 @@
     "deleteDescription": "Biztosan törölni szeretnéd a(z) \"{name}\" recepted? Ez a művelet nem vonható vissza.",
     "deleteConfirmButton": "Törlés",
     "cancelButton": "Mégse"
+  },
+  "LoginPage": {
+    "title": "Bejelentkezés",
+    "description": "Jelentkezz be a receptjeid megtekintéséhez és szerkesztéséhez.",
+    "signIn": "Bejelentkezés"
   },
   "NotFoundPage": {
     "title": "Az oldal nem található",

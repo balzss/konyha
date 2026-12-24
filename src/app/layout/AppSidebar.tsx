@@ -14,11 +14,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { IconButton } from '@/components/inputs/IconButton'
-import { X, Settings, BookOpenText, ExternalLink } from 'lucide-react'
+import { X, Settings, BookOpenText, ExternalLink, ArrowLeft } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
+import { useOwnerProfile } from '@/hooks/use-owner-profile'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
 import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
@@ -33,7 +36,9 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const t = useTranslations('Navigation')
   const tTopBar = useTranslations('TopBar')
   const { isMobile, setOpenMobile } = useSidebar()
-  const { signedIn } = useSession()
+  const { user, signedIn } = useSession()
+  const { handle, isOwn } = usePageOwner()
+  const { profile } = useOwnerProfile(handle)
   const { recipes } = useRecipes({ archived: false })
   const features = useFeatures()
   const readyCount = recipes.filter((recipe) => isReady(recipe.status)).length
@@ -66,8 +71,21 @@ export function AppSidebar({ path }: AppSidebarProps) {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
+              {user && !isOwn && handle && (
+                <SidebarNavLink
+                  href={getUserUrl(user.handle)}
+                  icon={<ArrowLeft />}
+                  label={t('backToMyRecipes')}
+                  isActive={false}
+                />
+              )}
+              {!isOwn && profile && (
+                <li className="px-2 pb-1 pt-2 text-sm font-bold">
+                  {profile.displayName || profile.handle}
+                </li>
+              )}
               <SidebarNavLink
-                href="/"
+                href={getUserUrl(handle)}
                 icon={<BookOpenText />}
                 label={t('recipes')}
                 badge={`${readyCount}/${recipes.length}`}

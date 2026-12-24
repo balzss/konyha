@@ -6,6 +6,7 @@ import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { getUserUrl } from '@/lib/urls'
 import { useSession } from '@/app/providers/SessionProvider'
 import type { FeatureKey } from '@shared/types'
 import { featureNav } from './feature-nav'
@@ -23,7 +24,7 @@ type NavItem = {
 export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
-  const { signedIn } = useSession()
+  const { user, signedIn } = useSession()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
   const { pathname } = useLocation()
@@ -45,7 +46,12 @@ export function BottomNav() {
     }))
 
   const items: NavItem[] = [
-    { href: '/', label: t('recipes'), icon: <BookOpenText />, isActive: pathname === '/' },
+    {
+      href: getUserUrl(user?.handle ?? null),
+      label: t('recipes'),
+      icon: <BookOpenText />,
+      isActive: pathname === getUserUrl(user?.handle ?? null),
+    },
     ...featureItems,
     {
       href: '/r/new',
