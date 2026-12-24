@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "users": "Felhasználók",
     "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "tags": "Címkék",
@@ -394,6 +395,10 @@
     "deleteDescription": "Biztosan törölni szeretnéd a(z) \"{name}\" recepted? Ez a művelet nem vonható vissza.",
     "deleteConfirmButton": "Törlés",
     "cancelButton": "Mégse"
+  },
+  "AdminUsersPage": {
+    "title": "Felhasználók",
+    "joined": "Csatlakozott: {date}"
   },
   "LoginPage": {
     "title": "Bejelentkezés",

@@ -22,6 +22,7 @@ import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useOwnerProfile } from '@/hooks/use-owner-profile'
 import { usePageOwner } from '@/hooks/use-page-owner'
 import { getUserUrl } from '@/lib/urls'
+import { AdminNavLink } from '@/features/admin/AdminNavLink'
 import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
@@ -36,7 +37,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const t = useTranslations('Navigation')
   const tTopBar = useTranslations('TopBar')
   const { isMobile, setOpenMobile } = useSidebar()
-  const { user, signedIn } = useSession()
+  const { user, signedIn, isAdmin } = useSession()
   const { handle, isOwn } = usePageOwner()
   const { profile } = useOwnerProfile(handle)
   const { recipes } = useRecipes({ archived: false })
@@ -109,6 +110,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
                 label={t('settings')}
                 isActive={path === '/settings'}
               />
+              {isAdmin && <AdminNavLink isActive={path === '/admin/users'} />}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

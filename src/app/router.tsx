@@ -21,6 +21,7 @@ import type { FeatureKey } from '@shared/types'
 import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
+import AdminUsersPage from '@/features/admin/AdminUsersPage'
 import HomeRedirect from './HomeRedirect'
 import LoginPage from './LoginPage'
 
@@ -140,6 +141,7 @@ export const router = createBrowserRouter([
           { path: '/', element: <HomeRedirect /> },
           { path: '/u/:handle', element: <HomePage /> },
           { path: '/login', element: <LoginPage /> },
+          { path: '/admin/users', element: <AdminUsersPage /> },
           { path: '/settings', element: <SettingsPage /> },
           ...Object.values(featureRoutes),
           {

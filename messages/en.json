@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "users": "Users",
     "backToMyRecipes": "Back to my recipes",
     "recipes": "Recipes",
     "tags": "Tags",
@@ -394,6 +395,10 @@
     "deleteDescription": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
     "deleteConfirmButton": "Delete",
     "cancelButton": "Cancel"
+  },
+  "AdminUsersPage": {
+    "title": "Users",
+    "joined": "Joined {date}"
   },
   "LoginPage": {
     "title": "Sign in",
