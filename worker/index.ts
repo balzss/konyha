@@ -3,6 +3,8 @@ import { api, serveRecipe } from './api'
 import { assetUrl, type Env } from './env'
 import { getConfig } from './db/config'
 import { getRecipe } from './db/recipes'
+import { getUserById } from './db/users'
+import { getUser } from './auth'
 import { rewriteShell } from './html-shell'
 import { renderCard } from './og'
 import { recipeToHtml, recipeToJsonLd, escapeHtml } from './recipe-html'
@@ -10,6 +12,9 @@ import { formatTotalTime } from '../shared/time'
 import { MESSAGES } from './messages'
 
 const app = new Hono<{ Bindings: Env }>()
+
+const recipeOwner = (env: Env, ownerId: string | null) =>
+  ownerId ? getUserById(env.DB, ownerId) : Promise.resolve(null)
 
 app.route('/api', api)
 
@@ -22,13 +27,13 @@ app.get('/auth/login', (c) => {
 })
 
 // Chat apps read the link preview from the HTML they get, without running the app, so the
-// recipe page needs its title and description in the served markup. Archived recipes are
-// private and keep the generic tags.
+// recipe page needs its title and description in the served markup. Only public recipes get
+// them: anything else keeps the generic tags, and the app loads it for its owner.
 // The share card image. The ?v= query only exists to bust chat apps' preview caches.
 app.get('/r/:id/og.png', async (c) => {
-  const recipe = await getRecipe(c.env.DB, c.req.param('id'))
-  if (!recipe || recipe.archived) return c.notFound()
-  const { language } = await getConfig(c.env.DB)
+  const recipe = await getRecipe(c.env.DB, c.req.param('id'), null)
+  if (!recipe) return c.notFound()
+  const { language } = await getConfig(c.env.DB, await recipeOwner(c.env, recipe.ownerId))
   const timeLabels = (language === 'hu' ? MESSAGES.hu : MESSAGES.en).Time
   const png = await renderCard(c.env, recipe, timeLabels)
   return new Response(png, {
@@ -39,14 +44,15 @@ app.get('/r/:id/og.png', async (c) => {
 app.get('/r/:id', async (c) => {
   // /r/<id>.txt, .md and .json return the recipe behind the page, so the share link can switch format.
   const param = c.req.param('id')
-  if (/\.(md|txt|json)$/.test(param)) return serveRecipe(c, param)
+  if (/\.(md|txt|json)$/.test(param))
+    return serveRecipe(c.env, param, await getUser(c.env, c.req.raw))
 
   const page = await c.env.ASSETS.fetch(assetUrl('/'))
-  const recipe = await getRecipe(c.env.DB, c.req.param('id'))
-  if (!recipe || recipe.archived) return page
+  const recipe = await getRecipe(c.env.DB, c.req.param('id'), null)
+  if (!recipe) return page
 
-  // The site language is stored in the config, so crawlers get it too.
-  const { language } = await getConfig(c.env.DB)
+  // The owner's language is stored with their profile, so crawlers get it too.
+  const { language } = await getConfig(c.env.DB, await recipeOwner(c.env, recipe.ownerId))
   const messages = language === 'hu' ? MESSAGES.hu : MESSAGES.en
   const template = messages.RecipeView.shareTitle
   const title = template.replace('{title}', () => recipe.title)

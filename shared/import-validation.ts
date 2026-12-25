@@ -145,8 +145,8 @@ export function normalizeImportData(data: any): DatabaseSchema {
         createdAt,
         updatedAt,
         archived: recipe.archived || false,
-        // Files from before statuses existed hold finished recipes
-        status: RECIPE_STATUSES.includes(recipe.status) ? recipe.status : 'ready',
+        // Files from before statuses existed, and files with the old 'ready', hold public recipes
+        status: RECIPE_STATUSES.includes(recipe.status) ? recipe.status : 'ready_public',
       }
     }),
     userConfig: {

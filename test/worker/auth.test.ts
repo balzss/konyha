@@ -4,41 +4,41 @@ import { asEditor, call, makeToken, testEnv } from './helpers'
 describe('edit mode', () => {
   it('reports no editor without a token', async () => {
     const response = await call('/api/session')
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 
   it('reports editor for a valid Access cookie', async () => {
     const response = await asEditor('/api/session')
-    expect(await response.json()).toEqual({ editor: true })
+    expect(await response.json()).toMatchObject({ editor: true })
   })
 
   it('accepts the token from the Access header too', async () => {
     const token = await makeToken()
     const response = await call('/api/session', { headers: { 'Cf-Access-Jwt-Assertion': token } })
-    expect(await response.json()).toEqual({ editor: true })
+    expect(await response.json()).toMatchObject({ editor: true })
   })
 
   it('rejects a token for another application', async () => {
     const token = await makeToken({ audience: 'someone-elses-app' })
     const response = await call('/api/session', { token })
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 
   it('rejects a token from another issuer', async () => {
     const token = await makeToken({ issuer: 'https://evil.cloudflareaccess.com' })
     const response = await call('/api/session', { token })
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 
   it('rejects an expired token', async () => {
     const token = await makeToken({ expiresIn: '-1m' })
     const response = await call('/api/session', { token })
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 
   it('rejects a garbage token', async () => {
     const response = await call('/api/session', { token: 'not-a-jwt' })
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 })
 

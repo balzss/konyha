@@ -6,6 +6,8 @@ import type { Db, DbStatement } from './types'
 /** A recipe as sent over the wire: dates are ISO strings. */
 export type RecipeJson = {
   id: string
+  /** Null for a recipe that no user has claimed yet */
+  ownerId: string | null
   title: string
   ingredients: GroupData[]
   instructions: string[]
@@ -33,6 +35,7 @@ export type RecipeInput = {
 
 type RecipeRow = {
   id: string
+  owner_id: string | null
   title: string
   ingredients: string
   instructions: string
@@ -45,12 +48,30 @@ type RecipeRow = {
   updated_at: string
 }
 
-async function tagsByRecipe(db: Db, recipeId?: string): Promise<Map<string, Tag[]>> {
-  const sql = `SELECT rt.recipe_id AS recipe_id, t.id AS id, t.display_name AS display_name
-    FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
-    ${recipeId ? 'WHERE rt.recipe_id = ?' : ''}`
-  const stmt = db.prepare(sql)
-  const { results } = await (recipeId ? stmt.bind(recipeId) : stmt).all<{
+/** The tags of one recipe, or of every recipe a user owns. */
+async function tagsByRecipe(
+  db: Db,
+  scope: { recipeId: string } | { ownerId: string }
+): Promise<Map<string, Tag[]>> {
+  const stmt =
+    'recipeId' in scope
+      ? db
+          .prepare(
+            `SELECT rt.recipe_id AS recipe_id, t.id AS id, t.display_name AS display_name
+             FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id
+             WHERE rt.recipe_id = ?`
+          )
+          .bind(scope.recipeId)
+      : db
+          .prepare(
+            `SELECT rt.recipe_id AS recipe_id, t.id AS id, t.display_name AS display_name
+             FROM recipe_tags rt
+             JOIN tags t ON t.id = rt.tag_id
+             JOIN recipes r ON r.id = rt.recipe_id
+             WHERE r.owner_id = ?`
+          )
+          .bind(scope.ownerId)
+  const { results } = await stmt.all<{
     recipe_id: string
     id: string
     display_name: string
@@ -76,6 +97,7 @@ function safeJsonParse(text: string): unknown {
 
 const toRecipe = (row: RecipeRow, tags: Tag[]): RecipeJson => ({
   id: row.id,
+  ownerId: row.owner_id,
   title: row.title,
   ingredients: parseStoredIngredients(safeJsonParse(row.ingredients)),
   instructions: JSON.parse(row.instructions),
@@ -89,26 +111,91 @@ const toRecipe = (row: RecipeRow, tags: Tag[]): RecipeJson => ({
   updatedAt: row.updated_at,
 })
 
-export async function listRecipes(db: Db, archived?: boolean): Promise<RecipeJson[]> {
-  const stmt = db.prepare(
-    `SELECT * FROM recipes ${archived === undefined ? '' : 'WHERE archived = ?'} ORDER BY created_at DESC`
-  )
-  const { results } = await (
-    archived === undefined ? stmt : stmt.bind(archived ? 1 : 0)
-  ).all<RecipeRow>()
-  const tags = await tagsByRecipe(db)
+type ListOptions = {
+  archived?: boolean
+  /** Only the recipes anyone may see. For a page that isn't the viewer's own. */
+  publicOnly?: boolean
+}
+
+export async function listRecipes(
+  db: Db,
+  ownerId: string,
+  { archived, publicOnly }: ListOptions = {}
+): Promise<RecipeJson[]> {
+  const conditions = ['owner_id = ?']
+  const values: (string | number)[] = [ownerId]
+  if (archived !== undefined) {
+    conditions.push('archived = ?')
+    values.push(archived ? 1 : 0)
+  }
+  if (publicOnly) conditions.push("status = 'ready_public'")
+  const { results } = await db
+    .prepare(`SELECT * FROM recipes WHERE ${conditions.join(' AND ')} ORDER BY created_at DESC`)
+    .bind(...values)
+    .all<RecipeRow>()
+  const tags = await tagsByRecipe(db, { ownerId })
   return results.map((row) => toRecipe(row, tags.get(row.id) ?? []))
 }
 
-export async function getRecipe(db: Db, id: string): Promise<RecipeJson | null> {
-  const row = await db.prepare('SELECT * FROM recipes WHERE id = ?').bind(id).first<RecipeRow>()
+async function withTags(db: Db, row: RecipeRow | null): Promise<RecipeJson | null> {
   if (!row) return null
-  const tags = await tagsByRecipe(db, id)
-  return toRecipe(row, tags.get(id) ?? [])
+  const tags = await tagsByRecipe(db, { recipeId: row.id })
+  return toRecipe(row, tags.get(row.id) ?? [])
+}
+
+/**
+ * A recipe the viewer may read: their own, or any live public one. Another user's private recipe
+ * is simply not found. Pass null for a visitor.
+ */
+export async function getRecipe(
+  db: Db,
+  id: string,
+  viewerId: string | null
+): Promise<RecipeJson | null> {
+  const row = await db
+    .prepare(
+      `SELECT * FROM recipes
+       WHERE id = ? AND (owner_id = ? OR (status = 'ready_public' AND archived = 0))`
+    )
+    .bind(id, viewerId ?? '')
+    .first<RecipeRow>()
+  return withTags(db, row)
+}
+
+/** A recipe the user owns, whatever its status. */
+export async function getOwnedRecipe(
+  db: Db,
+  ownerId: string,
+  id: string
+): Promise<RecipeJson | null> {
+  const row = await db
+    .prepare('SELECT * FROM recipes WHERE id = ? AND owner_id = ?')
+    .bind(id, ownerId)
+    .first<RecipeRow>()
+  return withTags(db, row)
+}
+
+/** Thrown when a recipe names a tag the user doesn't own. */
+export class UnknownTagError extends Error {
+  constructor() {
+    super('Unknown tag reference')
+  }
+}
+
+async function assertOwnedTags(db: Db, ownerId: string, tags: { id: string }[]): Promise<void> {
+  const ids = [...new Set(tags.map((tag) => tag.id))]
+  if (ids.length === 0) return
+  const marks = ids.map(() => '?').join(', ')
+  const row = await db
+    .prepare(`SELECT COUNT(*) AS found FROM tags WHERE owner_id = ? AND id IN (${marks})`)
+    .bind(ownerId, ...ids)
+    .first<{ found: number }>()
+  if (row?.found !== ids.length) throw new UnknownTagError()
 }
 
 export function insertRecipeStatements(
   db: Db,
+  ownerId: string,
   id: string,
   recipe: RecipeInput,
   createdAt: string,
@@ -117,8 +204,8 @@ export function insertRecipeStatements(
   return [
     db
       .prepare(
-        `INSERT INTO recipes (id, title, ingredients, instructions, notes, total_time, yield, archived, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO recipes (id, title, ingredients, instructions, notes, total_time, yield, archived, status, created_at, updated_at, owner_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         id,
@@ -131,7 +218,8 @@ export function insertRecipeStatements(
         recipe.archived ? 1 : 0,
         recipe.status ?? 'development',
         createdAt,
-        updatedAt
+        updatedAt,
+        ownerId
       ),
     ...(recipe.tags ?? []).map((tag) =>
       db
@@ -141,23 +229,33 @@ export function insertRecipeStatements(
   ]
 }
 
-export async function createRecipes(db: Db, recipes: RecipeInput[]): Promise<RecipeJson[]> {
+export async function createRecipes(
+  db: Db,
+  ownerId: string,
+  recipes: RecipeInput[]
+): Promise<RecipeJson[]> {
+  for (const recipe of recipes) await assertOwnedTags(db, ownerId, recipe.tags ?? [])
   const now = new Date().toISOString()
   const ids = recipes.map(() => generateId())
   await db.batch(
-    recipes.flatMap((recipe, i) => insertRecipeStatements(db, ids[i], recipe, now, now))
+    recipes.flatMap((recipe, i) => insertRecipeStatements(db, ownerId, ids[i], recipe, now, now))
   )
-  const created = await Promise.all(ids.map((id) => getRecipe(db, id)))
+  const created = await Promise.all(ids.map((id) => getOwnedRecipe(db, ownerId, id)))
   return created.filter((recipe): recipe is RecipeJson => recipe !== null)
 }
 
 export async function updateRecipe(
   db: Db,
+  ownerId: string,
   id: string,
   updates: Partial<RecipeInput>
 ): Promise<RecipeJson | null> {
-  const exists = await db.prepare('SELECT 1 AS found FROM recipes WHERE id = ?').bind(id).first()
+  const exists = await db
+    .prepare('SELECT 1 AS found FROM recipes WHERE id = ? AND owner_id = ?')
+    .bind(id, ownerId)
+    .first()
   if (!exists) return null
+  if (updates.tags !== undefined) await assertOwnedTags(db, ownerId, updates.tags)
 
   const sets: string[] = []
   const values: (string | number | null)[] = []
@@ -181,7 +279,9 @@ export async function updateRecipe(
   if (!statusOnly) set('updated_at', new Date().toISOString())
 
   const statements = [
-    db.prepare(`UPDATE recipes SET ${sets.join(', ')} WHERE id = ?`).bind(...values, id),
+    db
+      .prepare(`UPDATE recipes SET ${sets.join(', ')} WHERE id = ? AND owner_id = ?`)
+      .bind(...values, id, ownerId),
   ]
   if (updates.tags !== undefined) {
     statements.push(db.prepare('DELETE FROM recipe_tags WHERE recipe_id = ?').bind(id))
@@ -194,10 +294,13 @@ export async function updateRecipe(
     }
   }
   await db.batch(statements)
-  return getRecipe(db, id)
+  return getOwnedRecipe(db, ownerId, id)
 }
 
-export async function deleteRecipe(db: Db, id: string): Promise<boolean> {
-  const result = await db.prepare('DELETE FROM recipes WHERE id = ?').bind(id).run()
+export async function deleteRecipe(db: Db, ownerId: string, id: string): Promise<boolean> {
+  const result = await db
+    .prepare('DELETE FROM recipes WHERE id = ? AND owner_id = ?')
+    .bind(id, ownerId)
+    .run()
   return result.meta.changes > 0
 }

@@ -1,7 +1,7 @@
 import type { Idea } from '../../shared/types'
 import { generateId } from '../../shared/id'
 import { toIso } from './util'
-import { getRecipe, insertRecipeStatements, type RecipeJson } from './recipes'
+import { getOwnedRecipe, insertRecipeStatements, type RecipeJson } from './recipes'
 import type { Db, DbStatement } from './types'
 
 type IdeaRow = { id: string; title: string; notes: string; created_at: string }
@@ -13,17 +13,18 @@ const toIdea = (row: IdeaRow): Idea => ({
   createdAt: row.created_at,
 })
 
-export async function listIdeas(db: Db): Promise<Idea[]> {
+export async function listIdeas(db: Db, ownerId: string): Promise<Idea[]> {
   const { results } = await db
-    .prepare('SELECT id, title, notes, created_at FROM ideas ORDER BY position')
+    .prepare('SELECT id, title, notes, created_at FROM ideas WHERE owner_id = ? ORDER BY position')
+    .bind(ownerId)
     .all<IdeaRow>()
   return results.map(toIdea)
 }
 
-async function getIdea(db: Db, id: string): Promise<Idea | null> {
+async function getIdea(db: Db, ownerId: string, id: string): Promise<Idea | null> {
   const row = await db
-    .prepare('SELECT id, title, notes, created_at FROM ideas WHERE id = ?')
-    .bind(id)
+    .prepare('SELECT id, title, notes, created_at FROM ideas WHERE id = ? AND owner_id = ?')
+    .bind(id, ownerId)
     .first<IdeaRow>()
   return row ? toIdea(row) : null
 }
@@ -31,58 +32,73 @@ async function getIdea(db: Db, id: string): Promise<Idea | null> {
 /** New ideas go to the top of the list. */
 export async function createIdea(
   db: Db,
+  ownerId: string,
   input: { title: string; notes?: string[] }
 ): Promise<Idea> {
   const id = generateId()
   await db
     .prepare(
-      `INSERT INTO ideas (id, position, title, notes, created_at)
-       VALUES (?, (SELECT COALESCE(MIN(position), 1) - 1 FROM ideas), ?, ?, ?)`
+      `INSERT INTO ideas (id, position, title, notes, created_at, owner_id)
+       VALUES (?, (SELECT COALESCE(MIN(position), 1) - 1 FROM ideas WHERE owner_id = ?), ?, ?, ?, ?)`
     )
-    .bind(id, input.title, JSON.stringify(input.notes ?? []), new Date().toISOString())
+    .bind(
+      id,
+      ownerId,
+      input.title,
+      JSON.stringify(input.notes ?? []),
+      new Date().toISOString(),
+      ownerId
+    )
     .run()
-  return (await getIdea(db, id))!
+  return (await getIdea(db, ownerId, id))!
 }
 
 export async function updateIdea(
   db: Db,
+  ownerId: string,
   id: string,
   input: { title: string; notes: string[] }
 ): Promise<Idea | null> {
   const { meta } = await db
-    .prepare('UPDATE ideas SET title = ?, notes = ? WHERE id = ?')
-    .bind(input.title, JSON.stringify(input.notes), id)
+    .prepare('UPDATE ideas SET title = ?, notes = ? WHERE id = ? AND owner_id = ?')
+    .bind(input.title, JSON.stringify(input.notes), id, ownerId)
     .run()
-  return meta.changes > 0 ? getIdea(db, id) : null
+  return meta.changes > 0 ? getIdea(db, ownerId, id) : null
 }
 
-export async function deleteIdea(db: Db, id: string): Promise<boolean> {
-  const { meta } = await db.prepare('DELETE FROM ideas WHERE id = ?').bind(id).run()
+export async function deleteIdea(db: Db, ownerId: string, id: string): Promise<boolean> {
+  const { meta } = await db
+    .prepare('DELETE FROM ideas WHERE id = ? AND owner_id = ?')
+    .bind(id, ownerId)
+    .run()
   return meta.changes > 0
 }
 
 /** Ranks ideas by their place in `ids`. Ideas left out keep their order, after the listed ones. */
-export async function reorderIdeas(db: Db, ids: string[]): Promise<Idea[]> {
+export async function reorderIdeas(db: Db, ownerId: string, ids: string[]): Promise<Idea[]> {
   await db.batch(
     ids.map((id, index) =>
-      db.prepare('UPDATE ideas SET position = ? WHERE id = ?').bind(index - ids.length, id)
+      db
+        .prepare('UPDATE ideas SET position = ? WHERE id = ? AND owner_id = ?')
+        .bind(index - ids.length, id, ownerId)
     )
   )
-  return listIdeas(db)
+  return listIdeas(db, ownerId)
 }
 
 /**
  * Turns an idea into an in-development recipe: the title and notes carry over and the idea is
  * removed. Both happen in one batch, so a failure leaves the idea where it was.
  */
-export async function developIdea(db: Db, id: string): Promise<RecipeJson | null> {
-  const idea = await getIdea(db, id)
+export async function developIdea(db: Db, ownerId: string, id: string): Promise<RecipeJson | null> {
+  const idea = await getIdea(db, ownerId, id)
   if (!idea) return null
   const recipeId = generateId()
   const now = new Date().toISOString()
   await db.batch([
     ...insertRecipeStatements(
       db,
+      ownerId,
       recipeId,
       {
         title: idea.title,
@@ -94,9 +110,9 @@ export async function developIdea(db: Db, id: string): Promise<RecipeJson | null
       now,
       now
     ),
-    db.prepare('DELETE FROM ideas WHERE id = ?').bind(id),
+    db.prepare('DELETE FROM ideas WHERE id = ? AND owner_id = ?').bind(id, ownerId),
   ])
-  return getRecipe(db, recipeId)
+  return getOwnedRecipe(db, ownerId, recipeId)
 }
 
 /**
@@ -105,42 +121,54 @@ export async function developIdea(db: Db, id: string): Promise<RecipeJson | null
  */
 export async function undevelopIdea(
   db: Db,
+  ownerId: string,
   recipeId: string,
   idea: Idea,
   index: number
 ): Promise<'restored' | 'edited'> {
   const recipe = await db
-    .prepare('SELECT created_at, updated_at FROM recipes WHERE id = ?')
-    .bind(recipeId)
+    .prepare('SELECT created_at, updated_at FROM recipes WHERE id = ? AND owner_id = ?')
+    .bind(recipeId, ownerId)
     .first<{ created_at: string; updated_at: string }>()
   if (recipe && recipe.created_at !== recipe.updated_at) return 'edited'
 
   // Already back, e.g. from a double click
-  if (await getIdea(db, idea.id)) return 'restored'
+  if (await getIdea(db, ownerId, idea.id)) return 'restored'
 
-  const ids = (await listIdeas(db)).map((i) => i.id)
+  const ids = (await listIdeas(db, ownerId)).map((i) => i.id)
   ids.splice(Math.min(Math.max(index, 0), ids.length), 0, idea.id)
   await db.batch([
-    db.prepare('DELETE FROM recipes WHERE id = ?').bind(recipeId),
+    db.prepare('DELETE FROM recipes WHERE id = ? AND owner_id = ?').bind(recipeId, ownerId),
     db
-      .prepare('INSERT INTO ideas (id, position, title, notes, created_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(idea.id, 0, idea.title, JSON.stringify(idea.notes), toIso(idea.createdAt)),
+      .prepare(
+        'INSERT INTO ideas (id, position, title, notes, created_at, owner_id) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(idea.id, 0, idea.title, JSON.stringify(idea.notes), toIso(idea.createdAt), ownerId),
     ...ids.map((id, position) =>
-      db.prepare('UPDATE ideas SET position = ? WHERE id = ?').bind(position, id)
+      db
+        .prepare('UPDATE ideas SET position = ? WHERE id = ? AND owner_id = ?')
+        .bind(position, id, ownerId)
     ),
   ])
   return 'restored'
 }
 
-export function ideaStatements(db: Db, ideas: Idea[]): DbStatement[] {
+export function ideaStatements(db: Db, ownerId: string, ideas: Idea[]): DbStatement[] {
   return [
-    db.prepare('DELETE FROM ideas'),
+    db.prepare('DELETE FROM ideas WHERE owner_id = ?').bind(ownerId),
     ...ideas.map((idea, index) =>
       db
         .prepare(
-          'INSERT INTO ideas (id, position, title, notes, created_at) VALUES (?, ?, ?, ?, ?)'
+          'INSERT INTO ideas (id, position, title, notes, created_at, owner_id) VALUES (?, ?, ?, ?, ?, ?)'
         )
-        .bind(idea.id, index, idea.title, JSON.stringify(idea.notes), toIso(idea.createdAt))
+        .bind(
+          idea.id,
+          index,
+          idea.title,
+          JSON.stringify(idea.notes),
+          toIso(idea.createdAt),
+          ownerId
+        )
     ),
   ]
 }

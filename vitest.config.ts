@@ -50,6 +50,7 @@ export default defineConfig({
               bindings: {
                 TEAM_DOMAIN: 'test.cloudflareaccess.com',
                 POLICY_AUD: 'test-audience',
+                ADMIN_IDENTITY: 'owner@example.com',
                 // A local .dev.vars must never turn on the bypass inside tests
                 DEV_AUTH_BYPASS: 'false',
                 TEST_MIGRATIONS: await readD1Migrations('./migrations'),

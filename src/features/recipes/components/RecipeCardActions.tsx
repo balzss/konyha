@@ -111,7 +111,7 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
 
   const handleToggleStatus = () => {
     const previous = status
-    const next = previous === 'development' ? 'ready' : 'development'
+    const next = previous === 'development' ? 'ready_public' : 'development'
     updateRecipes.mutate(
       { ids: [id], data: { status: next } },
       {

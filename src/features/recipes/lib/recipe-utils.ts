@@ -80,7 +80,8 @@ export function parseSingleRecipe(md: string): ParsedRecipe | null {
           else if (key === 'time' || key === 'total_time' || key === 'duration')
             totalTimeValue = normalizeTotalTime(value)
           else if (key === 'status') {
-            const status = value.toLowerCase()
+            // Markdown from before the status split says plain "ready"
+            const status = value.toLowerCase() === 'ready' ? 'ready_public' : value.toLowerCase()
             statusValue = RECIPE_STATUSES.find((s) => s === status) ?? statusValue
           }
         }

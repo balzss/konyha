@@ -1,4 +1,4 @@
-import type { DatabaseSchema } from '../../shared/types'
+import type { DatabaseSchema, User } from '../../shared/types'
 import { toIso } from './util'
 import { insertRecipeStatements, listRecipes } from './recipes'
 import { listTags } from './tags'
@@ -8,18 +8,23 @@ import { ideaStatements, listIdeas } from './ideas'
 import { knowledgeStatements, listEntries } from './knowledge'
 import type { Db, DbStatement } from './types'
 
-export async function exportAll(db: Db): Promise<DatabaseSchema> {
+/** Everything the user owns, plus the instance settings. */
+export async function exportAll(db: Db, user: User): Promise<DatabaseSchema> {
   const [recipes, tags, userConfig, shoppingList, ideas, knowledge] = await Promise.all([
-    listRecipes(db),
-    listTags(db),
-    getConfig(db),
-    getShoppingList(db),
-    listIdeas(db),
-    listEntries(db),
+    listRecipes(db, user.id),
+    listTags(db, user.id),
+    getConfig(db, user),
+    getShoppingList(db, user.id),
+    listIdeas(db, user.id),
+    listEntries(db, user.id),
   ])
-  // The client types dates as Date, but they cross the wire as ISO strings.
+  // The client types dates as Date, but they cross the wire as ISO strings. The owner is an
+  // internal id that means nothing in another database, so a file doesn't carry it.
   return {
-    recipes: recipes as unknown as DatabaseSchema['recipes'],
+    recipes: recipes.map((recipe) => ({
+      ...recipe,
+      ownerId: undefined,
+    })) as unknown as DatabaseSchema['recipes'],
     tags,
     userConfig,
     shoppingList,
@@ -28,31 +33,44 @@ export async function exportAll(db: Db): Promise<DatabaseSchema> {
   }
 }
 
-/** Replaces everything in the database with the given data, in one transaction. */
-export async function importAll(db: Db, data: DatabaseSchema): Promise<void> {
+/**
+ * Replaces everything the user owns with the given data, in one transaction. The language goes to
+ * the user. The site name and feature switches belong to the instance, so only the admin's import
+ * changes them.
+ */
+export async function importAll(
+  db: Db,
+  user: User,
+  data: DatabaseSchema,
+  isAdmin: boolean
+): Promise<void> {
   const tagIds = new Set(data.tags.map((tag) => tag.id))
 
   const statements: DbStatement[] = [
-    db.prepare('DELETE FROM recipe_tags'),
-    db.prepare('DELETE FROM recipes'),
-    db.prepare('DELETE FROM tags'),
-    db.prepare('DELETE FROM config'),
+    db.prepare('DELETE FROM recipes WHERE owner_id = ?').bind(user.id),
+    db.prepare('DELETE FROM tags WHERE owner_id = ?').bind(user.id),
     ...data.tags.map((tag) =>
-      db.prepare('INSERT INTO tags (id, display_name) VALUES (?, ?)').bind(tag.id, tag.displayName)
+      db
+        .prepare('INSERT INTO tags (id, display_name, owner_id) VALUES (?, ?, ?)')
+        .bind(tag.id, tag.displayName, user.id)
     ),
     ...data.recipes.flatMap((recipe) =>
       insertRecipeStatements(
         db,
+        user.id,
         recipe.id,
         { ...recipe, tags: recipe.tags.filter((tag) => tagIds.has(tag.id)) },
         toIso(recipe.createdAt),
         toIso(recipe.updatedAt)
       )
     ),
-    ...configStatements(db, data.userConfig),
-    ...shoppingListStatements(db, data.shoppingList ?? []),
-    ...ideaStatements(db, data.ideas ?? []),
-    ...knowledgeStatements(db, data.knowledge ?? []),
+    db
+      .prepare('UPDATE users SET language = ? WHERE id = ?')
+      .bind(data.userConfig.language, user.id),
+    ...(isAdmin ? configStatements(db, data.userConfig) : []),
+    ...shoppingListStatements(db, user.id, data.shoppingList ?? []),
+    ...ideaStatements(db, user.id, data.ideas ?? []),
+    ...knowledgeStatements(db, user.id, data.knowledge ?? []),
   ]
   await db.batch(statements)
 }

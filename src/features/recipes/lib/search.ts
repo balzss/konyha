@@ -1,4 +1,4 @@
-import type { Recipe } from '@shared/types'
+import { isReady, type Recipe } from '@shared/types'
 import { normalize, searchWords } from '@/lib/search'
 
 export type ContentMatchKind = 'ingredient' | 'instruction' | 'note'
@@ -86,8 +86,9 @@ export function searchRecipes(recipes: Recipe[], query: string): SearchResults {
   for (const recipe of recipes) {
     const title = normalize(recipe.title)
     if (words.every((word) => title.includes(word))) {
-      const group =
-        recipe.status === 'ready' ? results.readyTitleMatches : results.developmentTitleMatches
+      const group = isReady(recipe.status)
+        ? results.readyTitleMatches
+        : results.developmentTitleMatches
       group.push(recipe)
       continue
     }

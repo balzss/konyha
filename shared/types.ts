@@ -3,8 +3,21 @@ export type GroupData = {
   items: string[]
 }
 
-export const RECIPE_STATUSES = ['development', 'ready'] as const
+export const RECIPE_STATUSES = ['development', 'ready_private', 'ready_public'] as const
 export type RecipeStatus = (typeof RECIPE_STATUSES)[number]
+
+/** True for both ready values: the recipe is finished, whoever may see it. */
+export const isReady = (status: RecipeStatus) => status !== 'development'
+
+/** A person with an account on the instance. */
+export type User = {
+  id: string
+  handle: string
+  displayName: string | null
+  identity: string
+  language: string | null
+  createdAt: string
+}
 
 export type Recipe = {
   id: string

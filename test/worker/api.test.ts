@@ -9,7 +9,7 @@ type Recipe = {
   title: string
   tags: Tag[]
   archived: boolean
-  status: 'development' | 'ready'
+  status: 'development' | 'ready_private' | 'ready_public'
   totalTime: string | null
   notes: string[]
   ingredients: Array<{ label: string; items: string[] }>
@@ -33,41 +33,46 @@ async function createTag(displayName: string): Promise<Tag> {
   return response.json()
 }
 
+// Public by default, so a visitor can read what the tests create. Pass a status to change that.
 async function createRecipe(overrides: Record<string, unknown> = {}): Promise<Recipe> {
-  const response = await asEditor('/api/recipes', { method: 'POST', json: [recipeBody(overrides)] })
+  const response = await asEditor('/api/recipes', {
+    method: 'POST',
+    json: [recipeBody({ status: 'ready_public', ...overrides })],
+  })
   expect(response.status).toBe(201)
   return ((await response.json()) as Recipe[])[0]
 }
 
 describe('recipes', () => {
   it('starts recipes in development and lets the editor mark them ready', async () => {
-    const created = await createRecipe()
+    const response = await asEditor('/api/recipes', { method: 'POST', json: [recipeBody()] })
+    const created = ((await response.json()) as Recipe[])[0]
     expect(created.status).toBe('development')
 
-    const response = await asEditor(`/api/recipes/${created.id}`, {
+    const marked = await asEditor(`/api/recipes/${created.id}`, {
       method: 'PUT',
-      json: recipeBody({ status: 'ready' }),
+      json: recipeBody({ status: 'ready_public' }),
     })
-    expect(((await response.json()) as Recipe).status).toBe('ready')
+    expect(((await marked.json()) as Recipe).status).toBe('ready_public')
 
     // A save that doesn't mention the status leaves it alone
     const patched = await asEditor('/api/recipes', {
       method: 'PATCH',
       json: { ids: [created.id], data: { title: 'Renamed' } },
     })
-    expect(((await patched.json()) as Recipe[])[0].status).toBe('ready')
+    expect(((await patched.json()) as Recipe[])[0].status).toBe('ready_public')
   })
 
   it('keeps updatedAt when only the status changes', async () => {
-    const created = await createRecipe()
+    const created = await createRecipe({ status: 'development' })
     await new Promise((resolve) => setTimeout(resolve, 5))
 
     const patched = await asEditor('/api/recipes', {
       method: 'PATCH',
-      json: { ids: [created.id], data: { status: 'ready' } },
+      json: { ids: [created.id], data: { status: 'ready_private' } },
     })
     const [recipe] = (await patched.json()) as Recipe[]
-    expect(recipe.status).toBe('ready')
+    expect(recipe.status).toBe('ready_private')
     expect(recipe.updatedAt).toBe(created.updatedAt)
   })
 
@@ -120,7 +125,8 @@ describe('recipes', () => {
   })
 
   it('answers 304 when the recipe list has not changed', async () => {
-    const created = await createRecipe()
+    const created = await createRecipe({ status: 'development' })
+    await createRecipe()
     const first = await call('/api/recipes')
     const tag = first.headers.get('ETag')
     expect(tag).toBeTruthy()
@@ -131,7 +137,7 @@ describe('recipes', () => {
     // A status change doesn't touch updatedAt, but it still changes the list
     await asEditor('/api/recipes', {
       method: 'PATCH',
-      json: { ids: [created.id], data: { status: 'ready' } },
+      json: { ids: [created.id], data: { status: 'ready_public' } },
     })
     const changed = await call('/api/recipes', { headers: { 'If-None-Match': tag! } })
     expect(changed.status).toBe(200)

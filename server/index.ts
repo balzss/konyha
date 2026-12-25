@@ -7,6 +7,7 @@ import { fileAssets } from './assets'
 import { loadConfig } from './config'
 import { createHandler } from './handler'
 import { applyMigrations } from './migrate'
+import { findOrCreateUser } from '../worker/db/users'
 import { openSqlite, sqliteDb } from './sqlite'
 
 const config = loadConfig(process.env)
@@ -21,6 +22,13 @@ const env: Env = {
   ASSETS: fileAssets(config.assetsDir),
   TEAM_DOMAIN: config.teamDomain,
   POLICY_AUD: config.policyAud,
+  ADMIN_IDENTITY: config.adminIdentity,
+}
+
+// Nobody signs in with AUTH_MODE=none, so the site's one user is created here. They own the
+// recipes that existed before users did, which keeps a single-user site opening on its recipes.
+if (config.authMode === 'none') {
+  await findOrCreateUser(env.DB, config.adminIdentity || 'owner@localhost', true)
 }
 
 const server = serve(

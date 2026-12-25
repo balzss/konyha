@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { etag } from 'hono/etag'
 import { z, ZodError } from 'zod'
-import { isEditor, requireEditor, sameOriginWrites } from './auth'
+import { getUser, isAdmin, requireAdmin, requireUser, sameOriginWrites, type AppEnv } from './auth'
 import type { Env } from './env'
 import * as db from './db'
 import {
@@ -11,7 +11,9 @@ import {
   KNOWLEDGE_TITLE_MAX_LENGTH,
   RECIPE_STATUSES,
   SHOPPING_ITEM_MAX_LENGTH,
+  type User,
 } from '../shared/types'
+import { isValidHandle } from '../shared/handle'
 import {
   isValidDatabaseSchema,
   normalizeImportData,
@@ -26,7 +28,6 @@ import {
 import { recipeToMarkdown } from '../shared/recipe-markdown'
 import { recipeToText } from '../shared/recipe-text'
 import { formatTotalTime } from '../shared/time'
-import { getConfig } from './db/config'
 import { MESSAGES } from './messages'
 import { MAX_TAG_NAME_LENGTH, normalizeTagName } from '../shared/tag-name'
 
@@ -70,6 +71,18 @@ const configSchema = z
     features: z.object(Object.fromEntries(FEATURE_KEYS.map((key) => [key, z.boolean()]))).partial(),
   })
   .partial()
+const profileSchema = z
+  .object({
+    handle: z.string().trim().toLowerCase(),
+    displayName: z
+      .string()
+      .trim()
+      .max(100)
+      .nullable()
+      .transform((name) => name || null),
+    language: z.enum(['en', 'hu']),
+  })
+  .partial()
 const ideaSchema = z.object({
   title: z.string().trim().min(1).max(500),
   notes: z.array(z.string()).default([]),
@@ -94,25 +107,42 @@ const shoppingListSchema = z.array(
   z.object({ text: z.string().max(SHOPPING_ITEM_MAX_LENGTH), checked: z.boolean() })
 )
 
-export const api = new Hono<{ Bindings: Env }>()
+export const api = new Hono<AppEnv>()
 
 api.use('*', sameOriginWrites)
 
 // Reads that visitors may make. Everything else, including any route added later, needs a valid
-// Access token. The handlers for recipes decide for themselves what a visitor sees of them.
+// Access token. The handlers decide for themselves what a visitor sees of the user's data.
 const PUBLIC_READS = [
   /^\/api\/session$/,
+  /^\/api\/me$/,
+  /^\/api\/users\/[^/]+$/,
   /^\/api\/recipes(\/[^/]+)?$/,
   /^\/api\/tags$/,
   /^\/api\/config$/,
 ]
 
 api.use('*', async (c, next) => {
+  c.set('user', await getUser(c.env, c.req.raw))
   const method = c.req.method
   const isRead = method === 'GET' || method === 'HEAD'
   if (isRead && PUBLIC_READS.some((pattern) => pattern.test(c.req.path))) return next()
-  return requireEditor(c, next)
+  return requireUser(c, next)
 })
+
+// Whose data a read shows: the owner named by ?owner=<handle>, else the signed-in user, else the
+// only user on a single-user site. Null when there's nobody to show. `own` is true when the
+// viewer is looking at their own data, which is the only case that includes private recipes.
+async function readScope(c: Context<AppEnv>) {
+  const viewer = c.var.user
+  const handle = c.req.query('owner')
+  const owner = handle
+    ? await db.getUserByHandle(c.env.DB, handle)
+    : (viewer ?? (await db.getSoleUser(c.env.DB)))
+  return { viewer, owner, own: owner !== null && owner.id === viewer?.id }
+}
+
+const toMe = (env: Env, user: User) => ({ ...user, isAdmin: isAdmin(env, user) })
 
 api.onError((error, c) => {
   if (error instanceof ZodError) {
@@ -121,6 +151,9 @@ api.onError((error, c) => {
   }
   if (error instanceof SyntaxError) {
     return c.json({ message: 'Invalid JSON body' }, 400)
+  }
+  if (error instanceof db.UnknownTagError) {
+    return c.json({ message: 'Unknown tag reference' }, 400)
   }
   if (error instanceof Error && /FOREIGN KEY/i.test(error.message)) {
     return c.json({ message: 'Unknown tag reference' }, 400)
@@ -133,54 +166,94 @@ api.onError((error, c) => {
 })
 
 // Public: tells the UI whether to show edit controls.
-api.get('/session', async (c) => c.json({ editor: await isEditor(c.env, c.req.raw) }))
+api.get('/session', (c) => {
+  const user = c.var.user
+  return c.json({ editor: user !== null, user: user ? toMe(c.env, user) : null })
+})
+
+// ---------- Users ----------
+
+api.get('/me', (c) => c.json(c.var.user ? toMe(c.env, c.var.user) : null))
+
+api.patch('/me', async (c) => {
+  const user = c.var.user!
+  const updates = profileSchema.parse(await c.req.json())
+  if (updates.handle !== undefined) {
+    if (!isValidHandle(updates.handle)) return c.json({ message: 'Invalid handle' }, 400)
+    if (await db.handleTaken(c.env.DB, updates.handle, user.id)) {
+      return c.json({ message: 'That handle is taken' }, 409)
+    }
+  }
+  const updated = await db.updateUser(c.env.DB, user.id, updates)
+  return c.json(toMe(c.env, updated!))
+})
+
+// Public: what a visitor needs to show a user's page.
+api.get('/users/:handle', async (c) => {
+  const user = await db.getUserByHandle(c.env.DB, c.req.param('handle'))
+  if (!user) return c.json({ message: 'User not found' }, 404)
+  return c.json({ handle: user.handle, displayName: user.displayName })
+})
+
+api.get('/admin/users', requireAdmin, async (c) => c.json(await db.listUsers(c.env.DB)))
 
 // ---------- Recipes ----------
 
 // The ETag is a hash of the body, so a status change or a tag rename (neither touches updated_at)
 // still reaches the client. An unchanged list costs a 304 instead of the whole library. Notes
-// differ between visitors and the editor, so the cache stays private.
+// differ between the owner and everyone else, so the cache stays private.
 api.get('/recipes', etag(), async (c) => {
   c.header('Cache-Control', 'private, no-cache')
   const archived = c.req.query('archived')
   const wantsArchived = archived === undefined ? undefined : archived === 'true'
 
-  // Archived recipes are private. Visitors only ever get the live ones.
-  if (!(await isEditor(c.env, c.req.raw))) {
-    if (wantsArchived) return c.json({ message: 'Unauthorized' }, 401)
-    // Notes are for the editor only
-    const recipes = await db.listRecipes(c.env.DB, false)
-    return c.json(recipes.map((recipe) => ({ ...recipe, notes: [] })))
+  // Archived recipes are private: only the signed-in user's own.
+  if (wantsArchived) {
+    if (!c.var.user) return c.json({ message: 'Unauthorized' }, 401)
+    return c.json(await db.listRecipes(c.env.DB, c.var.user.id, { archived: true }))
   }
 
-  return c.json(await db.listRecipes(c.env.DB, wantsArchived))
+  const { owner, own } = await readScope(c)
+  if (handleNotFound(c, owner)) return c.json({ message: 'User not found' }, 404)
+  if (!owner) return c.json([])
+  if (own) return c.json(await db.listRecipes(c.env.DB, owner.id, { archived: wantsArchived }))
+  // Notes are for the owner only
+  const recipes = await db.listRecipes(c.env.DB, owner.id, { archived: false, publicOnly: true })
+  return c.json(recipes.map((recipe) => ({ ...recipe, notes: [] })))
 })
 
+// A ?owner= that names nobody is a 404. No ?owner= and nobody to show is just empty.
+const handleNotFound = (c: Context<AppEnv>, owner: User | null) =>
+  owner === null && c.req.query('owner') !== undefined
+
 // One recipe as JSON, or as markdown when the id ends in .md (frontmatter included, for tools).
-// A .txt suffix gives the readable text meant for sharing, in the site language, and a .json
-// suffix is accepted too, so the same suffixes work on the shared /r/ page link. Archived recipes
-// and notes are private, so visitors get a 404 for archived ones and no notes. The text has none.
-export async function serveRecipe(c: Context<{ Bindings: Env }>, param: string) {
+// A .txt suffix gives the readable text meant for sharing, in the reader's language, and a .json
+// suffix is accepted too, so the same suffixes work on the shared /r/ page link. Only the owner
+// sees a recipe that isn't public, or one that's archived, and only the owner sees its notes. The
+// text has none.
+export async function serveRecipe(env: Env, param: string, viewer: User | null): Promise<Response> {
   const suffix = /\.(md|txt|json)$/.exec(param)?.[1]
   const id = suffix ? param.slice(0, -(suffix.length + 1)) : param
-  const recipe = await db.getRecipe(c.env.DB, id)
-  const editor = await isEditor(c.env, c.req.raw)
-  if (!recipe || (recipe.archived && !editor)) return c.json({ message: 'Recipe not found' }, 404)
+  const recipe = await db.getRecipe(env.DB, id, viewer?.id ?? null)
+  if (!recipe) return Response.json({ message: 'Recipe not found' }, { status: 404 })
 
   if (suffix === 'txt') {
-    const { language } = await getConfig(c.env.DB)
+    const owner = recipe.ownerId ? await db.getUserById(env.DB, recipe.ownerId) : null
+    const { language } = await db.getConfig(env.DB, viewer ?? owner)
     const messages = MESSAGES[language === 'hu' ? 'hu' : 'en']
     const time = formatTotalTime(recipe.totalTime, messages.Time)
     const text = recipeToText(recipe, messages.RecipeView, time)
-    return c.text(text, 200, { 'Content-Type': 'text/plain; charset=utf-8' })
+    return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
   }
 
-  const visible = editor ? recipe : { ...recipe, notes: [] }
-  if (suffix !== 'md') return c.json(visible)
-  return c.text(recipeToMarkdown(visible), 200, { 'Content-Type': 'text/markdown; charset=utf-8' })
+  const visible = viewer && viewer.id === recipe.ownerId ? recipe : { ...recipe, notes: [] }
+  if (suffix !== 'md') return Response.json(visible)
+  return new Response(recipeToMarkdown(visible), {
+    headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+  })
 }
 
-api.get('/recipes/:id', (c) => serveRecipe(c, c.req.param('id')))
+api.get('/recipes/:id', (c) => serveRecipe(c.env, c.req.param('id'), c.var.user))
 
 api.post('/recipes', async (c) => {
   const body = await c.req.json()
@@ -188,14 +261,14 @@ api.post('/recipes', async (c) => {
     return c.json({ message: 'Request body must be a non-empty array of recipes.' }, 400)
   }
   const recipes = z.array(recipeSchema).parse(body)
-  return c.json(await db.createRecipes(c.env.DB, recipes), 201)
+  return c.json(await db.createRecipes(c.env.DB, c.var.user!.id, recipes), 201)
 })
 
 api.patch('/recipes', async (c) => {
   const { ids, data } = bulkPatchSchema.parse(await c.req.json())
   const updated = []
   for (const id of ids) {
-    const recipe = await db.updateRecipe(c.env.DB, id, data)
+    const recipe = await db.updateRecipe(c.env.DB, c.var.user!.id, id, data)
     if (recipe) updated.push(recipe)
   }
   return c.json(updated)
@@ -203,12 +276,12 @@ api.patch('/recipes', async (c) => {
 
 api.put('/recipes/:id', async (c) => {
   const data = recipeSchema.parse(await c.req.json())
-  const recipe = await db.updateRecipe(c.env.DB, c.req.param('id'), data)
+  const recipe = await db.updateRecipe(c.env.DB, c.var.user!.id, c.req.param('id'), data)
   return recipe ? c.json(recipe) : c.json({ message: 'Recipe not found' }, 404)
 })
 
 api.delete('/recipes/:id', async (c) => {
-  const deleted = await db.deleteRecipe(c.env.DB, c.req.param('id'))
+  const deleted = await db.deleteRecipe(c.env.DB, c.var.user!.id, c.req.param('id'))
   return deleted
     ? c.json({ message: 'Recipe deleted successfully' })
     : c.json({ message: 'Recipe not found' }, 404)
@@ -216,114 +289,129 @@ api.delete('/recipes/:id', async (c) => {
 
 // ---------- Tags ----------
 
-api.get('/tags', async (c) => c.json(await db.listTags(c.env.DB)))
+api.get('/tags', async (c) => {
+  const { owner, own } = await readScope(c)
+  if (handleNotFound(c, owner)) return c.json({ message: 'User not found' }, 404)
+  if (!owner) return c.json([])
+  return c.json(await db.listTags(c.env.DB, owner.id, { publicOnly: !own }))
+})
 
 api.post('/tags', async (c) => {
   const { displayName } = tagNameSchema.parse(await c.req.json())
-  if (await db.tagNameTaken(c.env.DB, displayName)) {
+  if (await db.tagNameTaken(c.env.DB, c.var.user!.id, displayName)) {
     return c.json({ message: `Tag '${displayName}' already exists.` }, 409)
   }
-  return c.json(await db.createTag(c.env.DB, displayName), 201)
+  return c.json(await db.createTag(c.env.DB, c.var.user!.id, displayName), 201)
 })
 
 api.patch('/tags/:id', async (c) => {
   const id = c.req.param('id')
   const { displayName } = tagNameSchema.parse(await c.req.json())
-  if (await db.tagNameTaken(c.env.DB, displayName, id)) {
+  if (await db.tagNameTaken(c.env.DB, c.var.user!.id, displayName, id)) {
     return c.json({ message: 'Tag name already exists' }, 409)
   }
-  const tag = await db.renameTag(c.env.DB, id, displayName)
+  const tag = await db.renameTag(c.env.DB, c.var.user!.id, id, displayName)
   return tag ? c.json(tag) : c.json({ message: 'Tag not found' }, 404)
 })
 
 api.delete('/tags/:id', async (c) => {
-  const deleted = await db.deleteTag(c.env.DB, c.req.param('id'))
+  const deleted = await db.deleteTag(c.env.DB, c.var.user!.id, c.req.param('id'))
   return deleted ? c.json({ message: 'Tag deleted' }) : c.json({ message: 'Tag not found' }, 404)
 })
 
 // ---------- Config ----------
 
-api.get('/config', async (c) => c.json(await db.getConfig(c.env.DB)))
+// The language is the signed-in user's, else the owner's whose page it is.
+api.get('/config', async (c) => {
+  const { viewer, owner } = await readScope(c)
+  return c.json(await db.getConfig(c.env.DB, viewer ?? owner))
+})
 
+// The language is the user's own. The site name and the feature switches are the admin's.
 api.patch('/config', async (c) => {
-  const updates = configSchema.parse(await c.req.json())
-  return c.json(await db.updateConfig(c.env.DB, updates))
+  const user = c.var.user!
+  const { language, ...instance } = configSchema.parse(await c.req.json())
+  const changesInstance = instance.name !== undefined || instance.features !== undefined
+  if (changesInstance && !isAdmin(c.env, user)) return c.json({ message: 'Forbidden' }, 403)
+  await db.updateConfig(c.env.DB, instance)
+  const updated = language ? await db.updateUser(c.env.DB, user.id, { language }) : user
+  return c.json(await db.getConfig(c.env.DB, updated))
 })
 
 // ---------- Shopping list (editor only) ----------
 
-api.get('/shopping-list', async (c) => c.json(await db.getShoppingList(c.env.DB)))
+api.get('/shopping-list', async (c) => c.json(await db.getShoppingList(c.env.DB, c.var.user!.id)))
 
 api.put('/shopping-list', async (c) => {
   const items = shoppingListSchema.parse(await c.req.json())
-  await db.replaceShoppingList(c.env.DB, items)
+  await db.replaceShoppingList(c.env.DB, c.var.user!.id, items)
   return c.json({ message: 'Shopping list updated successfully' })
 })
 
 // ---------- Ideas (editor only) ----------
 
-api.get('/ideas', async (c) => c.json(await db.listIdeas(c.env.DB)))
+api.get('/ideas', async (c) => c.json(await db.listIdeas(c.env.DB, c.var.user!.id)))
 
 api.post('/ideas', async (c) => {
   const input = ideaSchema.parse(await c.req.json())
-  return c.json(await db.createIdea(c.env.DB, input), 201)
+  return c.json(await db.createIdea(c.env.DB, c.var.user!.id, input), 201)
 })
 
 // Registered before '/ideas/:id' so 'order' is not read as an id.
 api.put('/ideas/order', async (c) => {
   const { ids } = ideaOrderSchema.parse(await c.req.json())
-  return c.json(await db.reorderIdeas(c.env.DB, ids))
+  return c.json(await db.reorderIdeas(c.env.DB, c.var.user!.id, ids))
 })
 
 api.put('/ideas/:id', async (c) => {
   const input = ideaSchema.parse(await c.req.json())
-  const idea = await db.updateIdea(c.env.DB, c.req.param('id'), input)
+  const idea = await db.updateIdea(c.env.DB, c.var.user!.id, c.req.param('id'), input)
   return idea ? c.json(idea) : c.json({ message: 'Idea not found' }, 404)
 })
 
 api.delete('/ideas/:id', async (c) => {
-  const deleted = await db.deleteIdea(c.env.DB, c.req.param('id'))
+  const deleted = await db.deleteIdea(c.env.DB, c.var.user!.id, c.req.param('id'))
   return deleted
     ? c.json({ message: 'Idea deleted successfully' })
     : c.json({ message: 'Idea not found' }, 404)
 })
 
 api.post('/ideas/:id/develop', async (c) => {
-  const recipe = await db.developIdea(c.env.DB, c.req.param('id'))
+  const recipe = await db.developIdea(c.env.DB, c.var.user!.id, c.req.param('id'))
   return recipe ? c.json(recipe, 201) : c.json({ message: 'Idea not found' }, 404)
 })
 
 // Undoes 'develop': removes the recipe and puts the idea back in its place.
 api.post('/ideas/restore', async (c) => {
   const { recipeId, idea, index } = ideaRestoreSchema.parse(await c.req.json())
-  const result = await db.undevelopIdea(c.env.DB, recipeId, idea, index)
+  const result = await db.undevelopIdea(c.env.DB, c.var.user!.id, recipeId, idea, index)
   return result === 'restored'
-    ? c.json(await db.listIdeas(c.env.DB))
+    ? c.json(await db.listIdeas(c.env.DB, c.var.user!.id))
     : c.json({ message: 'The recipe was edited, so it was kept' }, 409)
 })
 
 // ---------- Knowledge base (editor only) ----------
 
-api.get('/knowledge', async (c) => c.json(await db.listEntries(c.env.DB)))
+api.get('/knowledge', async (c) => c.json(await db.listEntries(c.env.DB, c.var.user!.id)))
 
 api.get('/knowledge/:id', async (c) => {
-  const entry = await db.getEntry(c.env.DB, c.req.param('id'))
+  const entry = await db.getEntry(c.env.DB, c.var.user!.id, c.req.param('id'))
   return entry ? c.json(entry) : c.json({ message: 'Entry not found' }, 404)
 })
 
 api.post('/knowledge', async (c) => {
   const input = knowledgeSchema.parse(await c.req.json())
-  return c.json(await db.createEntry(c.env.DB, input), 201)
+  return c.json(await db.createEntry(c.env.DB, c.var.user!.id, input), 201)
 })
 
 api.put('/knowledge/:id', async (c) => {
   const input = knowledgeSchema.parse(await c.req.json())
-  const entry = await db.updateEntry(c.env.DB, c.req.param('id'), input)
+  const entry = await db.updateEntry(c.env.DB, c.var.user!.id, c.req.param('id'), input)
   return entry ? c.json(entry) : c.json({ message: 'Entry not found' }, 404)
 })
 
 api.delete('/knowledge/:id', async (c) => {
-  const deleted = await db.deleteEntry(c.env.DB, c.req.param('id'))
+  const deleted = await db.deleteEntry(c.env.DB, c.var.user!.id, c.req.param('id'))
   return deleted
     ? c.json({ message: 'Entry deleted successfully' })
     : c.json({ message: 'Entry not found' }, 404)
@@ -331,7 +419,7 @@ api.delete('/knowledge/:id', async (c) => {
 
 // ---------- Import / export (editor only) ----------
 
-api.get('/export', async (c) => c.json(await db.exportAll(c.env.DB)))
+api.get('/export', async (c) => c.json(await db.exportAll(c.env.DB, c.var.user!)))
 
 api.post('/import', async (c) => {
   const body = await c.req.json()
@@ -342,7 +430,7 @@ api.post('/import', async (c) => {
   const uniqueCheck = validateUniqueIds(data)
   if (!uniqueCheck.valid) return c.json({ message: uniqueCheck.error }, 400)
 
-  await db.importAll(c.env.DB, data)
+  await db.importAll(c.env.DB, c.var.user!, data, isAdmin(c.env, c.var.user!))
   return c.json({
     message: 'Import successful',
     imported: {

@@ -49,7 +49,13 @@ beforeAll(() => {
         ? new Response(shell, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
         : new Response('Not found', { status: 404 }),
   }
-  const env: Env = { DB: sqliteDb(database), ASSETS: assets, TEAM_DOMAIN, POLICY_AUD }
+  const env: Env = {
+    DB: sqliteDb(database),
+    ASSETS: assets,
+    TEAM_DOMAIN,
+    POLICY_AUD,
+    ADMIN_IDENTITY: 'owner@example.com',
+  }
   handler = createHandler({ app, env, assets })
   proxied = createHandler({ app, env, assets, publicOrigin: 'https://konyha.test' })
 })
@@ -67,12 +73,15 @@ const as = (token: string, path: string, init: RequestInit = {}) =>
 describe('cloudflare-access mode', () => {
   it('treats a visitor without a token as read-only', async () => {
     const response = await handler(new Request(`${origin}/api/session`))
-    expect(await response.json()).toEqual({ editor: false })
+    expect(await response.json()).toEqual({ editor: false, user: null })
   })
 
   it('lets a signed-in owner edit', async () => {
     const token = await sign(POLICY_AUD)
-    expect(await (await as(token, '/api/session')).json()).toEqual({ editor: true })
+    expect(await (await as(token, '/api/session')).json()).toMatchObject({
+      editor: true,
+      user: { identity: 'owner@example.com', isAdmin: true },
+    })
     const created = await as(token, '/api/tags', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -83,7 +92,7 @@ describe('cloudflare-access mode', () => {
 
   it('keeps a token for another application read-only', async () => {
     const token = await sign('someone-elses-audience')
-    expect(await (await as(token, '/api/session')).json()).toEqual({ editor: false })
+    expect(await (await as(token, '/api/session')).json()).toEqual({ editor: false, user: null })
   })
 })
 
@@ -123,7 +132,7 @@ describe('behind a proxy that ends TLS', () => {
           Cookie: `CF_Authorization=${token}`,
         },
         body: JSON.stringify([
-          { title: 'Stew', ingredients: [], instructions: [], status: 'ready' },
+          { title: 'Stew', ingredients: [], instructions: [], status: 'ready_public' },
         ]),
       })
     )

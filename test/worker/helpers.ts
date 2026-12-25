@@ -28,9 +28,9 @@ vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
 })
 
 export async function makeToken(
-  overrides: { audience?: string; issuer?: string; expiresIn?: string } = {}
+  overrides: { audience?: string; issuer?: string; expiresIn?: string; email?: string } = {}
 ): Promise<string> {
-  return new SignJWT({ email: 'owner@example.com' })
+  return new SignJWT({ email: overrides.email ?? 'owner@example.com' })
     .setProtectedHeader({ alg: 'RS256', kid: 'test-key' })
     .setIssuer(overrides.issuer ?? ISSUER)
     .setAudience(overrides.audience ?? testEnv.POLICY_AUD)
@@ -65,6 +65,31 @@ export function call(
   )
 }
 
+/** Calls as the admin, `owner@example.com`, which the test env names as ADMIN_IDENTITY. */
 export async function asEditor(path: string, options: Omit<CallOptions, 'token'> = {}) {
   return call(path, { ...options, token: await makeToken() })
+}
+
+/** Calls as the signed-in user with this email. A first call creates the user. */
+export async function asUser(
+  email: string,
+  path: string,
+  options: Omit<CallOptions, 'token'> = {}
+) {
+  return call(path, { ...options, token: await makeToken({ email }) })
+}
+
+/** Empties every table, for suites that need to start from no users and no data. */
+export async function resetData() {
+  const tables = [
+    'recipe_tags',
+    'recipes',
+    'tags',
+    'ideas',
+    'knowledge_entries',
+    'shopping_list',
+    'users',
+    'config',
+  ]
+  await testEnv.DB.batch(tables.map((table) => testEnv.DB.prepare(`DELETE FROM ${table}`)))
 }
