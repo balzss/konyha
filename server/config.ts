@@ -1,4 +1,6 @@
-export type AuthMode = 'none' | 'cloudflare-access'
+import { AUTH_MODES, type AuthMode } from '../shared/auth'
+
+export type { AuthMode }
 
 export type ServerConfig = {
   port: number
@@ -8,6 +10,10 @@ export type ServerConfig = {
   authMode: AuthMode
   teamDomain: string
   policyAud: string
+  /** `trusted-header` mode: the request header that carries the identity. */
+  trustedHeader: string
+  /** The header a reverse proxy sets to the client's address. Empty means use the socket address. */
+  trustedProxyHeader: string
   /** The email of the instance admin. Empty means there is none. */
   adminIdentity: string
   /** The origin visitors use, such as https://recipes.example.com. Unset means the request's own. */
@@ -21,14 +27,18 @@ type Vars = Record<string, string | undefined>
  * read: it makes every visitor an editor, so a server must never pick it up from its environment.
  */
 export function loadConfig(env: Vars): ServerConfig {
-  const mode = env.AUTH_MODE || 'none'
-  if (mode !== 'none' && mode !== 'cloudflare-access') {
-    throw new Error(`AUTH_MODE must be "none" or "cloudflare-access", got "${mode}"`)
+  const mode = (env.AUTH_MODE || 'none') as AuthMode
+  if (!(AUTH_MODES as readonly string[]).includes(mode)) {
+    throw new Error(`AUTH_MODE must be one of ${AUTH_MODES.join(', ')}, got "${mode}"`)
   }
   const teamDomain = env.TEAM_DOMAIN ?? ''
   const policyAud = env.POLICY_AUD ?? ''
   if (mode === 'cloudflare-access' && (!teamDomain || !policyAud)) {
     throw new Error('AUTH_MODE=cloudflare-access needs TEAM_DOMAIN and POLICY_AUD')
+  }
+  const adminIdentity = (env.ADMIN_IDENTITY ?? '').trim().toLowerCase()
+  if (mode === 'local' && !/^[^\s@]+@[^\s@]+$/.test(adminIdentity)) {
+    throw new Error("AUTH_MODE=local needs ADMIN_IDENTITY set to the admin's email")
   }
   const port = Number(env.PORT || 8080)
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -60,10 +70,12 @@ export function loadConfig(env: Vars): ServerConfig {
     dbPath: env.DB_PATH || './data/konyha.db',
     assetsDir: env.ASSETS_DIR || 'dist/client',
     authMode: mode,
-    // Empty values make `isEditor` fail closed, which is what `none` means.
-    teamDomain: mode === 'none' ? '' : teamDomain,
-    policyAud: mode === 'none' ? '' : policyAud,
-    adminIdentity: (env.ADMIN_IDENTITY ?? '').trim().toLowerCase(),
+    // Empty values make Access fail closed, which is what every mode but `cloudflare-access` wants.
+    teamDomain: mode === 'cloudflare-access' ? teamDomain : '',
+    policyAud: mode === 'cloudflare-access' ? policyAud : '',
+    trustedHeader: env.TRUSTED_HEADER || 'Remote-User',
+    trustedProxyHeader: env.TRUSTED_PROXY_HEADER ?? '',
+    adminIdentity,
     publicOrigin,
   }
 }

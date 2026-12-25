@@ -1,8 +1,10 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import type { MiddlewareHandler } from 'hono'
-import type { User } from '../shared/types'
+import type { Me, User } from '../shared/types'
+import { getSessionUser } from './db/sessions'
 import { findOrCreateUser } from './db/users'
 import type { Env } from './env'
+import { hashToken } from './tokens'
 
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>()
 
@@ -22,6 +24,13 @@ function readToken(req: Request): string | null {
   return match ? match[1] : null
 }
 
+export const SESSION_COOKIE = 'konyha_session'
+
+export function readCookie(req: Request, name: string): string | null {
+  const match = (req.headers.get('cookie') ?? '').match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))
+  return match ? match[1] : null
+}
+
 const DEV_IDENTITY = 'dev@localhost'
 
 const normalizeIdentity = (value: string) => value.trim().toLowerCase()
@@ -35,9 +44,16 @@ export function adminIdentity(env: Env): string {
 export const isAdmin = (env: Env, user: User) =>
   adminIdentity(env) !== '' && user.identity === adminIdentity(env)
 
+const DEFAULT_TRUSTED_HEADER = 'Remote-User'
+
+/** The identity a reverse proxy put in its header, or null when the header is absent or blank. */
+function headerIdentity(env: Env, req: Request): string | null {
+  const value = req.headers.get(env.TRUSTED_HEADER || DEFAULT_TRUSTED_HEADER)
+  return value && value.trim() ? normalizeIdentity(value) : null
+}
+
 /** The email in a valid Access token for this app, or null. Fails closed when Access isn't set up. */
-async function verifiedIdentity(env: Env, req: Request): Promise<string | null> {
-  if (env.DEV_AUTH_BYPASS === 'true') return adminIdentity(env)
+async function accessIdentity(env: Env, req: Request): Promise<string | null> {
   if (!env.TEAM_DOMAIN || !env.POLICY_AUD) return null
 
   const token = readToken(req)
@@ -57,15 +73,35 @@ async function verifiedIdentity(env: Env, req: Request): Promise<string | null> 
   }
 }
 
+/** The identity the request proves, by auth mode. Null for a visitor. */
+async function verifiedIdentity(env: Env, req: Request): Promise<string | null> {
+  if (env.DEV_AUTH_BYPASS === 'true') return adminIdentity(env)
+  switch (env.AUTH_MODE ?? 'cloudflare-access') {
+    case 'cloudflare-access':
+      return accessIdentity(env, req)
+    case 'trusted-header':
+      return headerIdentity(env, req)
+    default:
+      return null
+  }
+}
+
 /**
- * The user behind the request, or null for a visitor. A valid Access token for an identity that
- * has no user yet creates one, so the proxy's policy is the allowlist.
+ * The user behind the request, or null for a visitor. In the proxy modes a verified identity that
+ * has no user yet creates one, so the proxy's policy is the allowlist. Local accounts are made by
+ * signing up with a link, never by a request alone.
  */
 export async function getUser(env: Env, req: Request): Promise<User | null> {
+  if (env.AUTH_MODE === 'local' && env.DEV_AUTH_BYPASS !== 'true') {
+    const token = readCookie(req, SESSION_COOKIE)
+    return token ? getSessionUser(env.DB, await hashToken(token)) : null
+  }
   const identity = await verifiedIdentity(env, req)
   if (!identity) return null
   return findOrCreateUser(env.DB, identity, identity === adminIdentity(env))
 }
+
+export const toMe = (env: Env, user: User): Me => ({ ...user, isAdmin: isAdmin(env, user) })
 
 export type AppEnv = { Bindings: Env; Variables: { user: User | null } }
 

@@ -6,6 +6,7 @@ import type { Env } from '../worker/env'
 import { fileAssets } from './assets'
 import { loadConfig } from './config'
 import { createHandler } from './handler'
+import { bootstrapAdminLink } from './bootstrap'
 import { applyMigrations } from './migrate'
 import { findOrCreateUser } from '../worker/db/users'
 import { openSqlite, sqliteDb } from './sqlite'
@@ -20,6 +21,9 @@ if (applied.length) console.log(`Applied migrations: ${applied.join(', ')}`)
 const env: Env = {
   DB: sqliteDb(database),
   ASSETS: fileAssets(config.assetsDir),
+  AUTH_MODE: config.authMode,
+  TRUSTED_HEADER: config.trustedHeader,
+  TRUSTED_PROXY_HEADER: config.trustedProxyHeader,
   TEAM_DOMAIN: config.teamDomain,
   POLICY_AUD: config.policyAud,
   ADMIN_IDENTITY: config.adminIdentity,
@@ -29,6 +33,16 @@ const env: Env = {
 // recipes that existed before users did, which keeps a single-user site opening on its recipes.
 if (config.authMode === 'none') {
   await findOrCreateUser(env.DB, config.adminIdentity || 'owner@localhost', true)
+}
+
+// A local-mode server starts with no accounts, so the admin gets a one-time link to make theirs.
+// There is no open page that makes the first visitor the admin.
+if (config.authMode === 'local') {
+  const path = await bootstrapAdminLink(env.DB, config.adminIdentity)
+  if (path) {
+    const origin = config.publicOrigin ?? `http://${config.host}:${config.port}`
+    console.log(`Create the admin account for ${config.adminIdentity}: ${origin}${path}`)
+  }
 }
 
 const server = serve(

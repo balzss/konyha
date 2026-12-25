@@ -129,3 +129,35 @@ export async function updateUser(
   }
   return getUserById(db, id)
 }
+
+export async function getPasswordHash(db: Db, userId: string): Promise<string | null> {
+  const row = await db
+    .prepare('SELECT password_hash FROM users WHERE id = ?')
+    .bind(userId)
+    .first<{ password_hash: string | null }>()
+  return row?.password_hash ?? null
+}
+
+export async function setPasswordHash(db: Db, userId: string, hash: string) {
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(hash, userId).run()
+}
+
+/**
+ * Gives a new local account its password. A user who already has a password is never touched, so
+ * two signups for one email can't overwrite each other. A user without one, such as the admin's
+ * rows from before local accounts, takes the password, which keeps their data. Null when the
+ * identity already has a password.
+ */
+export async function createLocalUser(
+  db: Db,
+  identity: string,
+  passwordHash: string,
+  isAdmin: boolean
+): Promise<User | null> {
+  const user = await findOrCreateUser(db, identity, isAdmin)
+  const { meta } = await db
+    .prepare('UPDATE users SET password_hash = ? WHERE id = ? AND password_hash IS NULL')
+    .bind(passwordHash, user.id)
+    .run()
+  return meta.changes === 1 ? user : null
+}

@@ -6,12 +6,13 @@ services:
     volumes:
       - konyha-data:/data
     restart: unless-stopped
-    # Behind a proxy that ends TLS, set PUBLIC_URL. Behind Cloudflare Access, set the auth values:
-    # environment:
-    #   PUBLIC_URL: https://recipes.example.com
-    #   AUTH_MODE: cloudflare-access
-    #   TEAM_DOMAIN: your-team.cloudflareaccess.com
-    #   POLICY_AUD: your-application-audience-tag
+    environment:
+      # The admin's email. On first start the log prints a link to create their account:
+      # docker compose logs konyha
+      ADMIN_IDENTITY: ${ADMIN_IDENTITY:?Set ADMIN_IDENTITY to your email, in the shell or a .env file}
+    # Behind a proxy that ends TLS, also set PUBLIC_URL: https://recipes.example.com
+    # To sign in through a proxy instead of built-in accounts, set AUTH_MODE to cloudflare-access
+    # (with TEAM_DOMAIN and POLICY_AUD) or trusted-header (see the README).
 
 volumes:
   konyha-data:

@@ -7,12 +7,13 @@ import { EmptyState } from '@/components/layout/EmptyState'
 import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
+import { LoginForm } from '@/features/auth/LoginForm'
 import { usePageTitle } from '@/hooks/use-page-title'
 
-/** Where a visitor with no page to open lands. Signing in goes through Cloudflare Access. */
+/** Where a visitor with no page to open lands. Local accounts sign in here, the other modes go to the proxy. */
 export default function LoginPage() {
   const t = useTranslations('LoginPage')
-  const { signedIn, loading } = useSession()
+  const { signedIn, loading, authMode } = useSession()
   usePageTitle(t('title'))
 
   if (signedIn) return <Navigate to="/" replace />
@@ -28,9 +29,13 @@ export default function LoginPage() {
             title={t('title')}
             description={t('description')}
             action={
-              <Button asChild>
-                <a href="/auth/login?next=/">{t('signIn')}</a>
-              </Button>
+              authMode === 'local' ? (
+                <LoginForm />
+              ) : (
+                <Button asChild>
+                  <a href="/auth/login?next=/">{t('signIn')}</a>
+                </Button>
+              )
             }
           />
         )}

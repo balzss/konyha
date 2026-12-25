@@ -11,6 +11,8 @@ describe('loadConfig', () => {
       authMode: 'none',
       teamDomain: '',
       policyAud: '',
+      trustedHeader: 'Remote-User',
+      trustedProxyHeader: '',
       adminIdentity: '',
     })
   })
@@ -37,6 +39,37 @@ describe('loadConfig', () => {
       teamDomain: '',
       policyAud: '',
     })
+  })
+
+  it('reads the trusted header settings', () => {
+    expect(loadConfig({ AUTH_MODE: 'trusted-header' })).toMatchObject({
+      authMode: 'trusted-header',
+      trustedHeader: 'Remote-User',
+    })
+    expect(
+      loadConfig({ AUTH_MODE: 'trusted-header', TRUSTED_HEADER: 'X-Authentik-Email' })
+    ).toMatchObject({ trustedHeader: 'X-Authentik-Email' })
+  })
+
+  it('ignores the Access settings outside cloudflare-access mode', () => {
+    expect(
+      loadConfig({
+        AUTH_MODE: 'local',
+        ADMIN_IDENTITY: 'a@example.com',
+        TEAM_DOMAIN: 'a',
+        POLICY_AUD: 'b',
+      })
+    ).toMatchObject({ authMode: 'local', teamDomain: '', policyAud: '' })
+  })
+
+  it('needs an admin email in local mode', () => {
+    expect(() => loadConfig({ AUTH_MODE: 'local' })).toThrow(/ADMIN_IDENTITY/)
+    expect(() => loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: 'admin' })).toThrow(
+      /ADMIN_IDENTITY/
+    )
+    expect(
+      loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: ' Admin@Example.com ' }).adminIdentity
+    ).toBe('admin@example.com')
   })
 
   it('fails on a mode it does not know', () => {

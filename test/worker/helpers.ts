@@ -6,6 +6,18 @@ import type { Env } from '../../worker/env'
 
 export const testEnv = env as unknown as Env
 
+/**
+ * The test env with some values changed. Bindings aren't enumerable on the Workers env, so a spread
+ * would lose DB, and assigning onto an object that inherits from it writes through to the shared
+ * env. Defining the values on the new object does neither.
+ */
+export function withEnv(overrides: Partial<Env>): Env {
+  const defined = Object.fromEntries(
+    Object.entries(overrides).map(([key, value]) => [key, { value, enumerable: true }])
+  )
+  return Object.create(testEnv, defined)
+}
+
 const ORIGIN = 'https://knyh.test'
 const ISSUER = `https://${testEnv.TEAM_DOMAIN}`
 
@@ -82,6 +94,9 @@ export async function asUser(
 /** Empties every table, for suites that need to start from no users and no data. */
 export async function resetData() {
   const tables = [
+    'rate_limits',
+    'auth_tokens',
+    'sessions',
     'recipe_tags',
     'recipes',
     'tags',

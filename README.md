@@ -9,7 +9,7 @@ You can run it on your own server with Docker, or on Cloudflare.
 - **Frontend:** Vite, React and React Router, with Tailwind and shadcn/ui. English and Hungarian via `use-intl`. Installable as a PWA.
 - **Backend:** one [Hono](https://hono.dev) app in `worker/`. It serves the API under `/api/*` and the built site. It runs as a Cloudflare Worker, or as a Node server (`server/`) that the Docker image starts.
 - **Data:** SQLite. Cloudflare D1 on Cloudflare, a database file on Docker. Schema in `migrations/`, starter recipes in `db/seed.sql`.
-- **Auth:** Cloudflare Access. The app checks the Access token on every write and on the shopping list. Reads are public.
+- **Auth:** built-in accounts, Cloudflare Access, or a reverse proxy that sets a header. The app checks who you are on every write and on the shopping list. Reads are public.
 
 ## Run it yourself with Docker
 
@@ -19,7 +19,14 @@ docker compose up --build
 
 The site is on http://localhost:8080. The SQLite database lives in the `konyha-data` volume (`/data/konyha.db`), and the app applies any new migrations when it starts.
 
-Right now a Docker install can only be edited when Cloudflare Access sits in front of it (see Auth modes). Without Access, the site is public and read-only. Built-in accounts are planned in [docs/multi-user-plan.md](docs/multi-user-plan.md).
+The image uses built-in accounts, so set `ADMIN_IDENTITY` to your email (the compose file asks for it). On first start the log prints a one-time link that creates your account:
+
+```sh
+ADMIN_IDENTITY=you@example.com docker compose up --build
+docker compose logs konyha | grep "Create the admin"
+```
+
+Open the link, choose a password, and you're signed in. Add other people from Users in settings: create a signup link and send it to them. The link works once and expires after 7 days. If someone forgets their password, create a reset link for them in the same place.
 
 ### Settings
 
@@ -32,10 +39,12 @@ Set these as environment variables, in `docker-compose.yml` or a `.env` file. [.
 | `PUBLIC_URL` | unset | The address visitors use, such as `https://recipes.example.com`. Set it when a proxy ends TLS in front of the server. |
 | `DB_PATH` | `./data/konyha.db`, `/data/konyha.db` in the image | The SQLite file. |
 | `ASSETS_DIR` | `dist/client` | The built frontend. |
-| `AUTH_MODE` | `none` | `none` or `cloudflare-access`. |
+| `AUTH_MODE` | `none`, `local` in the image | `none`, `local`, `cloudflare-access` or `trusted-header`. |
 | `TEAM_DOMAIN` | unset | Your Access team domain, `<team>.cloudflareaccess.com`. Required for `cloudflare-access`. |
 | `POLICY_AUD` | unset | The Access application's audience tag. Required for `cloudflare-access`. |
-| `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Their first sign-in claims the recipes that exist before users do, and only they change the site name and feature switches. |
+| `TRUSTED_HEADER` | `Remote-User` | `trusted-header` mode: the request header that carries the signed-in email. |
+| `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address, such as `X-Forwarded-For`. Login limits count attempts by address, and without this they use the socket address, which behind a proxy is the proxy's. |
+| `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Required for `local`. Their first sign-in claims the recipes that exist before users do, and only they change the site name and feature switches. |
 
 The server never reads `DEV_AUTH_BYPASS`, so a stray variable can't make every visitor an editor.
 
@@ -43,9 +52,10 @@ The server never reads `DEV_AUTH_BYPASS`, so a stray variable can't make every v
 
 Whoever can write to the site is decided by this setting and by whatever sits in front of it, so treat it like any login.
 
-- **`none`** (default). Nobody can edit. The site is public and read-only.
+- **`none`** (default outside Docker). Nobody can edit. The site is public and read-only.
+- **`local`** (default in Docker). Built-in accounts. The admin creates signup and reset links, and each person picks their own password. Passwords are stored as PBKDF2 hashes and sessions last 30 days from the last visit. Konyha sends no email, so the admin passes links on by any channel. Logins are rate limited by email and by address. Run it behind HTTPS (`PUBLIC_URL`), so the session cookie is marked `Secure`.
 - **`cloudflare-access`.** The server checks the Access token itself (issuer, audience, expiry and signature), so editing works wherever the token reaches it. Access has to guard `/auth/*`, which means the site's hostname has to go through Cloudflare. For a server at home or on a VPS, the usual way is a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/). Create a self-hosted Access application for `your.domain/auth/*` with an Allow policy for your email, then set `TEAM_DOMAIN` and `POLICY_AUD`. Reads stay public, and visitors who never sign in never see Access.
-- **Planned:** `trusted-header` (for Authelia, Authentik and similar) and `local` (built-in accounts). See [docs/self-hosting-plan.md](docs/self-hosting-plan.md).
+- **`trusted-header`.** For Authelia, Authentik, Pocket ID and similar. The proxy signs people in and sets a header (`Remote-User` unless `TRUSTED_HEADER` says otherwise) to their email. Konyha believes that header, so **the proxy must be the only way to reach the server**, and it must remove any copy of the header a visitor sends. Otherwise anyone can sign in as anyone, the admin included. Bind the server to a private address and don't publish its port. The proxy's policy is the allowlist, and a policy that admits anyone is open signup. The proxy guards the sign-in path `/auth/login` and the write API, and reads stay public.
 
 ### Reverse proxy and TLS
 
@@ -143,11 +153,13 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## How sign-in works
 
+In `local` mode the settings page links to `/login`, and the session lives in an `HttpOnly` cookie that holds a random token. The database keeps only its hash. `trusted-header` mode reads the email from the proxy's header on every request. The rest of this section describes Cloudflare Access.
+
 The settings page links to `/auth/login`. Access guards that path, so you sign in there. Access sets a `CF_Authorization` cookie for the whole domain. The app validates that token (issuer, audience, expiry, signature) on every write, on the shopping list and on export, on the Worker and on the Node server alike. `GET /api/session` tells the UI who is signed in. Hiding buttons is only a convenience. The server enforces the rules.
 
 ## Users and pages
 
-Everyone you let in has their own recipes, tags, ideas, knowledge entries and shopping list. Behind Cloudflare Access, the Access policy is the allowlist: add an email there and that person gets an account on their first sign-in. A policy that admits anyone is open signup.
+Everyone you let in has their own recipes, tags, ideas, knowledge entries and shopping list. Behind Cloudflare Access or a trusted-header proxy, the proxy's policy is the allowlist: add an email there and that person gets an account on their first sign-in. A policy that admits anyone is open signup. With `local` accounts, only a signup link from the admin makes an account.
 
 - **Pages.** A user's recipes live at `/u/<handle>`. The handle starts random, and each user can change it under Profile in settings. Recipe links (`/r/<id>`) keep working when a handle changes, but old `/u/` links don't.
 - **Visibility.** A recipe is *In development*, *Ready (private)* or *Ready (public)*. Visitors and other users see only public ones. Only the owner sees the rest, the admin included.

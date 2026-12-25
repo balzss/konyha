@@ -30,13 +30,17 @@ export function createHandler({
   assets: Assets
   publicOrigin?: string
 }) {
-  return async (request: Request): Promise<Response> => {
+  // @hono/node-server passes the Node request as the second argument.
+  return async (
+    request: Request,
+    bindings?: { incoming?: { socket?: { remoteAddress?: string } } }
+  ): Promise<Response> => {
     const url = new URL(request.url)
     if (APP_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
       const seen = publicOrigin
         ? new Request(publicOrigin + url.pathname + url.search, request)
         : request
-      return app.fetch(seen, env)
+      return app.fetch(seen, { ...env, CLIENT_IP: bindings?.incoming?.socket?.remoteAddress })
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } })

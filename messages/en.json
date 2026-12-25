@@ -404,7 +404,17 @@
     "cancelButton": "Cancel"
   },
   "UsersDialog": {
-    "joined": "Joined {date}"
+    "joined": "Joined {date}",
+    "signupLink": "Create signup link",
+    "signupLinkEmail": "Email (optional)",
+    "signupLinkHint": "Leave it empty and the person picks their own email. The link works once.",
+    "signupLinkReady": "Signup link",
+    "resetLink": "Reset link",
+    "resetLinkReady": "Reset link for {name}",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "copyFailed": "Couldn't copy. Select the link and copy it by hand.",
+    "linkNote": "Send it any way you like. It works once and expires on {date}."
   },
   "LoginPage": {
     "title": "Sign in",
@@ -445,5 +455,27 @@
   },
   "RecipeStatus": {
     "development": "In development"
+  },
+  "Auth": {
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the password",
+    "passwordHint": "At least {min} characters.",
+    "passwordMismatch": "The passwords don't match.",
+    "signupTitle": "Create your account",
+    "signupDescription": "You were invited to this site. Choose a password to finish.",
+    "signupEmailHint": "You sign in with this email.",
+    "createAccount": "Create account",
+    "linkInvalidTitle": "This link doesn't work",
+    "linkInvalidDescription": "It has expired or was already used. Ask for a new one.",
+    "resetTitle": "Choose a new password",
+    "resetDescription": "This signs you out on your other devices.",
+    "savePassword": "Save password",
+    "changePassword": "Password",
+    "currentPassword": "Current password",
+    "changePasswordNote": "Changing it signs you out on your other devices.",
+    "passwordChanged": "Password changed"
   }
 }

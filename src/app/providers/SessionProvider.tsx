@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useIsRestoring, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import type { AuthMode } from '@shared/auth'
 import type { Me, OwnerRef } from '@shared/types'
 import { clearPersistedCache } from './persisted-cache'
 
@@ -12,10 +13,12 @@ type SessionContextType = {
   isAdmin: boolean
   /** On a one-user site, the person whose page a visitor sees at / */
   soleUser: OwnerRef | null
+  /** How people sign in here. It decides which sign-in, sign-out and password controls show. */
+  authMode: AuthMode
   loading: boolean
 }
 
-type SessionResponse = { user: Me | null; soleUser: OwnerRef | null }
+type SessionResponse = { user: Me | null; soleUser: OwnerRef | null; authMode: AuthMode }
 
 /** The id of the user the cached data on this device belongs to. Empty for a visitor. */
 const CACHE_OWNER_KEY = 'konyha-cache-owner'
@@ -58,6 +61,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signedIn: Boolean(data?.user),
       isAdmin: data?.user?.isAdmin ?? false,
       soleUser: data?.soleUser ?? null,
+      authMode: data?.authMode ?? 'cloudflare-access',
       loading: isLoading || isRestoring,
     }),
     [data, isLoading, isRestoring]
