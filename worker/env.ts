@@ -1,3 +1,4 @@
+import type { AuthMode } from '../shared/auth'
 import type { Db } from './db/types'
 
 /**
@@ -8,7 +9,7 @@ export type Assets = { fetch(url: URL): Promise<Response> }
 
 export const assetUrl = (path: string) => new URL(path, 'https://assets.invalid')
 
-export type AuthMode = 'none' | 'cloudflare-access' | 'trusted-header' | 'local'
+export type { AuthMode }
 
 export type Env = {
   DB: Db

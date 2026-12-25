@@ -13,7 +13,8 @@ import {
 import { clientIp } from './client-ip'
 import * as db from './db'
 import { SESSION_DAYS } from './db/sessions'
-import { hashPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, verifyPassword } from './password'
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../shared/auth'
+import { hashPassword, verifyPassword } from './password'
 import { hashToken, newToken } from './tokens'
 
 const email = z

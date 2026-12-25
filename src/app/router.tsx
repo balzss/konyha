@@ -22,6 +22,8 @@ import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
 import HomeRedirect from './HomeRedirect'
+import ResetPage from '@/features/auth/ResetPage'
+import SignupPage from '@/features/auth/SignupPage'
 import LoginPage from './LoginPage'
 
 // The archive and the editor load on demand to keep the first bundle small. They are also fetched
@@ -140,6 +142,8 @@ export const router = createBrowserRouter([
           { path: '/', element: <HomeRedirect /> },
           { path: '/u/:handle', element: <HomePage /> },
           { path: '/login', element: <LoginPage /> },
+          { path: '/signup/:token', element: <SignupPage /> },
+          { path: '/reset/:token', element: <ResetPage /> },
           { path: '/settings', element: <SettingsPage /> },
           ...Object.values(featureRoutes),
           {

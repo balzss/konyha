@@ -1,8 +1,6 @@
-import type { AuthMode } from '../worker/env'
+import { AUTH_MODES, type AuthMode } from '../shared/auth'
 
 export type { AuthMode }
-
-const AUTH_MODES: AuthMode[] = ['none', 'cloudflare-access', 'trusted-header', 'local']
 
 export type ServerConfig = {
   port: number
@@ -30,7 +28,7 @@ type Vars = Record<string, string | undefined>
  */
 export function loadConfig(env: Vars): ServerConfig {
   const mode = (env.AUTH_MODE || 'none') as AuthMode
-  if (!AUTH_MODES.includes(mode)) {
+  if (!(AUTH_MODES as readonly string[]).includes(mode)) {
     throw new Error(`AUTH_MODE must be one of ${AUTH_MODES.join(', ')}, got "${mode}"`)
   }
   const teamDomain = env.TEAM_DOMAIN ?? ''

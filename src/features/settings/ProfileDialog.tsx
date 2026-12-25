@@ -21,6 +21,7 @@ import {
 } from '@/components/layout/ResponsiveDialog'
 import { myToast } from '@/components/feedback/toast'
 import { useSession } from '@/app/providers/SessionProvider'
+import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { useConfig } from '@/hooks/use-config'
 import { getErrorMessage } from '@/lib/utils'
 import { useHandleAvailability } from './use-handle-availability'
@@ -31,7 +32,7 @@ type Language = 'en' | 'hu'
 /** The fields of the signed-in user's profile. Mounted when the dialog opens, so it starts from what is saved. */
 function ProfileForm({ onSaved }: { onSaved: () => void }) {
   const t = useTranslations('SettingsPage')
-  const { user } = useSession()
+  const { user, authMode } = useSession()
   const { data: config } = useConfig()
   const updateProfile = useUpdateProfile()
   const [handle, setHandle] = useState(user?.handle ?? '')
@@ -127,6 +128,7 @@ function ProfileForm({ onSaved }: { onSaved: () => void }) {
           </SelectContent>
         </Select>
       </div>
+      {authMode === 'local' && <ChangePasswordForm />}
     </div>
   )
 }

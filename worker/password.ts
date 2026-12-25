@@ -6,9 +6,6 @@ const SALT_BYTES = 16
 const HASH_BYTES = 32
 const SCHEME = 'pbkdf2-sha256'
 
-export const MIN_PASSWORD_LENGTH = 10
-export const MAX_PASSWORD_LENGTH = 200
-
 const encode = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
 const decode = (text: string) => Uint8Array.from(atob(text), (char) => char.charCodeAt(0))
 

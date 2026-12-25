@@ -404,7 +404,17 @@
     "cancelButton": "Mégse"
   },
   "UsersDialog": {
-    "joined": "Csatlakozott: {date}"
+    "joined": "Csatlakozott: {date}",
+    "signupLink": "Regisztrációs link",
+    "signupLinkEmail": "E-mail (nem kötelező)",
+    "signupLinkHint": "Ha üresen hagyod, a meghívott maga választ e-mail-címet. A link egyszer használható.",
+    "signupLinkReady": "Regisztrációs link",
+    "resetLink": "Visszaállító link",
+    "resetLinkReady": "Visszaállító link: {name}",
+    "copy": "Másolás",
+    "copied": "Link másolva",
+    "copyFailed": "Nem sikerült másolni. Jelöld ki a linket, és másold kézzel.",
+    "linkNote": "Bárhogy elküldheted. Egyszer használható, és eddig érvényes: {date}."
   },
   "LoginPage": {
     "title": "Bejelentkezés",
@@ -445,5 +455,27 @@
   },
   "RecipeStatus": {
     "development": "Fejlesztés alatt"
+  },
+  "Auth": {
+    "email": "E-mail",
+    "password": "Jelszó",
+    "signIn": "Belépés",
+    "newPassword": "Új jelszó",
+    "confirmPassword": "Jelszó még egyszer",
+    "passwordHint": "Legalább {min} karakter.",
+    "passwordMismatch": "A két jelszó nem egyezik.",
+    "signupTitle": "Hozd létre a fiókodat",
+    "signupDescription": "Meghívást kaptál erre az oldalra. Válassz jelszót a befejezéshez.",
+    "signupEmailHint": "Ezzel az e-mail-címmel fogsz belépni.",
+    "createAccount": "Fiók létrehozása",
+    "linkInvalidTitle": "Ez a link nem működik",
+    "linkInvalidDescription": "Lejárt vagy már felhasználták. Kérj újat.",
+    "resetTitle": "Válassz új jelszót",
+    "resetDescription": "A többi eszközödön kijelentkeztet.",
+    "savePassword": "Jelszó mentése",
+    "changePassword": "Jelszó",
+    "currentPassword": "Jelenlegi jelszó",
+    "changePasswordNote": "A módosítás kijelentkeztet a többi eszközödön.",
+    "passwordChanged": "A jelszó megváltozott"
   }
 }

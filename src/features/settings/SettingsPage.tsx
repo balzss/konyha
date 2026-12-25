@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { Download, FileUp, LogIn, LogOut } from 'lucide-react'
+import { Download, FileUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -14,11 +14,11 @@ import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfig } from '@/hooks/use-config'
 import { FeaturesDialog } from './FeaturesDialog'
 import { UsersDialog } from '@/features/admin/UsersDialog'
+import { SignInOutButton } from '@/features/auth/SignInOutButton'
 import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
-import { clearPersistedCache } from '@/app/providers/persisted-cache'
 import { usePageTitle } from '@/hooks/use-page-title'
 
 export default function SettingsPage() {
@@ -101,21 +101,7 @@ export default function SettingsPage() {
           <p className="text-sm text-muted-foreground">
             {signedIn ? t('editModeOn') : t('editModeOff')}
           </p>
-          {signedIn ? (
-            <Button asChild variant="outline">
-              <a href="/cdn-cgi/access/logout" onClick={() => void clearPersistedCache()}>
-                <LogOut />
-                {t('signOut')}
-              </a>
-            </Button>
-          ) : (
-            <Button asChild>
-              <a href="/auth/login?next=/settings">
-                <LogIn />
-                {t('signIn')}
-              </a>
-            </Button>
-          )}
+          <SignInOutButton />
         </div>
       </PageLayout>
     </PageShell>
