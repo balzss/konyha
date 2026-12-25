@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 import { LogIn, Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useSession } from '@/app/providers/SessionProvider'
 import { AppSidebar } from '@/app/layout/AppSidebar'
 import { EmptyState } from './EmptyState'
 import { Loader } from './Loader'
@@ -15,9 +15,9 @@ import { TopBar } from './TopBar'
  */
 export function EditorOnly({ children }: { children: ReactNode }) {
   const t = useTranslations('EditorOnly')
-  const { editor, loading } = useEditMode()
+  const { signedIn, loading } = useSession()
 
-  if (editor) return <>{children}</>
+  if (signedIn) return <>{children}</>
 
   return (
     <div className="flex w-full">

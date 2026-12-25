@@ -4,8 +4,6 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { del, get, set } from 'idb-keyval'
 import { MotionConfig } from 'motion/react'
-import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
-import { clearPendingShoppingList } from '@/features/shopping-list/pending-shopping-list'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
 import { ApiError } from '@/lib/api'
@@ -14,9 +12,9 @@ import { ConfirmDialogProvider } from './ConfirmDialogProvider'
 import { NavigationGuardProvider } from './NavigationGuardProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { I18nProvider } from './I18nProvider'
-import { EditModeProvider } from './EditModeProvider'
+import { CACHE_KEY } from './persisted-cache'
+import { SessionProvider } from './SessionProvider'
 
-const CACHE_KEY = 'konyha-query-cache'
 const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7
 
 const queryClient = new QueryClient({
@@ -45,12 +43,6 @@ const persister = createAsyncStoragePersister({
   throttleTime: 5_000,
 })
 
-// Drops the persisted cache so the next user on this device doesn't see it (call on sign-out).
-export const clearPersistedCache = () => {
-  clearRecipeDraft()
-  return Promise.all([del(CACHE_KEY), clearPendingShoppingList()])
-}
-
 export default function Providers({ children }: { children: ReactNode }) {
   return (
     <Suspense>
@@ -61,7 +53,7 @@ export default function Providers({ children }: { children: ReactNode }) {
           persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: __BUILD_SHA__ }}
         >
           <I18nProvider>
-            <EditModeProvider>
+            <SessionProvider>
               <ConfirmDialogProvider>
                 <NavigationGuardProvider>
                   <MotionConfig reducedMotion="user">
@@ -75,7 +67,7 @@ export default function Providers({ children }: { children: ReactNode }) {
                   <UpdateNotice />
                 </NavigationGuardProvider>
               </ConfirmDialogProvider>
-            </EditModeProvider>
+            </SessionProvider>
           </I18nProvider>
         </PersistQueryClientProvider>
       </ThemeProvider>

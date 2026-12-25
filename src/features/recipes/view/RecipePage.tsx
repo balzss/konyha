@@ -9,8 +9,8 @@ import { EmptyState } from '@/components/layout/EmptyState'
 import { Button } from '@/components/ui/button'
 import { BackButton } from '@/components/layout/BackButton'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
-import { useRecipes } from '@/features/recipes/hooks/use-recipes'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { useRecipe } from '@/features/recipes/hooks/use-recipe'
+import { useIsRecipeOwner } from '@/features/recipes/hooks/use-is-recipe-owner'
 import { useGoBack } from '@/hooks/use-go-back'
 import { InstructionList } from './InstructionList'
 import { IngredientList } from './IngredientList'
@@ -37,11 +37,10 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   const t = useTranslations('RecipeView')
   const separator = useLocale() === 'hu' ? ',' : '.'
 
-  const { recipes, loading } = useRecipes({ ids: [recipeId], sort: 'random' })
-  const recipe = recipes?.[0]
+  const { recipe, loading } = useRecipe(recipeId)
   usePageTitle(recipe?.title)
 
-  const { editor } = useEditMode()
+  const isOwner = useIsRecipeOwner(recipe ?? {})
 
   // Show the top bar title only once the main title has scrolled under the top bar (h-14 = 56px)
   useEffect(() => {
@@ -95,6 +94,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
   return (
     <PageShell
       hideSidebarToggleMobile
+      owner={recipe.owner?.handle}
       topBarContent={
         <RecipeTopBar
           recipe={recipe}
@@ -121,7 +121,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
           onScaleOpenChange={setScaleOpen}
         />
         <InstructionList instructions={recipe.instructions ?? []} />
-        {editor && recipe.notes.length > 0 && (
+        {isOwner && recipe.notes.length > 0 && (
           <div className="flex flex-col gap-1">
             <h2 className="text-xl text-muted-foreground mt-4">{t('notes')}</h2>
             <ul className="flex flex-col gap-2 ml-4 list-disc text-md leading-6">
@@ -133,7 +133,7 @@ export default function RecipePage({ recipeId }: RecipePageProps) {
             </ul>
           </div>
         )}
-        {editor && (
+        {isOwner && (
           <div className="mt-6 text-xs italic text-muted-foreground">
             {recipe.updatedAt && !isSameMinute(recipe.createdAt, recipe.updatedAt) && (
               <span>

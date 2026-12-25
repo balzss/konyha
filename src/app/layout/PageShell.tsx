@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { TopBar } from '@/components/layout/TopBar'
+import { PageOwnerContext } from '@/hooks/use-page-owner'
 import { AppSidebar } from './AppSidebar'
 
 type PageShellProps = {
@@ -8,6 +9,8 @@ type PageShellProps = {
   hideSidebarToggleMobile?: boolean
   /** Path the sidebar uses to highlight the current item. */
   sidebarPath?: string
+  /** Handle of the page's owner, for pages that don't have it in the URL */
+  owner?: string
   mainClassName?: string
   children: ReactNode
 }
@@ -17,17 +20,20 @@ export function PageShell({
   topBarContent,
   hideSidebarToggleMobile,
   sidebarPath,
+  owner,
   mainClassName = 'w-full min-w-0 mt-16 mx-auto',
   children,
 }: PageShellProps) {
   return (
-    <div className="flex w-full">
-      <TopBar
-        hideSidebarToggleMobile={hideSidebarToggleMobile}
-        customTopbarContent={topBarContent}
-      />
-      <AppSidebar path={sidebarPath} />
-      <main className={mainClassName}>{children}</main>
-    </div>
+    <PageOwnerContext.Provider value={owner}>
+      <div className="flex w-full">
+        <TopBar
+          hideSidebarToggleMobile={hideSidebarToggleMobile}
+          customTopbarContent={topBarContent}
+        />
+        <AppSidebar path={sidebarPath} />
+        <main className={mainClassName}>{children}</main>
+      </div>
+    </PageOwnerContext.Provider>
   )
 }

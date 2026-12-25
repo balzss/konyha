@@ -1,4 +1,10 @@
-import { sortTags, type GroupData, type RecipeStatus, type Tag } from '../../shared/types'
+import {
+  sortTags,
+  type GroupData,
+  type OwnerRef,
+  type RecipeStatus,
+  type Tag,
+} from '../../shared/types'
 import { parseStoredIngredients } from '../../shared/ingredients'
 import { generateId } from '../../shared/id'
 import type { Db, DbStatement } from './types'
@@ -8,6 +14,8 @@ export type RecipeJson = {
   id: string
   /** Null for a recipe that no user has claimed yet */
   ownerId: string | null
+  /** Only on a single recipe. Lists carry just `ownerId`. */
+  owner?: OwnerRef | null
   title: string
   ingredients: GroupData[]
   instructions: string[]
@@ -140,7 +148,16 @@ export async function listRecipes(
 async function withTags(db: Db, row: RecipeRow | null): Promise<RecipeJson | null> {
   if (!row) return null
   const tags = await tagsByRecipe(db, { recipeId: row.id })
-  return toRecipe(row, tags.get(row.id) ?? [])
+  const owner = row.owner_id
+    ? await db
+        .prepare('SELECT handle, display_name FROM users WHERE id = ?')
+        .bind(row.owner_id)
+        .first<{ handle: string; display_name: string | null }>()
+    : null
+  return {
+    ...toRecipe(row, tags.get(row.id) ?? []),
+    owner: owner ? { handle: owner.handle, displayName: owner.display_name } : null,
+  }
 }
 
 /**

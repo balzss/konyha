@@ -29,7 +29,11 @@ import { useFeatures } from '@/hooks/use-features'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import { searchRecipes, type ContentMatch } from '@/features/recipes/lib/search'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
+import { ApiError } from '@/lib/api'
+import NotFoundPage from '@/app/NotFoundPage'
+import { OwnerHeading } from '@/features/recipes/components/OwnerHeading'
 import type { Recipe, RecipeStatus, Tag } from '@shared/types'
 
 export default function HomePage() {
@@ -37,7 +41,7 @@ export default function HomePage() {
   const tNav = useTranslations('Navigation')
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
-  const { editor } = useEditMode()
+  const { handle, isOwn } = usePageOwner()
   const { archive: archiveEnabled } = useFeatures()
 
   const {
@@ -72,15 +76,19 @@ export default function HomePage() {
   const searchTerm = deferredSearchQuery.trim()
   const searching = searchTerm !== ''
   // A search looks through every recipe the visitor may see, so the tag and status filters step aside
-  const { recipes, loading: recipesLoading } = useRecipes({
+  const {
+    recipes,
+    loading: recipesLoading,
+    error: recipesError,
+  } = useRecipes({
     sort: sortOption,
     archived: false,
     tags: searching ? undefined : activeTagIds,
-    status: !editor ? undefined : searching || statusFilter === 'all' ? undefined : statusFilter,
+    status: !isOwn ? undefined : searching || statusFilter === 'all' ? undefined : statusFilter,
   })
   // Search results read best as a single column, whatever layout the visitor picked for browsing
   const layout = searching ? 'list' : selectedLayout
-  const filtersActive = Boolean(tagParam) || (editor && statusFilter !== 'all')
+  const filtersActive = Boolean(tagParam) || (isOwn && statusFilter !== 'all')
   usePageTitle(
     tagParam && filterTags?.length
       ? t('taggedTitle', { tags: filterTags.map((tag) => tag.displayName).join(', ') })
@@ -121,19 +129,19 @@ export default function HomePage() {
         tags={recipe.tags}
         recipeData={recipe}
         isSelected={selection.includes(recipe.id)}
-        onSelect={editor ? select : undefined}
+        onSelect={isOwn ? select : undefined}
       />
     </motion.div>
   )
 
   const handleTagFilterChange = (newTags: Tag[]) => {
     if (!newTags.length) {
-      navigate('/', { replace: true })
+      navigate(getUserUrl(handle), { replace: true })
       return
     }
 
     const tagIdList = newTags.map((t) => t.id).join(',')
-    navigate(`/?tag=${tagIdList}`, { replace: true })
+    navigate(`${getUserUrl(handle)}?tag=${tagIdList}`, { replace: true })
   }
 
   const handleArchiveSelectedRecipes = () => {
@@ -183,6 +191,9 @@ export default function HomePage() {
       }
     )
   }
+
+  // A /u/ page for a handle nobody has
+  if (recipesError instanceof ApiError && recipesError.status === 404) return <NotFoundPage />
 
   return (
     <PageShell
@@ -267,6 +278,7 @@ export default function HomePage() {
           </motion.p>
         )}
       </AnimatePresence>
+      <OwnerHeading />
       <PageLayout variant={layout} maxCols={layoutGridCols} loading={recipesLoading}>
         {filteredRecipes.length > 0 ? (
           <AnimatePresence mode="popLayout" initial={false}>
@@ -293,7 +305,7 @@ export default function HomePage() {
             }
             icon={BookOpenText}
             action={
-              editor &&
+              isOwn &&
               !searching && (
                 <Button asChild>
                   <Link to="/r/new" viewTransition className="inline-flex items-center gap-2">

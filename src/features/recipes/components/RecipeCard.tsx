@@ -1,5 +1,7 @@
 import { memo } from 'react'
 import { useTranslations } from 'use-intl'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
 import { cn } from '@/lib/utils'
 import { Link } from 'react-router-dom'
 import { Circle, CircleCheckBig, Timer } from 'lucide-react'
@@ -41,6 +43,7 @@ export const RecipeCard = memo(function RecipeCard({
 }: RecipeCardProps) {
   const t = useTranslations('RecipeCard')
   const formatTotalTime = useFormatTotalTime()
+  const { handle } = usePageOwner()
   const { title, totalTime, id, status } = recipeData
   const inDevelopment = status === 'development'
   // Drafts are dimmed, apart from the search match and the controls
@@ -185,7 +188,7 @@ export const RecipeCard = memo(function RecipeCard({
                 {archivedMode || selectionMode ? (
                   tag.displayName
                 ) : (
-                  <Link to={`/?tag=${tag.id}`}>{tag.displayName}</Link>
+                  <Link to={`${getUserUrl(handle)}?tag=${tag.id}`}>{tag.displayName}</Link>
                 )}
               </Badge>
             ))}

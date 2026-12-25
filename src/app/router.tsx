@@ -21,6 +21,9 @@ import type { FeatureKey } from '@shared/types'
 import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
+import AdminUsersPage from '@/features/admin/AdminUsersPage'
+import HomeRedirect from './HomeRedirect'
+import LoginPage from './LoginPage'
 
 // The archive and the editor load on demand to keep the first bundle small. They are also fetched
 // when the browser is idle, so opening one rarely waits on the network. The pages reached from the
@@ -135,7 +138,10 @@ export const router = createBrowserRouter([
       {
         errorElement: <ErrorPage />,
         children: [
-          { path: '/', element: <HomePage /> },
+          { path: '/', element: <HomeRedirect /> },
+          { path: '/u/:handle', element: <HomePage /> },
+          { path: '/login', element: <LoginPage /> },
+          { path: '/admin/users', element: <AdminUsersPage /> },
           { path: '/settings', element: <SettingsPage /> },
           ...Object.values(featureRoutes),
           {

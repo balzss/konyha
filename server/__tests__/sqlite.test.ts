@@ -140,7 +140,7 @@ describe('export and import', () => {
 
     expect(await exportAll(target, targetUser)).toEqual(exported)
     const [recipe] = await listRecipes(target, targetUser.id)
-    expect(await getRecipe(target, recipe.id, targetUser.id)).toEqual(recipe)
+    expect(await getRecipe(target, recipe.id, targetUser.id)).toMatchObject(recipe)
     expect(recipe.archived).toBe(true)
   })
 })

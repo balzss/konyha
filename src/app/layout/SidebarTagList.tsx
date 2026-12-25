@@ -13,7 +13,8 @@ import { useTagMutations } from '@/features/tags/use-tag-mutations'
 import { RenameTagDialog } from '@/features/tags/RenameTagDialog'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { myToast } from '@/components/feedback/toast'
-import { useEditMode } from '@/app/providers/EditModeProvider'
+import { usePageOwner } from '@/hooks/use-page-owner'
+import { getUserUrl } from '@/lib/urls'
 import { getErrorMessage } from '@/lib/utils'
 import { SidebarItemRow } from './SidebarItemRow'
 import type { Tag } from '@shared/types'
@@ -21,12 +22,12 @@ import type { Tag } from '@shared/types'
 // Every page mounts its own sidebar, so the open state has to outlive the component
 let tagsOpenAcrossPages = false
 
-/** The collapsible list of tags, which the editor can rename and delete */
+/** The collapsible list of tags, which a signed-in user can rename and delete */
 export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] }) {
   const t = useTranslations('Navigation')
   const tTag = useTranslations('TagActions')
   const { isMobile, setOpenMobile } = useSidebar()
-  const { editor } = useEditMode()
+  const { handle, isOwn } = usePageOwner()
   const { tags } = useTags()
   const { deleteTag } = useTagMutations()
   const { confirmDelete } = useConfirmDialog()
@@ -76,7 +77,7 @@ export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] })
                 <SidebarItemRow
                   alwaysShowActionsOnMobile={false}
                   key={tag.id}
-                  href={`/?tag=${tag.id}`}
+                  href={`${getUserUrl(handle)}?tag=${tag.id}`}
                   displayName={tag.displayName}
                   count={tag.recipeCount}
                   isMobile={isMobile}
@@ -85,7 +86,7 @@ export function SidebarTagList({ selectedTagIds }: { selectedTagIds: string[] })
                   onNavigate={() => setOpenMobile(false)}
                   isActive={selectedTagIds.includes(tag.id)}
                   actions={
-                    !editor
+                    !isOwn
                       ? []
                       : [
                           {

@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { ownerQuery } from '@/lib/urls'
+import { usePageOwner } from '@/hooks/use-page-owner'
 import type { TagWithCount } from '@shared/types'
 
 type UseTagsProps = {
@@ -10,13 +12,15 @@ type UseTagsProps = {
 const NO_TAGS: TagWithCount[] = []
 
 export const useTags = ({ ids }: UseTagsProps = {}) => {
+  const { handle, loading: ownerLoading } = usePageOwner()
   const {
     data,
     isPending: loading,
     error,
   } = useQuery({
-    queryKey: ['tags'],
-    queryFn: () => api<TagWithCount[]>('/api/tags'),
+    queryKey: ['tags', handle],
+    enabled: !ownerLoading,
+    queryFn: () => api<TagWithCount[]>(`/api/tags${ownerQuery(handle)}`),
   })
 
   // Callers pass a fresh array every render, so key the filter on its contents.

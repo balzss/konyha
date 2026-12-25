@@ -1,5 +1,7 @@
 {
   "Navigation": {
+    "users": "Felhasználók",
+    "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "tags": "Címkék",
     "shopping-list": "Bevásárló lista",
@@ -33,6 +35,19 @@
     "removeFromRecipe": "Címke eltávolítása"
   },
   "SettingsPage": {
+    "profile": "Profil",
+    "handle": "Azonosító",
+    "displayName": "Megjelenített név",
+    "displayNameHint": "Az oldaladon és a receptjeidnél jelenik meg. Ha üresen hagyod, az azonosítód látszik.",
+    "handle_unchanged": "Az oldalad címe: /u/{handle}.",
+    "handle_invalid": "3-30 kisbetű, számjegy vagy kötőjel. Néhány szó le van foglalva.",
+    "handle_checking": "Ellenőrzés...",
+    "handle_available": "Szabad",
+    "handle_taken": "Már foglalt",
+    "handleChangeNote": "Az azonosító megváltoztatásával a régi oldallinkek megszűnnek. Az egyes receptek linkjei tovább működnek.",
+    "saveProfile": "Profil mentése",
+    "profileSaved": "Profil mentve",
+    "profileFailed": "Nem sikerült menteni: {message}",
     "settings": "Beállítások",
     "theme": "Téma",
     "language": "Nyelv",
@@ -199,6 +214,7 @@
     "copyFailed": "A prompt másolása nem sikerült"
   },
   "RecipeView": {
+    "by": "Készítette:",
     "recipeDeleted": "Recept sikeresen törölve!",
     "undo": "Visszavonás",
     "closeRecipe": "Recept bezárása",
@@ -380,6 +396,15 @@
     "deleteDescription": "Biztosan törölni szeretnéd a(z) \"{name}\" recepted? Ez a művelet nem vonható vissza.",
     "deleteConfirmButton": "Törlés",
     "cancelButton": "Mégse"
+  },
+  "AdminUsersPage": {
+    "title": "Felhasználók",
+    "joined": "Csatlakozott: {date}"
+  },
+  "LoginPage": {
+    "title": "Bejelentkezés",
+    "description": "Jelentkezz be a receptjeid megtekintéséhez és szerkesztéséhez.",
+    "signIn": "Bejelentkezés"
   },
   "NotFoundPage": {
     "title": "Az oldal nem található",

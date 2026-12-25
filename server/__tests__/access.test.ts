@@ -73,7 +73,7 @@ const as = (token: string, path: string, init: RequestInit = {}) =>
 describe('cloudflare-access mode', () => {
   it('treats a visitor without a token as read-only', async () => {
     const response = await handler(new Request(`${origin}/api/session`))
-    expect(await response.json()).toEqual({ editor: false, user: null })
+    expect(await response.json()).toMatchObject({ editor: false, user: null })
   })
 
   it('lets a signed-in owner edit', async () => {
@@ -92,7 +92,10 @@ describe('cloudflare-access mode', () => {
 
   it('keeps a token for another application read-only', async () => {
     const token = await sign('someone-elses-audience')
-    expect(await (await as(token, '/api/session')).json()).toEqual({ editor: false, user: null })
+    expect(await (await as(token, '/api/session')).json()).toMatchObject({
+      editor: false,
+      user: null,
+    })
   })
 })
 

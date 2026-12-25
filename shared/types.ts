@@ -19,8 +19,18 @@ export type User = {
   createdAt: string
 }
 
+/** The signed-in user, as the session reports them */
+export type Me = User & { isAdmin: boolean }
+
+/** How a page names the person whose recipes it shows. */
+export type OwnerRef = { handle: string; displayName: string | null }
+
 export type Recipe = {
   id: string
+  /** Null for a recipe no user has claimed yet */
+  ownerId?: string | null
+  /** Set on a single recipe, not in lists */
+  owner?: OwnerRef | null
   title: string
   ingredients: GroupData[]
   instructions: string[]

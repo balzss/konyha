@@ -82,7 +82,7 @@ describe('static files', () => {
 
 describe('the app', () => {
   it('reports no editor and refuses writes', async () => {
-    expect(await (await get('/api/session')).json()).toEqual({ editor: false, user: null })
+    expect(await (await get('/api/session')).json()).toMatchObject({ editor: false, user: null })
     const write = await get('/api/recipes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

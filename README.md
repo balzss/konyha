@@ -115,7 +115,7 @@ The Node server has no seed command yet. Once you can sign in, import `db/seed-d
 3. **Domain.** Add a custom domain to the Worker (Settings, Domains & Routes). Access works on it, and you can then turn off the `workers.dev` and preview URLs. The Worker rejects writes without a valid token on every hostname, so the `workers.dev` URL stays read-only either way.
 4. **Sign-in.** In Zero Trust, Access, Applications, add a self-hosted application for `your.domain/auth/*`. Add one Allow policy that includes only your email. Copy the application's **Audience tag** and your **team domain** (`<team>.cloudflareaccess.com`) into the `vars` block of `wrangler.jsonc` as `POLICY_AUD` and `TEAM_DOMAIN`, and push.
 
-Until `TEAM_DOMAIN` and `POLICY_AUD` are set, nobody can edit. Also set `ADMIN_IDENTITY` to your email, as a plain variable or a secret in the Worker's settings. Sign in once after the deploy: that first sign-in claims your existing recipes, and until it happens visitors see no recipe list.
+Until `TEAM_DOMAIN` and `POLICY_AUD` are set, nobody can edit. Also set `ADMIN_IDENTITY` to your email, with `npx wrangler secret put ADMIN_IDENTITY` or in the `vars` block of `wrangler.jsonc`. A variable added only in the dashboard can be removed by the next `wrangler deploy`. Sign in once after the deploy: that first sign-in claims your existing recipes, and until it happens visitors see no recipe list.
 
 If you fork this, replace four values in `wrangler.jsonc`: the custom domain in `routes`, the `database_id`, `TEAM_DOMAIN` and `POLICY_AUD`. They identify your account's resources and are not secrets, so they stay in the committed file that Workers Builds deploys from.
 

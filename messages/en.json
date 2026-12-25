@@ -1,5 +1,7 @@
 {
   "Navigation": {
+    "users": "Users",
+    "backToMyRecipes": "Back to my recipes",
     "recipes": "Recipes",
     "tags": "Tags",
     "shopping-list": "Shopping list",
@@ -33,6 +35,19 @@
     "removeFromRecipe": "Remove tag"
   },
   "SettingsPage": {
+    "profile": "Profile",
+    "handle": "Handle",
+    "displayName": "Display name",
+    "displayNameHint": "Shown on your page and on your recipes. Leave it empty to use your handle.",
+    "handle_unchanged": "Your page is at /u/{handle}.",
+    "handle_invalid": "Use 3 to 30 lowercase letters, digits or hyphens. Some words are reserved.",
+    "handle_checking": "Checking...",
+    "handle_available": "Available",
+    "handle_taken": "Already taken",
+    "handleChangeNote": "Changing your handle breaks old links to your page. Links to single recipes keep working.",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile saved",
+    "profileFailed": "Could not save: {message}",
     "settings": "Settings",
     "theme": "Theme",
     "language": "Language",
@@ -199,6 +214,7 @@
     "copyFailed": "Could not copy the prompt"
   },
   "RecipeView": {
+    "by": "By",
     "recipeDeleted": "Recipe deleted successfully!",
     "undo": "Undo",
     "closeRecipe": "Close recipe",
@@ -380,6 +396,15 @@
     "deleteDescription": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
     "deleteConfirmButton": "Delete",
     "cancelButton": "Cancel"
+  },
+  "AdminUsersPage": {
+    "title": "Users",
+    "joined": "Joined {date}"
+  },
+  "LoginPage": {
+    "title": "Sign in",
+    "description": "Sign in to see and edit your recipes.",
+    "signIn": "Sign in"
   },
   "NotFoundPage": {
     "title": "Page not found",
