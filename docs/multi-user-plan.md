@@ -69,7 +69,7 @@ Local accounts (phase 3) get their own migration:
 ### Local accounts
 
 - Passwords are hashed with PBKDF2 through WebCrypto, so one code path runs on Workers and Node. Check the Workers iteration limit before picking the count.
-- Sessions use a random token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Only a hash is stored, so the admin can revoke a session. Default expiry is 30 days, sliding. Confirm the default.
+- Sessions use a random token in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Only a hash is stored, so a session can be revoked by deleting its row. A password change or reset ends the user's other sessions. There is no admin route for revoking one. Default expiry is 30 days, sliding. Confirm the default.
 - Signup and reset links are random tokens, stored as hashes, single use, and expire after 7 days by default. Confirm the default. The admin copies the link and sends it over any channel.
 - Email is only a login identifier. It isn't verified, and Konyha sends no email.
 - Login (limited by email and by IP), signup and password routes go through the shared `rateLimit` function (self-hosting step 5).
@@ -82,7 +82,7 @@ Local accounts (phase 3) get their own migration:
 - **Edit mode.** `useSession()` returns the current user. Edit UI follows ownership at three levels: signed in (own-only pages and queries), the page owner's own list (`usePageOwner().isOwn`), and one recipe (`user.id === recipe.ownerId`). `EditorOnly` is the signed-in guard, and `/r/:id/edit` checks the owner. UI hiding is never the protection, and the worker checks ownership regardless.
 - **Page owner.** `usePageOwner()` resolves it from the URL, the owner `PageShell` was given, the visitor's last viewed owner, or the signed-in user. The sidebar scopes its counts and tags to it, and shows "Back to my recipes" when a signed-in user views someone else's page.
 - **Own-only pages.** The shopping list, ideas, settings and export belong to the signed-in user.
-- **Settings.** A profile button opens a dialog with handle (with availability check), display name and language, and in `local` mode will get a password. It notes that changing the handle breaks old `/u/` links and that recipe links keep working.
+- **Settings.** A profile button opens a dialog with handle (with availability check), display name and language, and in `local` mode a password change. It notes that changing the handle breaks old `/u/` links and that recipe links keep working.
 - **Users dialog.** In settings, for the admin identity only. It lists users, and in `local` mode it creates signup and reset links.
 - Strings in `messages/en.json` and `messages/hu.json`. Page titles use `usePageTitle`. Spacing follows the 4 px grid.
 - `CLAUDE.md` describes the ownership model and the edit gates.
