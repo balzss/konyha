@@ -9,9 +9,9 @@ Related plans: [self-hosting](self-hosting-plan.md) covers the runtime and the a
 - **Per-user ownership.** Recipes, tags, ideas and the shopping list belong to one user. There is no shared pool.
 - **Visibility comes from status.** `status` has three values: `development`, `ready_private` and `ready_public`. The UI labels them "In development", "Ready (private)" and "Ready (public)". Development recipes are always private. Existing `ready` rows become `ready_public`, so the live site doesn't change. If a recipe ever needs a visibility that status can't express, add a `visibility` column then.
 - **Handles.** Every user starts with a random handle and can change it in settings if nobody on the instance has it. URLs use the handle: `/u/<handle>`. Recipe links stay `/r/:id`, so a shared link survives a handle change. Old `/u/<handle>` links break on a change, and there are no redirects.
-- **Display name.** A user can set a display name, shown in headers and bylines. It falls back to the handle.
+- **Display name.** A user can set a display name. Others see it in the sidebar's recipes entry ("Cara's recipes"), as a heading on phones and in recipe bylines. It falls back to the handle, except in the sidebar entry, which then stays "Recipes".
 - **`/` route.** Signed in: redirect to the user's own page. Signed out: the sign-in page. On an instance with exactly one user, signed-out `/` goes to that user's page, so a single-user site still opens on its recipes.
-- **Signed-out context.** A signed-out visitor always views one user's public recipes. The owner comes from the URL (`/u/<handle>`, or the owner of the recipe at `/r/:id`). The page header names the owner, a recipe page has a byline linking to the owner's page, and the sidebar shows only that owner's tags and recipes.
+- **Signed-out context.** A signed-out visitor always views one user's public recipes. The owner comes from the URL (`/u/<handle>`, or the owner of the recipe at `/r/:id`). The sidebar shows only that owner's tags and recipes, and names them in its recipes entry. A phone shows the name as a heading, and a recipe page has a byline linking to the owner's page. On an instance with one user, none of these name the owner, because it's implied. Pages with no owner of their own, such as settings, keep the last owner the visitor viewed in that browser session.
 - **Provisioning.** In proxy modes (`cloudflare-access`, `trusted-header`), the proxy's policy is the allowlist, and a user row is created on first sign-in. In `local` mode, the admin creates signup links and the invited person picks their own email and password.
 - **Admin.** Defined by the `ADMIN_IDENTITY` env var, not a database role, so nobody can get locked out. The admin is also a normal user. The admin can list users, create signup and reset links, and set instance-wide config. The admin has no extra read access to other users' private recipes.
 - **Tags are per user.**
@@ -79,13 +79,13 @@ Local accounts (phase 3) get their own migration:
 ## Frontend
 
 - **Routes.** `/` (redirect or sign-in), `/u/:handle`, `/r/:id`, `/login`, `/signup/:token`, and a users dialog in settings. Tag filters stay in `?tag=` on the user's page, so there is no per-tag route.
-- **Edit mode.** `useEditMode().editor` is replaced by a session hook that returns the current user. A recipe's edit UI shows when `user.id === recipe.ownerId`. `EditorOnly` becomes a guard for signed-in pages, plus an owner check on recipe pages. UI hiding is never the protection, and the worker checks ownership regardless.
-- **Owner context in `PageShell`.** It carries the page owner. It renders the owner header, scopes the sidebar to that owner's tags, and shows "Back to my recipes" when a signed-in user views someone else's page.
+- **Edit mode.** `useSession()` returns the current user. Edit UI follows ownership at three levels: signed in (own-only pages and queries), the page owner's own list (`usePageOwner().isOwn`), and one recipe (`user.id === recipe.ownerId`). `EditorOnly` is the signed-in guard, and `/r/:id/edit` checks the owner. UI hiding is never the protection, and the worker checks ownership regardless.
+- **Page owner.** `usePageOwner()` resolves it from the URL, the owner `PageShell` was given, the visitor's last viewed owner, or the signed-in user. The sidebar scopes its counts and tags to it, and shows "Back to my recipes" when a signed-in user views someone else's page.
 - **Own-only pages.** The shopping list, ideas, settings and export belong to the signed-in user.
-- **Settings.** A profile section with handle (with availability check), display name, language and, in `local` mode, password. Show a note that changing the handle breaks old `/u/` links and that recipe links keep working.
-- **Admin page.** User list, create signup link, create reset link. It's reachable only for the admin identity.
+- **Settings.** A profile button opens a dialog with handle (with availability check), display name and language, and in `local` mode will get a password. It notes that changing the handle breaks old `/u/` links and that recipe links keep working.
+- **Users dialog.** In settings, for the admin identity only. Today it lists users. Phase 3 adds create signup link and create reset link.
 - Strings in `messages/en.json` and `messages/hu.json`. Page titles use `usePageTitle`. Spacing follows the 4 px grid.
-- `CLAUDE.md` describes the ownership model since phase 1. Update the `EditorOnly` and `useEditMode` rules when phase 2 lands.
+- `CLAUDE.md` describes the ownership model and the edit gates.
 
 ## Tests
 
@@ -101,11 +101,9 @@ Local accounts (phase 3) get their own migration:
 
 ## Phases
 
-1. Migration, `getUser`, ownership in queries, the status split, per-user tags, language backfill and worker tests. It works in `cloudflare-access` mode, so your live site can adopt it first.
-2. Frontend: `/u/:handle` routing, owner context, the `/` redirect and sign-in page, profile settings, the admin users page.
+1. Done. Migration, `getUser`, ownership in queries, the status split, per-user tags, language backfill and worker tests. It works in `cloudflare-access` mode, so your live site can adopt it first.
+2. Done. Frontend: `/u/:handle` routing, page owner, the `/` redirect and sign-in page, profile settings, the users dialog.
 3. `local` mode: accounts, sessions, signup and reset links, login and signup pages. This ships with the self-hosting PR for `trusted-header` and `local`.
-
-Rough size: comparable to the self-hosting work. Re-estimate after phase 1.
 
 ## Data and privacy
 

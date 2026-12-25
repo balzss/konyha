@@ -143,14 +143,23 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## How sign-in works
 
-The settings page links to `/auth/login`. Access guards that path, so you sign in there. Access sets a `CF_Authorization` cookie for the whole domain. The app validates that token (issuer, audience, expiry, signature) on every write, on the shopping list and on export, on the Worker and on the Node server alike. `GET /api/session` tells the UI whether to show edit controls. Hiding buttons is only a convenience. The server enforces the rules.
+The settings page links to `/auth/login`. Access guards that path, so you sign in there. Access sets a `CF_Authorization` cookie for the whole domain. The app validates that token (issuer, audience, expiry, signature) on every write, on the shopping list and on export, on the Worker and on the Node server alike. `GET /api/session` tells the UI who is signed in. Hiding buttons is only a convenience. The server enforces the rules.
+
+## Users and pages
+
+Everyone you let in has their own recipes, tags, ideas, knowledge entries and shopping list. Behind Cloudflare Access, the Access policy is the allowlist: add an email there and that person gets an account on their first sign-in. A policy that admits anyone is open signup.
+
+- **Pages.** A user's recipes live at `/u/<handle>`. The handle starts random, and each user can change it under Profile in settings. Recipe links (`/r/<id>`) keep working when a handle changes, but old `/u/` links don't.
+- **Visibility.** A recipe is *In development*, *Ready (private)* or *Ready (public)*. Visitors and other users see only public ones. Only the owner sees the rest, the admin included.
+- **Names.** A user can set a display name. On a site with one user nothing names the owner, because it's implied. With several, the sidebar entry reads "Cara's recipes" and a recipe page has a byline.
+- **Admin.** `ADMIN_IDENTITY` names the admin. Their first sign-in claims the recipes that existed before users did. Only they change the site name and the optional features, and they see the list of users under Users in settings.
 
 ## Data
 
-- Export and import (JSON) are on the settings page in edit mode. Import replaces everything.
+- Export and import (JSON) are on the settings page when you're signed in. Import replaces your own recipes, tags, ideas and shopping list.
 - Dates are stored as ISO strings, and ingredients and instructions as JSON text.
-- The shopping list is only visible in edit mode.
-- Site settings (name, language, optional features) live in the database. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+- The shopping list is only visible when you're signed in, and it's yours alone.
+- Site settings (name, optional features) live in the database and belong to the admin. The language is each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
 
 ## Optional features
 

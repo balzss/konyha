@@ -16,7 +16,7 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Hono app 
 - Strings go in `messages/en.json` and `messages/hu.json`. Use `useTranslations` from `use-intl`.
 - Routing is React Router (`src/app/router.tsx`). The theme is per visitor (`src/app/providers/ThemeProvider.tsx`). Site config such as the name and the feature switches lives in the database and belongs to the admin. The language is each user's own. View preferences (sort order, list or grid, columns) are per visitor, in localStorage, through `useViewPreferences`.
 - Spacing is on a 4 px grid: 4 inside a line, 8 between siblings, 12 between groups and between cards, 16 for a card's inset (12 on phones). Follow it for new cards and panels.
-- Optional features (shopping list, ideas, archive) can be switched off in settings. A feature is an area with its own page and menu entry. Its key is in `FEATURE_KEYS` and `DEFAULT_FEATURES` in `shared/types.ts`, and typecheck fails until it also has an entry in `featureNav` (`src/app/layout/feature-nav.tsx`) and `featureRoutes` (`src/app/router.tsx`). They're two lists because pages import the sidebar, so one list would be an import cycle. Add the strings `feature_<key>` and `feature_<key>Description` in both languages. Entry points inside other features check `useFeatures()`. Hiding a feature is not protection: the API stays behind the editor check.
+- Optional features (shopping list, ideas, archive) can be switched off in settings. A feature is an area with its own page and menu entry. Its key is in `FEATURE_KEYS` and `DEFAULT_FEATURES` in `shared/types.ts`, and typecheck fails until it also has an entry in `featureNav` (`src/app/layout/feature-nav.tsx`) and `featureRoutes` (`src/app/router.tsx`). They're two lists because pages import the sidebar, so one list would be an import cycle. Add the strings `feature_<key>` and `feature_<key>Description` in both languages. Entry points inside other features check `useFeatures()`. Hiding a feature is not protection: the API stays behind the signed-in check.
 - Schema changes are new files in `migrations/`. Never edit an applied migration. wrangler applies them to D1, and the Node server applies them when it starts (`server/migrate.ts`).
 - Code in `worker/` runs on both runtimes, so it uses no Workers-only or Node-only APIs. It reaches the database through `Db` (`worker/db/types.ts`) and the built frontend through `Assets` (`worker/env.ts`). Queries must work on both D1 and SQLite. The worker suites run on both to prove it.
 
@@ -25,7 +25,7 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Hono app 
 ```
 src/app/         entry (main.tsx), router, providers/, and the app shell:
                  AppSidebar, PageShell, BottomNav, NotFoundPage
-src/features/    one folder per feature: recipes, tags, ideas, shopping-list, settings
+src/features/    one folder per feature: recipes, tags, ideas, knowledge, shopping-list, settings, admin
 src/components/  generic UI: ui/ (shadcn), layout/, inputs/, feedback/
 src/hooks/       hooks used by more than one feature
 src/lib/         generic helpers (api, utils, urls, view-preferences)
@@ -43,7 +43,7 @@ test/worker/     suites for the app, run in the Workers runtime and on SQLite (s
 ### Imports
 
 - `components/`, `hooks/` and `lib/` never import from `features/`. A feature imports another feature only when it has to (`recipes` uses `tags` and `ideas`). `app/` can import any feature.
-- Any layer can use the hooks in `src/app/providers/` (edit mode, theme, confirm dialog), since they apply everywhere.
+- Any layer can use the hooks in `src/app/providers/` (session, theme, confirm dialog), since they apply everywhere.
 - Import files by path, with `@/` for `src/` and `@shared/` for `shared/`. There are no barrel files that re-export components or hooks. `worker/db/index.ts` is the one re-export list, for the Worker's queries.
 - The worker, `server/`, `scripts/` and `test/` import `shared/` by relative path (`../shared/types`), because `@shared` is a frontend alias.
 - Keep the import graph free of cycles. `npx madge --circular --extensions ts,tsx --ts-config tsconfig.app.json src shared` should report none.
