@@ -1,6 +1,6 @@
 # Multi-user plan
 
-Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. Phases 1 (worker) and 2 (frontend) are implemented. Phase 3 is not.
+Goal: one Konyha instance serves a few people you trust (family, flatmates, friends), and each person has their own recipes. This is not multi-tenant hosting, and users can't discover each other. Sharing works the way it does with anyone else: send a link. All three phases are implemented.
 
 Related plans: [self-hosting](self-hosting-plan.md) covers the runtime and the auth modes, and [guest contributions](guest-contributions-plan.md) covers the per-user inbox. This plan starts after the `Db` interface (self-hosting step 1) and client-only mode, and comes before guest contributions. The `client` build supplies a constant implicit user, so every phase here must keep it building.
 
@@ -83,7 +83,7 @@ Local accounts (phase 3) get their own migration:
 - **Page owner.** `usePageOwner()` resolves it from the URL, the owner `PageShell` was given, the visitor's last viewed owner, or the signed-in user. The sidebar scopes its counts and tags to it, and shows "Back to my recipes" when a signed-in user views someone else's page.
 - **Own-only pages.** The shopping list, ideas, settings and export belong to the signed-in user.
 - **Settings.** A profile button opens a dialog with handle (with availability check), display name and language, and in `local` mode will get a password. It notes that changing the handle breaks old `/u/` links and that recipe links keep working.
-- **Users dialog.** In settings, for the admin identity only. Today it lists users. Phase 3 adds create signup link and create reset link.
+- **Users dialog.** In settings, for the admin identity only. It lists users, and in `local` mode it creates signup and reset links.
 - Strings in `messages/en.json` and `messages/hu.json`. Page titles use `usePageTitle`. Spacing follows the 4 px grid.
 - `CLAUDE.md` describes the ownership model and the edit gates.
 
@@ -103,7 +103,7 @@ Local accounts (phase 3) get their own migration:
 
 1. Done. Migration, `getUser`, ownership in queries, the status split, per-user tags, language backfill and worker tests. It works in `cloudflare-access` mode, so your live site can adopt it first.
 2. Done. Frontend: `/u/:handle` routing, page owner, the `/` redirect and sign-in page, profile settings, the users dialog.
-3. `local` mode: accounts, sessions, signup and reset links, login and signup pages. This ships with the self-hosting PR for `trusted-header` and `local`.
+3. Done. `local` mode: accounts, sessions, signup and reset links, login and signup pages. It shipped with `trusted-header` and `rateLimit` from the self-hosting plan.
 
 ## Data and privacy
 

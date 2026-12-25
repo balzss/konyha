@@ -39,7 +39,7 @@ jobs:
       - name: Build image
         run: docker build -t konyha .
       - name: Start container
-        run: docker run -d --name konyha -p 8080:8080 -v konyha-data:/data konyha
+        run: docker run -d --name konyha -p 8080:8080 -v konyha-data:/data -e ADMIN_IDENTITY=admin@example.com konyha
       - name: Wait for the health check
         run: |
           for i in $(seq 1 30); do
@@ -54,6 +54,8 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           curl -fsS http://localhost:8080/settings | grep -q '<div id="root">'
           curl -fsS http://localhost:8080/api/session | grep -q '"editor":false'
+          curl -fsS http://localhost:8080/api/session | grep -q '"authMode":"local"'
+          docker logs konyha 2>&1 | grep -q 'Create the admin account for admin@example.com'
           curl -fsS http://localhost:8080/r/missing | grep -q '<div id="root">'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)" = 404
           test "$(docker exec konyha id -u)" != 0

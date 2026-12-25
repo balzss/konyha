@@ -2,7 +2,7 @@
 
 Goal: let other people run Konyha on their own server (Docker, Node, SQLite) without Cloudflare. Docker is the primary, documented path. Cloudflare Workers stays a supported, optional deploy target, and nothing in the docs or defaults should present it as the default.
 
-Status: the Node target with `cloudflare-access` and `none` has shipped (steps 1 to 4 and 6 to 9, the first PR below), including the Docker image and the README. Still to do: the `trusted-header` and `local` modes and `rateLimit` (step 5), client-only mode, and the project site. Multi-user work hasn't started.
+Status: the Node target with `cloudflare-access` and `none` has shipped (steps 1 to 4 and 6 to 9, the first PR below), including the Docker image and the README. The `trusted-header` and `local` modes and `rateLimit` (step 5) have shipped too, with the multi-user plan's phase 3. Still to do: client-only mode and the project site.
 
 Users, ownership and the `local` accounts mode are in [multi-user-plan.md](multi-user-plan.md). A no-backend `client` mode, which doubles as the GitHub Pages demo, and the project site that hosts it are the last two sections of this file.
 
@@ -25,7 +25,7 @@ Keep `worker/` as the shared Hono app. Make it depend on small interfaces instea
 | `HTMLRewriter` on `/r/:id` | `worker/index.ts` | Runtime-neutral string rewrite, shared by both targets |
 | `@cf-wasm/og` | `worker/og.ts` | Import the bare `@cf-wasm/og` instead of `@cf-wasm/og/workerd`. It resolves to the package's Node build under Node, which renders a PNG with the repo's Noto Sans fonts. |
 | Cloudflare Access JWT | `worker/auth.ts` | Pluggable `getUser` (see Auth) |
-| Rate limiting (needed by login and guest contributions) | not built yet | One `rateLimit` function over `Db`, backed by a counter table (see step 5) |
+| Rate limiting (needed by login and guest contributions) | `rateLimit` in `worker/db/rate-limit.ts` | One `rateLimit` function over `Db`, backed by a counter table (see step 5) |
 | Custom domain, `TEAM_DOMAIN`, `POLICY_AUD`, `database_id` | `wrangler.jsonc` | Stay committed (Workers Builds reads them there). The README says which to replace in a fork |
 | Workers vitest pool | `vitest.config.ts`, `test/worker/setup.ts` | Second Node config running the same suites against SQLite |
 

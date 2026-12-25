@@ -1,10 +1,10 @@
 # Konyha development notes
 
-Konyha is a recipe site: Vite + React + React Router on the front, one Hono app on the back, SQLite for data, Cloudflare Access for the owner's sign-in. The app in `worker/` runs as a Cloudflare Worker with D1, or as a Node server (`server/`) with a SQLite file, which is what the Docker image runs. Read the README for the full picture.
+Konyha is a recipe site: Vite + React + React Router on the front, one Hono app on the back, SQLite for data, and one of four sign-in modes (`AUTH_MODE`: `none`, `cloudflare-access`, `trusted-header`, `local` accounts). The app in `worker/` runs as a Cloudflare Worker with D1, or as a Node server (`server/`) with a SQLite file, which is what the Docker image runs. Read the README for the full picture.
 
 ## Rules that matter
 
-- Every user owns their recipes, tags, ideas, knowledge entries and shopping list. `getUser` in `worker/auth.ts` turns a valid Access token into a user (created on first sign-in), and the middleware in `worker/api.ts` puts it in `c.var.user`. Queries in `worker/db/` take the owner id and filter on `owner_id`, so another user's row is not found and the API answers 404. Any new query on user data must do the same, with a test in `test/worker/ownership.test.ts`.
+- Every user owns their recipes, tags, ideas, knowledge entries and shopping list. `getUser` in `worker/auth.ts` turns what the auth mode proves (an Access token, a proxy header, or a `local` session cookie) into a user (created on first sign-in, except `local`, where a signup link makes accounts), and the middleware in `worker/api.ts` puts it in `c.var.user`. Queries in `worker/db/` take the owner id and filter on `owner_id`, so another user's row is not found and the API answers 404. Any new query on user data must do the same, with a test in `test/worker/ownership.test.ts`.
 - Reads are public, but a visitor sees only `ready_public` recipes. `development` and `ready_private` are visible to their owner alone, the admin included. Every write, the shopping list and export need a user. New write endpoints go under `/api` and are protected by the existing middleware. Never rely on hiding UI.
 - `ADMIN_IDENTITY` (the admin's email, an env var on both runtimes) names the admin. Their first sign-in claims every row with no owner. Only the admin changes the site name and the feature switches. The language is per user.
 - The session comes from `useSession()` (`src/app/providers/SessionProvider.tsx`): `user`, `signedIn`, `isAdmin`. Edit UI follows ownership, at three levels:
@@ -30,7 +30,7 @@ src/components/  generic UI: ui/ (shadcn), layout/, inputs/, feedback/
 src/hooks/       hooks used by more than one feature
 src/lib/         generic helpers (api, utils, urls, view-preferences)
 shared/          code the worker and the frontend both import: types, id, time, import-validation
-worker/          the Hono app: routes (api.ts), Access check (auth.ts), the recipe page (index.ts)
+worker/          the Hono app: routes (api.ts), sign-in by mode (auth.ts), local account routes (auth-routes.ts), the recipe page (index.ts)
 worker/db/       queries over `Db`, one file per entity. index.ts lists what api.ts can call.
 server/          the Node entry: SQLite adapter, migration runner, static files, settings from env vars
 test/worker/     suites for the app, run in the Workers runtime and on SQLite (setup in test/node/)

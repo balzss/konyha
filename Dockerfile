@@ -9,7 +9,7 @@ RUN npm prune --omit=dev
 
 FROM node:26-slim
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 DB_PATH=/data/konyha.db
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 DB_PATH=/data/konyha.db AUTH_MODE=local
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/server ./server
