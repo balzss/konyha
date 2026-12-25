@@ -38,6 +38,10 @@ export function loadConfig(env: Vars): ServerConfig {
   if (mode === 'cloudflare-access' && (!teamDomain || !policyAud)) {
     throw new Error('AUTH_MODE=cloudflare-access needs TEAM_DOMAIN and POLICY_AUD')
   }
+  const adminIdentity = (env.ADMIN_IDENTITY ?? '').trim().toLowerCase()
+  if (mode === 'local' && !/^[^\s@]+@[^\s@]+$/.test(adminIdentity)) {
+    throw new Error("AUTH_MODE=local needs ADMIN_IDENTITY set to the admin's email")
+  }
   const port = Number(env.PORT || 8080)
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
     throw new Error(`PORT must be a number from 0 to 65535, got "${env.PORT}"`)
@@ -73,7 +77,7 @@ export function loadConfig(env: Vars): ServerConfig {
     policyAud: mode === 'cloudflare-access' ? policyAud : '',
     trustedHeader: env.TRUSTED_HEADER || 'Remote-User',
     trustedProxyHeader: env.TRUSTED_PROXY_HEADER ?? '',
-    adminIdentity: (env.ADMIN_IDENTITY ?? '').trim().toLowerCase(),
+    adminIdentity,
     publicOrigin,
   }
 }

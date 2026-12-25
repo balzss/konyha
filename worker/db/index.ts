@@ -24,11 +24,23 @@ export { createEntry, deleteEntry, getEntry, listEntries, updateEntry } from './
 export { rateLimit } from './rate-limit'
 export { exportAll, importAll } from './transfer'
 export {
+  createLocalUser,
   findOrCreateUser,
+  getPasswordHash,
   getSoleUser,
+  getUserByIdentity,
   getUserByHandle,
   getUserById,
   handleTaken,
   listUsers,
+  setPasswordHash,
   updateUser,
 } from './users'
+export { AUTH_TOKEN_DAYS, consumeAuthToken, createAuthToken, getAuthToken } from './auth-tokens'
+export {
+  createSession,
+  deleteExpiredSessions,
+  deleteSession,
+  deleteUserSessions,
+  getSessionUser,
+} from './sessions'

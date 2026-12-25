@@ -15,12 +15,15 @@ CREATE TABLE sessions (
 CREATE INDEX idx_sessions_user ON sessions(user_id);
 CREATE INDEX idx_sessions_expires ON sessions(expires_at);
 
--- A signup token has no user yet. A reset token names the user whose password it changes.
+-- A signup token has no user yet, and its identity, when set, is the email it must sign up with.
+-- A reset token names the user whose password it changes. created_by is null for the link the
+-- server prints on first start, before any admin exists.
 CREATE TABLE auth_tokens (
   token_hash TEXT PRIMARY KEY,
   kind TEXT NOT NULL CHECK (kind IN ('signup', 'reset')),
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
-  created_by TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  identity TEXT,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL,
   used_at TEXT

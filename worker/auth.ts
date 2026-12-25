@@ -1,8 +1,10 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import type { MiddlewareHandler } from 'hono'
-import type { User } from '../shared/types'
+import type { Me, User } from '../shared/types'
+import { getSessionUser } from './db/sessions'
 import { findOrCreateUser } from './db/users'
 import type { Env } from './env'
+import { hashToken } from './tokens'
 
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>()
 
@@ -19,6 +21,13 @@ function readToken(req: Request): string | null {
   const header = req.headers.get('cf-access-jwt-assertion')
   if (header) return header
   const match = (req.headers.get('cookie') ?? '').match(/(?:^|;\s*)CF_Authorization=([^;]+)/)
+  return match ? match[1] : null
+}
+
+export const SESSION_COOKIE = 'konyha_session'
+
+export function readCookie(req: Request, name: string): string | null {
+  const match = (req.headers.get('cookie') ?? '').match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`))
   return match ? match[1] : null
 }
 
@@ -78,14 +87,21 @@ async function verifiedIdentity(env: Env, req: Request): Promise<string | null> 
 }
 
 /**
- * The user behind the request, or null for a visitor. A verified identity that has no user yet
- * creates one, so the proxy's policy is the allowlist.
+ * The user behind the request, or null for a visitor. In the proxy modes a verified identity that
+ * has no user yet creates one, so the proxy's policy is the allowlist. Local accounts are made by
+ * signing up with a link, never by a request alone.
  */
 export async function getUser(env: Env, req: Request): Promise<User | null> {
+  if (env.AUTH_MODE === 'local' && env.DEV_AUTH_BYPASS !== 'true') {
+    const token = readCookie(req, SESSION_COOKIE)
+    return token ? getSessionUser(env.DB, await hashToken(token)) : null
+  }
   const identity = await verifiedIdentity(env, req)
   if (!identity) return null
   return findOrCreateUser(env.DB, identity, identity === adminIdentity(env))
 }
+
+export const toMe = (env: Env, user: User): Me => ({ ...user, isAdmin: isAdmin(env, user) })
 
 export type AppEnv = { Bindings: Env; Variables: { user: User | null } }
 

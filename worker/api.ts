@@ -1,7 +1,18 @@
 import { Hono, type Context } from 'hono'
 import { etag } from 'hono/etag'
 import { z, ZodError } from 'zod'
-import { getUser, isAdmin, requireAdmin, requireUser, sameOriginWrites, type AppEnv } from './auth'
+import {
+  getUser,
+  isAdmin,
+  readCookie,
+  requireAdmin,
+  requireUser,
+  sameOriginWrites,
+  SESSION_COOKIE,
+  toMe,
+  type AppEnv,
+} from './auth'
+import { adminLinkRoutes, authRoutes, setSessionCookie } from './auth-routes'
 import type { Env } from './env'
 import * as db from './db'
 import {
@@ -124,12 +135,30 @@ const PUBLIC_READS = [
   /^\/api\/config$/,
 ]
 
+// Signing in and using a link happen before there is a user. The routes check the mode themselves.
+const PUBLIC_AUTH = [
+  { method: 'GET', pattern: /^\/api\/auth\/signup\/[^/]+$/ },
+  { method: 'POST', pattern: /^\/api\/auth\/(login|logout|signup|reset)$/ },
+]
+
 api.use('*', async (c, next) => {
   c.set('user', await getUser(c.env, c.req.raw))
   const method = c.req.method
   const isRead = method === 'GET' || method === 'HEAD'
   if (isRead && PUBLIC_READS.some((pattern) => pattern.test(c.req.path))) return next()
+  if (PUBLIC_AUTH.some((rule) => rule.method === method && rule.pattern.test(c.req.path))) {
+    return next()
+  }
   return requireUser(c, next)
+})
+
+// A local session lasts 30 days from the last visit, so each signed-in response renews the cookie.
+// The auth routes set their own, and a sign-out must not bring the old one back.
+api.use('*', async (c, next) => {
+  await next()
+  if (c.env.AUTH_MODE !== 'local' || !c.var.user || c.req.path.startsWith('/api/auth/')) return
+  const secret = readCookie(c.req.raw, SESSION_COOKIE)
+  if (secret) setSessionCookie(c, secret)
 })
 
 // Whose data a read shows: the owner named by ?owner=<handle>, else the signed-in user, else the
@@ -143,8 +172,6 @@ async function readScope(c: Context<AppEnv>) {
     : (viewer ?? (await db.getSoleUser(c.env.DB)))
   return { viewer, owner, own: owner !== null && owner.id === viewer?.id }
 }
-
-const toMe = (env: Env, user: User) => ({ ...user, isAdmin: isAdmin(env, user) })
 
 api.onError((error, c) => {
   if (error instanceof ZodError) {
@@ -205,6 +232,9 @@ api.get('/users/:handle', async (c) => {
 })
 
 api.get('/admin/users', requireAdmin, async (c) => c.json(await db.listUsers(c.env.DB)))
+
+api.route('/auth', authRoutes)
+api.route('/admin', adminLinkRoutes)
 
 // ---------- Recipes ----------
 

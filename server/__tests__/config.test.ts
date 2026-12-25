@@ -52,11 +52,24 @@ describe('loadConfig', () => {
   })
 
   it('ignores the Access settings outside cloudflare-access mode', () => {
-    expect(loadConfig({ AUTH_MODE: 'local', TEAM_DOMAIN: 'a', POLICY_AUD: 'b' })).toMatchObject({
-      authMode: 'local',
-      teamDomain: '',
-      policyAud: '',
-    })
+    expect(
+      loadConfig({
+        AUTH_MODE: 'local',
+        ADMIN_IDENTITY: 'a@example.com',
+        TEAM_DOMAIN: 'a',
+        POLICY_AUD: 'b',
+      })
+    ).toMatchObject({ authMode: 'local', teamDomain: '', policyAud: '' })
+  })
+
+  it('needs an admin email in local mode', () => {
+    expect(() => loadConfig({ AUTH_MODE: 'local' })).toThrow(/ADMIN_IDENTITY/)
+    expect(() => loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: 'admin' })).toThrow(
+      /ADMIN_IDENTITY/
+    )
+    expect(
+      loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: ' Admin@Example.com ' }).adminIdentity
+    ).toBe('admin@example.com')
   })
 
   it('fails on a mode it does not know', () => {

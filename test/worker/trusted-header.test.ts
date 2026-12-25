@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import app from '../../worker'
 import type { Env } from '../../worker/env'
-import { makeToken, resetData, testEnv } from './helpers'
-
-// Bindings aren't enumerable on the Workers env, so a spread would lose DB. Inherit from it instead.
-const withEnv = (overrides: Partial<Env>): Env => Object.assign(Object.create(testEnv), overrides)
+import { makeToken, resetData, withEnv } from './helpers'
 
 const proxied = withEnv({ AUTH_MODE: 'trusted-header' })
 

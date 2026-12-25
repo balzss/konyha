@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clientIp } from '../../worker/client-ip'
 import { rateLimit } from '../../worker/db'
-import type { Env } from '../../worker/env'
-import { resetData, testEnv } from './helpers'
+import { resetData, testEnv, withEnv } from './helpers'
 
 const at = 1_000_000
 
@@ -40,31 +39,30 @@ describe('rateLimit', () => {
 describe('clientIp', () => {
   const request = (headers: Record<string, string> = {}) =>
     new Request('https://knyh.test/', { headers })
-  const envWith = (overrides: Partial<Env>): Env => Object.assign(Object.create(testEnv), overrides)
 
   it('uses the socket address the server saw', () => {
-    expect(clientIp(envWith({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: '10.0.0.5' }), request())).toBe(
+    expect(clientIp(withEnv({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: '10.0.0.5' }), request())).toBe(
       '10.0.0.5'
     )
   })
 
   it('ignores the proxy header unless one is named', () => {
-    const env = envWith({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: '10.0.0.5' })
+    const env = withEnv({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: '10.0.0.5' })
     expect(clientIp(env, request({ 'X-Forwarded-For': '1.2.3.4' }))).toBe('10.0.0.5')
   })
 
   it('reads the named header, and the first entry of a list', () => {
-    const env = envWith({ TRUSTED_PROXY_HEADER: 'X-Forwarded-For', CLIENT_IP: '10.0.0.5' })
+    const env = withEnv({ TRUSTED_PROXY_HEADER: 'X-Forwarded-For', CLIENT_IP: '10.0.0.5' })
     expect(clientIp(env, request({ 'X-Forwarded-For': '1.2.3.4, 10.0.0.1' }))).toBe('1.2.3.4')
   })
 
   it('falls back to the socket address when the named header is missing', () => {
-    const env = envWith({ TRUSTED_PROXY_HEADER: 'CF-Connecting-IP', CLIENT_IP: '10.0.0.5' })
+    const env = withEnv({ TRUSTED_PROXY_HEADER: 'CF-Connecting-IP', CLIENT_IP: '10.0.0.5' })
     expect(clientIp(env, request())).toBe('10.0.0.5')
   })
 
   it('shares one bucket when nothing says where the request came from', () => {
-    expect(clientIp(envWith({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: undefined }), request())).toBe(
+    expect(clientIp(withEnv({ TRUSTED_PROXY_HEADER: '', CLIENT_IP: undefined }), request())).toBe(
       'unknown'
     )
   })
