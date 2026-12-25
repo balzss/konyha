@@ -1,6 +1,5 @@
 {
   "Navigation": {
-    "users": "Users",
     "backToMyRecipes": "Back to my recipes",
     "recipes": "Recipes",
     "tags": "Tags",
@@ -35,6 +34,10 @@
     "removeFromRecipe": "Remove tag"
   },
   "SettingsPage": {
+    "profileEdit": "Edit profile",
+    "users": "Users",
+    "usersIntro": "The people with an account on this site.",
+    "usersShow": "Show users",
     "profile": "Profile",
     "handle": "Handle",
     "displayName": "Display name",
@@ -397,8 +400,7 @@
     "deleteConfirmButton": "Delete",
     "cancelButton": "Cancel"
   },
-  "AdminUsersPage": {
-    "title": "Users",
+  "UsersDialog": {
     "joined": "Joined {date}"
   },
   "LoginPage": {

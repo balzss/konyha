@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
+import { UserPen } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -10,6 +11,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from '@/components/layout/ResponsiveDialog'
 import { myToast } from '@/components/feedback/toast'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useConfig } from '@/hooks/use-config'
@@ -19,8 +28,8 @@ import { useUpdateProfile } from './use-update-profile'
 
 type Language = 'en' | 'hu'
 
-/** The signed-in user's handle, display name and language. */
-export function ProfileSection() {
+/** The fields of the signed-in user's profile. Mounted when the dialog opens, so it starts from what is saved. */
+function ProfileForm({ onSaved }: { onSaved: () => void }) {
   const t = useTranslations('SettingsPage')
   const { user } = useSession()
   const { data: config } = useConfig()
@@ -46,6 +55,7 @@ export function ProfileSection() {
           setHandle(me.handle)
           setDisplayName(me.displayName ?? '')
           myToast({ message: t('profileSaved') })
+          onSaved()
         },
         onError: (error) =>
           myToast({ message: t('profileFailed', { message: getErrorMessage(error) }) }),
@@ -61,8 +71,7 @@ export function ProfileSection() {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label>{t('profile')}</Label>
+    <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
           {t('handle')}
@@ -119,5 +128,37 @@ export function ProfileSection() {
         </Select>
       </div>
     </div>
+  )
+}
+
+/** A summary of the profile with a button that opens the form. */
+export function ProfileDialog() {
+  const t = useTranslations('SettingsPage')
+  const { user } = useSession()
+  const [open, setOpen] = useState(false)
+  if (!user) return null
+
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">
+        {user.displayName ? `${user.displayName} (@${user.handle})` : `@${user.handle}`}
+      </p>
+      <ResponsiveDialog open={open} onOpenChange={setOpen}>
+        <ResponsiveDialogTrigger asChild>
+          <Button variant="outline">
+            <UserPen />
+            {t('profileEdit')}
+          </Button>
+        </ResponsiveDialogTrigger>
+        <ResponsiveDialogContent>
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>{t('profile')}</ResponsiveDialogTitle>
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogBody>
+            <ProfileForm onSaved={() => setOpen(false)} />
+          </ResponsiveDialogBody>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </>
   )
 }

@@ -1,6 +1,5 @@
 {
   "Navigation": {
-    "users": "Felhasználók",
     "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "tags": "Címkék",
@@ -35,6 +34,10 @@
     "removeFromRecipe": "Címke eltávolítása"
   },
   "SettingsPage": {
+    "profileEdit": "Profil szerkesztése",
+    "users": "Felhasználók",
+    "usersIntro": "A webhelyen fiókkal rendelkező emberek.",
+    "usersShow": "Felhasználók megjelenítése",
     "profile": "Profil",
     "handle": "Azonosító",
     "displayName": "Megjelenített név",
@@ -397,8 +400,7 @@
     "deleteConfirmButton": "Törlés",
     "cancelButton": "Mégse"
   },
-  "AdminUsersPage": {
-    "title": "Felhasználók",
+  "UsersDialog": {
     "joined": "Csatlakozott: {date}"
   },
   "LoginPage": {

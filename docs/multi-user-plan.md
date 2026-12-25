@@ -21,13 +21,13 @@ Related plans: [self-hosting](self-hosting-plan.md) covers the runtime and the a
 
 ## Modes
 
-| Mode | Users |
-|---|---|
-| `cloudflare-access` | Access policy is the allowlist. The Access email is the identity. |
-| `trusted-header` | The proxy's policy is the allowlist. The identity is the header value. |
-| `local` | Built-in accounts. The identity is the user's email. The admin creates signup links. |
-| `none` | No sign-in. One implicit user owns everything and is the admin. Public read-only. |
-| `client` | No backend. One implicit user. See the client-only section of the self-hosting plan. |
+| Mode                | Users                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| `cloudflare-access` | Access policy is the allowlist. The Access email is the identity.                    |
+| `trusted-header`    | The proxy's policy is the allowlist. The identity is the header value.               |
+| `local`             | Built-in accounts. The identity is the user's email. The admin creates signup links. |
+| `none`              | No sign-in. One implicit user owns everything and is the admin. Public read-only.    |
+| `client`            | No backend. One implicit user. See the client-only section of the self-hosting plan. |
 
 In `cloudflare-access` mode, use Access's One-time PIN provider with an email-list policy (or an Access Group). Adding a user means adding their email in the Zero Trust dashboard. Konyha doesn't edit Access policies, because that would need a broad API token in the Worker. Reads stay public, so Access guards a sign-in entry path (for example `/login`) and the write API, and the app sends signed-out visitors there. Cloudflare only sends codes to addresses the policy allows. Zero Trust is free up to 50 users.
 
@@ -78,7 +78,7 @@ Local accounts (phase 3) get their own migration:
 
 ## Frontend
 
-- **Routes.** `/` (redirect or sign-in), `/u/:handle`, `/r/:id`, `/login`, `/signup/:token`, and an admin users page. Tag filters stay in `?tag=` on the user's page, so there is no per-tag route.
+- **Routes.** `/` (redirect or sign-in), `/u/:handle`, `/r/:id`, `/login`, `/signup/:token`, and a users dialog in settings. Tag filters stay in `?tag=` on the user's page, so there is no per-tag route.
 - **Edit mode.** `useEditMode().editor` is replaced by a session hook that returns the current user. A recipe's edit UI shows when `user.id === recipe.ownerId`. `EditorOnly` becomes a guard for signed-in pages, plus an owner check on recipe pages. UI hiding is never the protection, and the worker checks ownership regardless.
 - **Owner context in `PageShell`.** It carries the page owner. It renders the owner header, scopes the sidebar to that owner's tags, and shows "Back to my recipes" when a signed-in user views someone else's page.
 - **Own-only pages.** The shopping list, ideas, settings and export belong to the signed-in user.

@@ -1,17 +1,22 @@
 import { Link } from 'react-router-dom'
 import { useLocale, useTranslations } from 'use-intl'
-import NotFoundPage from '@/app/NotFoundPage'
-import { PageShell } from '@/app/layout/PageShell'
-import { useSession } from '@/app/providers/SessionProvider'
-import { EditorOnly } from '@/components/layout/EditorOnly'
+import { Users } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Loader } from '@/components/layout/Loader'
-import { PageLayout } from '@/components/layout/PageLayout'
-import { usePageTitle } from '@/hooks/use-page-title'
+import {
+  ResponsiveDialog,
+  ResponsiveDialogBody,
+  ResponsiveDialogContent,
+  ResponsiveDialogHeader,
+  ResponsiveDialogTitle,
+  ResponsiveDialogTrigger,
+} from '@/components/layout/ResponsiveDialog'
 import { getUserUrl } from '@/lib/urls'
 import { useAdminUsers } from './use-admin-users'
 
+// Mounted only while the dialog is open, so the list is fetched when someone looks at it
 function UserList() {
-  const t = useTranslations('AdminUsersPage')
+  const t = useTranslations('UsersDialog')
   const locale = useLocale()
   const { users, loading } = useAdminUsers()
 
@@ -38,26 +43,26 @@ function UserList() {
   )
 }
 
-/** The people with an account on this site. Only the admin sees it. */
-export default function AdminUsersPage() {
-  const t = useTranslations('AdminUsersPage')
-  const { isAdmin, loading } = useSession()
-  usePageTitle(t('title'))
+/** The people with an account on this site, behind a button. Only the admin sees it. */
+export function UsersDialog() {
+  const t = useTranslations('SettingsPage')
 
   return (
-    <EditorOnly>
-      {!isAdmin && !loading ? (
-        <NotFoundPage />
-      ) : (
-        <PageShell
-          sidebarPath="/admin/users"
-          topBarContent={<span className="mr-4 font-bold">{t('title')}</span>}
-        >
-          <PageLayout>
-            <UserList />
-          </PageLayout>
-        </PageShell>
-      )}
-    </EditorOnly>
+    <ResponsiveDialog>
+      <ResponsiveDialogTrigger asChild>
+        <Button variant="outline">
+          <Users />
+          {t('usersShow')}
+        </Button>
+      </ResponsiveDialogTrigger>
+      <ResponsiveDialogContent>
+        <ResponsiveDialogHeader>
+          <ResponsiveDialogTitle>{t('users')}</ResponsiveDialogTitle>
+        </ResponsiveDialogHeader>
+        <ResponsiveDialogBody>
+          <UserList />
+        </ResponsiveDialogBody>
+      </ResponsiveDialogContent>
+    </ResponsiveDialog>
   )
 }

@@ -13,7 +13,8 @@ import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfig } from '@/hooks/use-config'
 import { FeaturesDialog } from './FeaturesDialog'
-import { ProfileSection } from './ProfileSection'
+import { UsersDialog } from '@/features/admin/UsersDialog'
+import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
@@ -54,12 +55,22 @@ export default function SettingsPage() {
 
         {signedIn && (
           <>
-            <ProfileSection />
+            <div className="flex flex-col items-start gap-2 mt-3">
+              <Label>{t('profile')}</Label>
+              <ProfileDialog />
+            </div>
             {isAdmin && (
               <div className="flex flex-col items-start gap-2 mt-3">
                 <Label>{t('features')}</Label>
                 <p className="text-sm text-muted-foreground">{t('featuresIntro')}</p>
                 <FeaturesDialog disabled={configLoading} />
+              </div>
+            )}
+            {isAdmin && (
+              <div className="flex flex-col items-start gap-2 mt-3">
+                <Label>{t('users')}</Label>
+                <p className="text-sm text-muted-foreground">{t('usersIntro')}</p>
+                <UsersDialog />
               </div>
             )}
             <div className="flex flex-col items-start gap-2 mt-3">
