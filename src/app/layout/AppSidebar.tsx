@@ -37,8 +37,8 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const tTopBar = useTranslations('TopBar')
   const { isMobile, setOpenMobile } = useSidebar()
   const { user, signedIn } = useSession()
-  const { handle, isOwn } = usePageOwner()
-  const { profile } = useOwnerProfile(handle)
+  const { handle, isOwn, showOwner } = usePageOwner()
+  const { profile } = useOwnerProfile(isOwn ? null : handle)
   const { recipes } = useRecipes({ archived: false })
   const features = useFeatures()
   const readyCount = recipes.filter((recipe) => isReady(recipe.status)).length
@@ -79,15 +79,14 @@ export function AppSidebar({ path }: AppSidebarProps) {
                   isActive={false}
                 />
               )}
-              {!isOwn && profile && (
-                <li className="px-2 pb-1 pt-2 text-sm font-bold">
-                  {profile.displayName || profile.handle}
-                </li>
-              )}
               <SidebarNavLink
                 href={getUserUrl(handle)}
                 icon={<BookOpenText />}
-                label={t('recipes')}
+                label={
+                  showOwner && profile?.displayName
+                    ? t('ownerRecipes', { name: profile.displayName })
+                    : t('recipes')
+                }
                 badge={`${readyCount}/${recipes.length}`}
                 // Only highlight recipes when on root path without tag filter
                 isActive={path === '/' && selectedTagIds.length === 0}

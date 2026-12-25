@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { useParams } from 'react-router-dom'
 import { TopBar } from '@/components/layout/TopBar'
 import { PageOwnerContext } from '@/hooks/use-page-owner'
+import { rememberOwner } from '@/lib/remembered-owner'
 import { AppSidebar } from './AppSidebar'
 
 type PageShellProps = {
@@ -24,6 +26,13 @@ export function PageShell({
   mainClassName = 'w-full min-w-0 mt-16 mx-auto',
   children,
 }: PageShellProps) {
+  // Pages that have no owner of their own, like Settings, show the one a visitor viewed last
+  const { handle: urlHandle } = useParams()
+  const pageOwner = urlHandle ?? owner
+  useEffect(() => {
+    if (pageOwner) rememberOwner(pageOwner)
+  }, [pageOwner])
+
   return (
     <PageOwnerContext.Provider value={owner}>
       <div className="flex w-full">

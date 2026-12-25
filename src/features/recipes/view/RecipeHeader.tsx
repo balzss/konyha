@@ -29,7 +29,7 @@ export function RecipeHeader({
   titleRef,
 }: RecipeHeaderProps) {
   const t = useTranslations('RecipeView')
-  const { handle } = usePageOwner()
+  const { handle, showOwner } = usePageOwner()
   const isOwner = useIsRecipeOwner(recipe)
   const formatTotalTime = useFormatTotalTime()
   const scaled = factor !== 1
@@ -57,7 +57,7 @@ export function RecipeHeader({
       <h1 ref={titleRef} className="font-bold text-3xl md:text-4xl">
         {recipe.title}
       </h1>
-      {recipe.owner && !isOwner && (
+      {showOwner && recipe.owner && !isOwner && (
         <p className="text-muted-foreground">
           {t('by')}{' '}
           <Link to={getUserUrl(recipe.owner.handle)} className="hover:underline">

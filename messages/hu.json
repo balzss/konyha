@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "ownerRecipes": "{name} receptjei",
     "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "tags": "Címkék",

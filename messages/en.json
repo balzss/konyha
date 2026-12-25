@@ -1,5 +1,6 @@
 {
   "Navigation": {
+    "ownerRecipes": "{name}'s recipes",
     "backToMyRecipes": "Back to my recipes",
     "recipes": "Recipes",
     "tags": "Tags",
