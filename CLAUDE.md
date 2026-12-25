@@ -66,4 +66,4 @@ test/worker/     suites for the app, run in the Workers runtime and on SQLite (s
 
 Run the Node server with `npm run build && npm start`. CI also builds and smoke-tests the Docker image.
 
-Pushing to `main` deploys the site, whether or not CI is green. Use a pull request first.
+Pushing to `main` deploys the site, whether or not CI is green.
