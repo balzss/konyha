@@ -8,7 +8,6 @@ export function useOwnerProfile(handle: string | null) {
     queryKey: ['users', handle],
     queryFn: () => api<OwnerRef>(`/api/users/${handle}`),
     enabled: handle !== null,
-    staleTime: 5 * 60_000,
   })
   return { profile: data ?? null }
 }

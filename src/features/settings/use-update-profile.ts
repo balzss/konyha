@@ -17,6 +17,7 @@ export function useUpdateProfile() {
       // The language and the handle show up in config, lists, tags and the owner's page
       queryClient.invalidateQueries({ queryKey: ['userConfig'] })
       queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       queryClient.invalidateQueries({ queryKey: ['recipes'] })
       queryClient.invalidateQueries({ queryKey: ['tags'] })
     },
