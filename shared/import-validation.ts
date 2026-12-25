@@ -196,6 +196,7 @@ export function normalizeImportData(data: any): DatabaseSchema {
             return {
               id: entry.id,
               title: entry.title,
+              summary: typeof entry.summary === 'string' ? entry.summary : '',
               keywords: typeof entry.keywords === 'string' ? entry.keywords : '',
               body: typeof entry.body === 'string' ? entry.body : '',
               createdAt,

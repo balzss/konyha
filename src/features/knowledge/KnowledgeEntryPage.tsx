@@ -26,15 +26,16 @@ import { usePageTitle } from '@/hooks/use-page-title'
 import {
   KNOWLEDGE_BODY_MAX_LENGTH,
   KNOWLEDGE_KEYWORDS_MAX_LENGTH,
+  KNOWLEDGE_SUMMARY_MAX_LENGTH,
   KNOWLEDGE_TITLE_MAX_LENGTH,
   type KnowledgeEntry,
 } from '@shared/types'
 import { KnowledgeBody } from './KnowledgeBody'
 import { useKnowledge, useKnowledgeMutations } from './use-knowledge'
 
-type Draft = { title: string; keywords: string; body: string }
+type Draft = { title: string; summary: string; keywords: string; body: string }
 
-const EMPTY_DRAFT: Draft = { title: '', keywords: '', body: '' }
+const EMPTY_DRAFT: Draft = { title: '', summary: '', keywords: '', body: '' }
 
 type EntryFormProps = {
   draft: Draft
@@ -63,6 +64,17 @@ function EntryForm({ draft, onChange, onSubmit }: EntryFormProps) {
           autoComplete="off"
           autoFocus={draft.title === ''}
           onChange={(e) => onChange({ ...draft, title: e.target.value })}
+        />
+      </div>
+      <div className="grid w-full items-center gap-2">
+        <Label htmlFor="knowledge-summary">{t('summaryLabel')}</Label>
+        <Textarea
+          id="knowledge-summary"
+          value={draft.summary}
+          maxLength={KNOWLEDGE_SUMMARY_MAX_LENGTH}
+          placeholder={t('summaryPlaceholder')}
+          className="min-h-20"
+          onChange={(e) => onChange({ ...draft, summary: e.target.value })}
         />
       </div>
       <div className="grid w-full items-center gap-2">
@@ -122,12 +134,13 @@ export default function KnowledgeEntryPage() {
   const goToList = () => navigate('/knowledge')
   const failed = (message: string) => ({ onError: () => myToast({ message }) })
   const saving = createEntry.isPending || updateEntry.isPending
-  // A saved entry needs a change to save. The server trims title and keywords, so compare them trimmed.
+  // A saved entry needs a change to save. The server trims title, summary and keywords, so compare them trimmed.
   const changed =
     isNew ||
     (draft !== null &&
       entry !== undefined &&
       (draft.title.trim() !== entry.title ||
+        draft.summary.trim() !== entry.summary ||
         draft.keywords.trim() !== entry.keywords ||
         draft.body !== entry.body))
   const canSave = draft !== null && draft.title.trim() !== '' && changed && !saving
@@ -148,7 +161,13 @@ export default function KnowledgeEntryPage() {
   }
 
   const startEditing = () => {
-    if (entry) setDraft({ title: entry.title, keywords: entry.keywords, body: entry.body })
+    if (entry)
+      setDraft({
+        title: entry.title,
+        summary: entry.summary,
+        keywords: entry.keywords,
+        body: entry.body,
+      })
   }
 
   const handleDelete = async () => {
@@ -178,6 +197,7 @@ export default function KnowledgeEntryPage() {
         <h1 ref={setTitleEl} className="text-3xl font-bold md:text-4xl">
           {entry.title}
         </h1>
+        {entry.summary && <p className="text-muted-foreground">{entry.summary}</p>}
         <KnowledgeBody body={entry.body} />
         {entry.keywords && (
           <p className="mt-6 text-sm italic text-muted-foreground">

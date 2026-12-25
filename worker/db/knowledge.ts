@@ -6,24 +6,26 @@ import type { Db, DbStatement } from './types'
 type KnowledgeRow = {
   id: string
   title: string
+  summary: string
   keywords: string
   body: string
   created_at: string
   updated_at: string
 }
 
-const COLUMNS = 'id, title, keywords, body, created_at, updated_at'
+const COLUMNS = 'id, title, summary, keywords, body, created_at, updated_at'
 
 const toEntry = (row: KnowledgeRow): KnowledgeEntry => ({
   id: row.id,
   title: row.title,
+  summary: row.summary,
   keywords: row.keywords,
   body: row.body,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 })
 
-type KnowledgeInput = { title: string; keywords: string; body: string }
+type KnowledgeInput = { title: string; summary: string; keywords: string; body: string }
 
 /** Most recently edited first. */
 export async function listEntries(db: Db, ownerId: string): Promise<KnowledgeEntry[]> {
@@ -56,8 +58,8 @@ export async function createEntry(
   const id = generateId()
   const now = new Date().toISOString()
   await db
-    .prepare(`INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, input.title, input.keywords, input.body, now, now, ownerId)
+    .prepare(`INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(id, input.title, input.summary, input.keywords, input.body, now, now, ownerId)
     .run()
   return (await getEntry(db, ownerId, id))!
 }
@@ -70,10 +72,18 @@ export async function updateEntry(
 ): Promise<KnowledgeEntry | null> {
   const { meta } = await db
     .prepare(
-      `UPDATE knowledge_entries SET title = ?, keywords = ?, body = ?, updated_at = ?
+      `UPDATE knowledge_entries SET title = ?, summary = ?, keywords = ?, body = ?, updated_at = ?
        WHERE id = ? AND owner_id = ?`
     )
-    .bind(input.title, input.keywords, input.body, new Date().toISOString(), id, ownerId)
+    .bind(
+      input.title,
+      input.summary,
+      input.keywords,
+      input.body,
+      new Date().toISOString(),
+      id,
+      ownerId
+    )
     .run()
   return meta.changes > 0 ? getEntry(db, ownerId, id) : null
 }
@@ -96,11 +106,12 @@ export function knowledgeStatements(
     ...entries.map((entry) =>
       db
         .prepare(
-          `INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           entry.id,
           entry.title,
+          entry.summary,
           entry.keywords,
           entry.body,
           toIso(entry.createdAt),

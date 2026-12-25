@@ -8,7 +8,7 @@ export type KnowledgeMatch = {
 }
 
 /**
- * Entries that contain every word of the query in their title, keywords or body, ignoring case and
+ * Entries that contain every word of the query in their title, summary, keywords or body, ignoring case and
  * accents. Input order is kept. An empty query matches everything.
  */
 export function searchEntries(entries: KnowledgeEntry[], query: string): KnowledgeMatch[] {
@@ -17,7 +17,7 @@ export function searchEntries(entries: KnowledgeEntry[], query: string): Knowled
 
   const matches: KnowledgeMatch[] = []
   for (const entry of entries) {
-    const text = normalize(`${entry.title}\n${entry.body}`)
+    const text = normalize(`${entry.title}\n${entry.summary}\n${entry.body}`)
     const all = `${text}\n${normalize(entry.keywords)}`
     if (!words.every((word) => all.includes(word))) continue
     if (words.every((word) => text.includes(word))) {

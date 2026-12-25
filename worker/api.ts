@@ -8,6 +8,7 @@ import {
   FEATURE_KEYS,
   KNOWLEDGE_BODY_MAX_LENGTH,
   KNOWLEDGE_KEYWORDS_MAX_LENGTH,
+  KNOWLEDGE_SUMMARY_MAX_LENGTH,
   KNOWLEDGE_TITLE_MAX_LENGTH,
   RECIPE_STATUSES,
   SHOPPING_ITEM_MAX_LENGTH,
@@ -100,6 +101,7 @@ const ideaRestoreSchema = z.object({
 const ideaOrderSchema = z.object({ ids: z.array(z.string()) })
 const knowledgeSchema = z.object({
   title: z.string().trim().min(1).max(KNOWLEDGE_TITLE_MAX_LENGTH),
+  summary: z.string().trim().max(KNOWLEDGE_SUMMARY_MAX_LENGTH).default(''),
   keywords: z.string().trim().max(KNOWLEDGE_KEYWORDS_MAX_LENGTH).default(''),
   body: z.string().max(KNOWLEDGE_BODY_MAX_LENGTH).default(''),
 })

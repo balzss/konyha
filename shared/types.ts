@@ -111,6 +111,7 @@ export type Idea = {
 }
 
 export const KNOWLEDGE_TITLE_MAX_LENGTH = 200
+export const KNOWLEDGE_SUMMARY_MAX_LENGTH = 300
 export const KNOWLEDGE_KEYWORDS_MAX_LENGTH = 200
 export const KNOWLEDGE_BODY_MAX_LENGTH = 20000
 
@@ -118,6 +119,8 @@ export const KNOWLEDGE_BODY_MAX_LENGTH = 20000
 export type KnowledgeEntry = {
   id: string
   title: string
+  /** A line or two shown on the card in the list */
+  summary: string
   /** Free text, comma separated. Only used by search. */
   keywords: string
   /** Plain text with a few formatting rules, see KnowledgeBody */

@@ -334,6 +334,8 @@
     "noResultsDescription": "No entry matches that search.",
     "keywordMatch": "Keyword: {keywords}",
     "titleLabel": "Title",
+    "summaryLabel": "Summary",
+    "summaryPlaceholder": "A line or two shown on the card in the list",
     "keywordsLabel": "Keywords",
     "keywordsPlaceholder": "Other words that should find this entry, separated by commas",
     "bodyLabel": "Text",

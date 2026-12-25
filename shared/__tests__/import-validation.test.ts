@@ -103,6 +103,7 @@ describe('normalizeImportData knowledge', () => {
   const entry = {
     id: 'k1',
     title: 'Potatoes',
+    summary: 'Waxy or floury.',
     keywords: 'burgonya',
     body: '# Types',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -116,6 +117,11 @@ describe('normalizeImportData knowledge', () => {
   it('keeps well-formed entries in order', () => {
     const data = { ...library({}), knowledge: [entry, { ...entry, id: 'k2', title: 'Rice' }] }
     expect(normalizeImportData(data).knowledge.map((e) => e.title)).toEqual(['Potatoes', 'Rice'])
+  })
+
+  it('keeps the summary', () => {
+    const { knowledge } = normalizeImportData({ ...library({}), knowledge: [entry] })
+    expect(knowledge[0].summary).toBe('Waxy or floury.')
   })
 
   it('fills in missing text and dates, and drops entries without an id or title', () => {
@@ -132,6 +138,7 @@ describe('normalizeImportData knowledge', () => {
       {
         id: 'k1',
         title: 'Bare',
+        summary: '',
         keywords: '',
         body: '',
         createdAt: entry.createdAt,

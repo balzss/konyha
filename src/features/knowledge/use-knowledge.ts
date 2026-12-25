@@ -4,7 +4,7 @@ import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
 import type { KnowledgeEntry } from '@shared/types'
 
-type EntryInput = { title: string; keywords: string; body: string }
+type EntryInput = { title: string; summary: string; keywords: string; body: string }
 
 /**
  * Hook to fetch every entry, most recently edited first. They are only readable in edit mode, and

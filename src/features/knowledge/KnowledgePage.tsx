@@ -14,6 +14,7 @@ import { TextInput } from '@/components/inputs/TextInput'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { bodyPreview } from './knowledge-body'
 import { searchEntries } from './knowledge-search'
+import { normalize, searchWords } from '@/lib/search'
 import { useKnowledge } from './use-knowledge'
 
 export default function KnowledgePage() {
@@ -22,6 +23,11 @@ export default function KnowledgePage() {
   const { entries, loading, error } = useKnowledge()
   const [query, setQuery] = useState('')
   const results = searchEntries(entries, query)
+  const words = searchWords(query)
+  // While searching, a summary that doesn't contain the words gives way to the body line that does
+  const showsSummary = (summary: string) =>
+    summary !== '' &&
+    (words.length === 0 || words.some((word) => normalize(summary).includes(word)))
 
   return (
     <EditorOnly>
@@ -86,6 +92,10 @@ export default function KnowledgePage() {
                             text={t('keywordMatch', { keywords: keywordMatch })}
                             term={query}
                           />
+                        </span>
+                      ) : showsSummary(entry.summary) ? (
+                        <span className="line-clamp-2 text-sm text-muted-foreground">
+                          <Highlight text={entry.summary} term={query} />
                         </span>
                       ) : (
                         <span className="truncate text-sm text-muted-foreground">

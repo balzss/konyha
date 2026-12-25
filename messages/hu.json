@@ -334,6 +334,8 @@
     "noResultsDescription": "Egy bejegyzés sem felel meg a keresésnek.",
     "keywordMatch": "Kulcsszó: {keywords}",
     "titleLabel": "Cím",
+    "summaryLabel": "Összefoglaló",
+    "summaryPlaceholder": "Egy-két sor, amely a lista kártyáján jelenik meg",
     "keywordsLabel": "Kulcsszavak",
     "keywordsPlaceholder": "Vesszővel elválasztott további keresőszavak",
     "bodyLabel": "Szöveg",

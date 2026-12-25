@@ -469,6 +469,7 @@ describe('knowledge', () => {
   type Entry = {
     id: string
     title: string
+    summary: string
     keywords: string
     body: string
     createdAt: string
@@ -478,6 +479,7 @@ describe('knowledge', () => {
   const createEntry = async (json: Record<string, unknown> = {}) => {
     const response = await send('/api/knowledge', 'POST', {
       title: 'Potatoes',
+      summary: 'Waxy or floury.',
       keywords: 'burgonya',
       body: '# Types',
       ...json,
@@ -487,8 +489,17 @@ describe('knowledge', () => {
   }
 
   it('creates, reads, updates and deletes an entry', async () => {
-    const entry = await createEntry({ title: '  Rice  ', keywords: ' rizs ' })
-    expect(entry).toMatchObject({ title: 'Rice', keywords: 'rizs', body: '# Types' })
+    const entry = await createEntry({
+      title: '  Rice  ',
+      summary: ' Two to one. ',
+      keywords: ' rizs ',
+    })
+    expect(entry).toMatchObject({
+      title: 'Rice',
+      summary: 'Two to one.',
+      keywords: 'rizs',
+      body: '# Types',
+    })
 
     const fetched = await (await asEditor(`/api/knowledge/${entry.id}`)).json()
     expect(fetched).toEqual(entry)
@@ -496,11 +507,12 @@ describe('knowledge', () => {
     const updated = (await (
       await send(`/api/knowledge/${entry.id}`, 'PUT', {
         title: 'Rice ratio',
+        summary: '',
         keywords: '',
         body: '1:2',
       })
     ).json()) as Entry
-    expect(updated).toMatchObject({ title: 'Rice ratio', keywords: '', body: '1:2' })
+    expect(updated).toMatchObject({ title: 'Rice ratio', summary: '', keywords: '', body: '1:2' })
     expect(updated.createdAt).toBe(entry.createdAt)
 
     expect((await send(`/api/knowledge/${entry.id}`, 'DELETE')).status).toBe(200)
@@ -532,12 +544,24 @@ describe('knowledge', () => {
         .status
     expect(await rejected({ title: '   ' })).toBe(400)
     expect(await rejected({ title: 'a'.repeat(201) })).toBe(400)
+    expect(await rejected({ summary: 'a'.repeat(301) })).toBe(400)
     expect(await rejected({ keywords: 'a'.repeat(201) })).toBe(400)
     expect(await rejected({ body: 'a'.repeat(20001) })).toBe(400)
-    expect(await rejected({ title: 'a'.repeat(200), keywords: 'a'.repeat(200) })).toBe(201)
+    expect(
+      await rejected({
+        title: 'a'.repeat(200),
+        summary: 'a'.repeat(300),
+        keywords: 'a'.repeat(200),
+      })
+    ).toBe(201)
   })
 
-  it('round-trips entries with their keywords through export and import', async () => {
+  it('defaults a missing summary to empty', async () => {
+    const response = await send('/api/knowledge', 'POST', { title: 'No summary' })
+    expect(((await response.json()) as Entry).summary).toBe('')
+  })
+
+  it('round-trips entries with their summary and keywords through export and import', async () => {
     const entry = await createEntry({ title: 'Roundtrip entry', keywords: 'kulcsszó' })
     const exported = await (await asEditor('/api/export')).json()
     expect((exported as { knowledge: Entry[] }).knowledge).toContainEqual(entry)

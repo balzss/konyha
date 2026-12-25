@@ -5,6 +5,7 @@ import { searchEntries } from '../knowledge-search'
 const entry = (overrides: Partial<KnowledgeEntry>): KnowledgeEntry => ({
   id: overrides.title ?? 'id',
   title: 'Title',
+  summary: '',
   keywords: '',
   body: '',
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -30,6 +31,11 @@ describe('searchEntries', () => {
 
   it('matches the body', () => {
     expect(searchEntries([potatoes, rice], 'water').map((m) => m.entry)).toEqual([rice])
+  })
+
+  it('matches the summary', () => {
+    const soup = entry({ title: 'Soup', summary: 'Simmer, never boil.' })
+    expect(searchEntries([soup, rice], 'simmer').map((m) => m.entry)).toEqual([soup])
   })
 
   it('requires every word, across title and body', () => {
