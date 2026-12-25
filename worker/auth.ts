@@ -35,9 +35,16 @@ export function adminIdentity(env: Env): string {
 export const isAdmin = (env: Env, user: User) =>
   adminIdentity(env) !== '' && user.identity === adminIdentity(env)
 
+const DEFAULT_TRUSTED_HEADER = 'Remote-User'
+
+/** The identity a reverse proxy put in its header, or null when the header is absent or blank. */
+function headerIdentity(env: Env, req: Request): string | null {
+  const value = req.headers.get(env.TRUSTED_HEADER || DEFAULT_TRUSTED_HEADER)
+  return value && value.trim() ? normalizeIdentity(value) : null
+}
+
 /** The email in a valid Access token for this app, or null. Fails closed when Access isn't set up. */
-async function verifiedIdentity(env: Env, req: Request): Promise<string | null> {
-  if (env.DEV_AUTH_BYPASS === 'true') return adminIdentity(env)
+async function accessIdentity(env: Env, req: Request): Promise<string | null> {
   if (!env.TEAM_DOMAIN || !env.POLICY_AUD) return null
 
   const token = readToken(req)
@@ -57,9 +64,22 @@ async function verifiedIdentity(env: Env, req: Request): Promise<string | null> 
   }
 }
 
+/** The identity the request proves, by auth mode. Null for a visitor. */
+async function verifiedIdentity(env: Env, req: Request): Promise<string | null> {
+  if (env.DEV_AUTH_BYPASS === 'true') return adminIdentity(env)
+  switch (env.AUTH_MODE ?? 'cloudflare-access') {
+    case 'cloudflare-access':
+      return accessIdentity(env, req)
+    case 'trusted-header':
+      return headerIdentity(env, req)
+    default:
+      return null
+  }
+}
+
 /**
- * The user behind the request, or null for a visitor. A valid Access token for an identity that
- * has no user yet creates one, so the proxy's policy is the allowlist.
+ * The user behind the request, or null for a visitor. A verified identity that has no user yet
+ * creates one, so the proxy's policy is the allowlist.
  */
 export async function getUser(env: Env, req: Request): Promise<User | null> {
   const identity = await verifiedIdentity(env, req)

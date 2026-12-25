@@ -174,6 +174,7 @@ api.get('/session', async (c) => {
   const sole = user ? null : await db.getSoleUser(c.env.DB)
   return c.json({
     editor: user !== null,
+    authMode: c.env.AUTH_MODE ?? 'cloudflare-access',
     user: user ? toMe(c.env, user) : null,
     soleUser: sole ? { handle: sole.handle, displayName: sole.displayName } : null,
   })

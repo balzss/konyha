@@ -20,6 +20,9 @@ if (applied.length) console.log(`Applied migrations: ${applied.join(', ')}`)
 const env: Env = {
   DB: sqliteDb(database),
   ASSETS: fileAssets(config.assetsDir),
+  AUTH_MODE: config.authMode,
+  TRUSTED_HEADER: config.trustedHeader,
+  TRUSTED_PROXY_HEADER: config.trustedProxyHeader,
   TEAM_DOMAIN: config.teamDomain,
   POLICY_AUD: config.policyAud,
   ADMIN_IDENTITY: config.adminIdentity,

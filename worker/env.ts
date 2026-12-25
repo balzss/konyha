@@ -8,9 +8,19 @@ export type Assets = { fetch(url: URL): Promise<Response> }
 
 export const assetUrl = (path: string) => new URL(path, 'https://assets.invalid')
 
+export type AuthMode = 'none' | 'cloudflare-access' | 'trusted-header' | 'local'
+
 export type Env = {
   DB: Db
   ASSETS: Assets
+  /** How visitors sign in. Unset means `cloudflare-access`, which is what the Worker deploy uses. */
+  AUTH_MODE?: AuthMode
+  /** `trusted-header` mode: the request header the proxy sets to the signed-in identity. */
+  TRUSTED_HEADER?: string
+  /** The header a reverse proxy sets to the client's address, such as CF-Connecting-IP. */
+  TRUSTED_PROXY_HEADER?: string
+  /** The socket address of the request. Set per request by the Node server, never by a client. */
+  CLIENT_IP?: string
   /** Cloudflare Access team domain, e.g. myteam.cloudflareaccess.com */
   TEAM_DOMAIN: string
   /** Audience (AUD) tag of the Access application */

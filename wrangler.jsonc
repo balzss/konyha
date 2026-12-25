@@ -9,7 +9,7 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // The Worker handles these first (/r/* adds link preview tags to the recipe page); everything else is served as a static asset.
-    "run_worker_first": ["/api/*", "/auth/*", "/r/*"]
+    "run_worker_first": ["/api/*", "/auth/*", "/r/*"],
   },
   "d1_databases": [
     {
@@ -17,12 +17,14 @@
       "binding": "DB",
       "database_name": "konyha",
       "database_id": "33d069fa-537e-4467-aa56-9bc540c70589",
-      "migrations_dir": "migrations"
-    }
+      "migrations_dir": "migrations",
+    },
   ],
   // Cloudflare Access settings. A fork replaces both. See README for where to find them.
   "vars": {
     "TEAM_DOMAIN": "bsaros.cloudflareaccess.com",
-    "POLICY_AUD": "f71d8a0be3e292abf981008b1f8f2e288a8520dcef7c0d842329dcbe7fe556df"
-  }
+    // Cloudflare puts the client's address in this header. Rate limits read it.
+    "TRUSTED_PROXY_HEADER": "CF-Connecting-IP",
+    "POLICY_AUD": "f71d8a0be3e292abf981008b1f8f2e288a8520dcef7c0d842329dcbe7fe556df",
+  },
 }

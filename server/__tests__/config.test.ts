@@ -11,6 +11,8 @@ describe('loadConfig', () => {
       authMode: 'none',
       teamDomain: '',
       policyAud: '',
+      trustedHeader: 'Remote-User',
+      trustedProxyHeader: '',
       adminIdentity: '',
     })
   })
@@ -34,6 +36,24 @@ describe('loadConfig', () => {
 
   it('ignores the Access settings in none mode', () => {
     expect(loadConfig({ TEAM_DOMAIN: 'a', POLICY_AUD: 'b' })).toMatchObject({
+      teamDomain: '',
+      policyAud: '',
+    })
+  })
+
+  it('reads the trusted header settings', () => {
+    expect(loadConfig({ AUTH_MODE: 'trusted-header' })).toMatchObject({
+      authMode: 'trusted-header',
+      trustedHeader: 'Remote-User',
+    })
+    expect(
+      loadConfig({ AUTH_MODE: 'trusted-header', TRUSTED_HEADER: 'X-Authentik-Email' })
+    ).toMatchObject({ trustedHeader: 'X-Authentik-Email' })
+  })
+
+  it('ignores the Access settings outside cloudflare-access mode', () => {
+    expect(loadConfig({ AUTH_MODE: 'local', TEAM_DOMAIN: 'a', POLICY_AUD: 'b' })).toMatchObject({
+      authMode: 'local',
       teamDomain: '',
       policyAud: '',
     })

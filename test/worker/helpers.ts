@@ -82,6 +82,9 @@ export async function asUser(
 /** Empties every table, for suites that need to start from no users and no data. */
 export async function resetData() {
   const tables = [
+    'rate_limits',
+    'auth_tokens',
+    'sessions',
     'recipe_tags',
     'recipes',
     'tags',
