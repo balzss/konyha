@@ -436,6 +436,26 @@ describe('local accounts', () => {
       const admin = await signUp(ADMIN, PASSWORD, ADMIN)
       expect((await post('/api/admin/users/nobody/reset-link', {}, admin)).status).toBe(404)
     })
+
+    it('removes a user, ending their session and ruling out their login and reset link', async () => {
+      const admin = await signUp(ADMIN, PASSWORD, ADMIN)
+      const cara = await signUp('cara@example.com')
+      const caraId = ((await (await call('/api/me', { cookie: cara })).json()) as { id: string }).id
+      const { token } = (await (
+        await post(`/api/admin/users/${caraId}/reset-link`, {}, admin)
+      ).json()) as { token: string }
+
+      const removed = await call(`/api/admin/users/${caraId}`, { method: 'DELETE', cookie: admin })
+      expect(removed.status).toBe(200)
+
+      expect(await (await call('/api/me', { cookie: cara })).json()).toBeNull()
+      expect(
+        (await post('/api/auth/login', { email: 'cara@example.com', password: PASSWORD })).status
+      ).toBe(401)
+      expect(
+        (await post('/api/auth/reset', { token, password: 'a brand new password' })).status
+      ).toBe(400)
+    })
   })
 
   it('refuses writes from another site', async () => {

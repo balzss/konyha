@@ -426,3 +426,68 @@ describe('what the frontend needs to name an owner', () => {
     expect((await json<{ soleUser: unknown }>(asUser(BOB, '/api/session'))).soleUser).toBeNull()
   })
 })
+
+describe('removing users', () => {
+  const remove = (email: string, id: string) =>
+    asUser(email, `/api/admin/users/${id}`, { method: 'DELETE' })
+
+  async function fillAccount(email: string) {
+    await createRecipe(email, { title: `${email} stew` })
+    await createTag(email, 'Soup')
+    await asUser(email, '/api/ideas', { method: 'POST', json: { title: 'Ramen' } })
+    await asUser(email, '/api/knowledge', { method: 'POST', json: { title: 'Salt', body: 'x' } })
+    await asUser(email, '/api/shopping-list', {
+      method: 'PUT',
+      json: [{ text: 'milk', checked: false }],
+    })
+  }
+
+  it('is for the admin only, and names the user it removes', async () => {
+    const bob = await me(BOB)
+    expect((await call(`/api/admin/users/${bob.id}`, { method: 'DELETE' })).status).toBe(401)
+    expect((await remove(CARA, bob.id)).status).toBe(403)
+    expect((await remove(ADMIN, 'missing')).status).toBe(404)
+    expect((await me(BOB)).id).toBe(bob.id)
+  })
+
+  it("won't remove the admin", async () => {
+    const admin = await me(ADMIN)
+    expect((await remove(ADMIN, admin.id)).status).toBe(400)
+    expect((await me(ADMIN)).id).toBe(admin.id)
+  })
+
+  it("deletes the user and everything they own, and leaves other users' data", async () => {
+    await fillAccount(BOB)
+    await fillAccount(CARA)
+    const bob = await me(BOB)
+
+    expect((await remove(ADMIN, bob.id)).status).toBe(200)
+
+    expect((await call(`/api/users/${bob.handle}`)).status).toBe(404)
+    const users = await json<Me[]>(asUser(ADMIN, '/api/admin/users'))
+    expect(users.map((user) => user.identity).sort()).toEqual([CARA, ADMIN])
+    expect(await titles(asUser(CARA, '/api/recipes'))).toEqual([`${CARA} stew`])
+    expect(await json<Tag[]>(asUser(CARA, '/api/tags'))).toHaveLength(1)
+    expect(await json<unknown[]>(asUser(CARA, '/api/ideas'))).toHaveLength(1)
+    expect(await json<unknown[]>(asUser(CARA, '/api/knowledge'))).toHaveLength(1)
+    expect(await json<unknown[]>(asUser(CARA, '/api/shopping-list'))).toHaveLength(1)
+  })
+
+  it('leaves no row behind in any table with an owner column', async () => {
+    await fillAccount(BOB)
+    const bob = await me(BOB)
+    await remove(ADMIN, bob.id)
+
+    const { results: tables } = await testEnv.DB.prepare(
+      `SELECT m.name AS name FROM sqlite_master m, pragma_table_info(m.name) p
+       WHERE m.type = 'table' AND p.name = 'owner_id'`
+    ).all<{ name: string }>()
+    expect(tables.length).toBeGreaterThan(0)
+    for (const { name } of tables) {
+      const row = await testEnv.DB.prepare(`SELECT COUNT(*) AS n FROM ${name} WHERE owner_id = ?`)
+        .bind(bob.id)
+        .first<{ n: number }>()
+      expect(row?.n, name).toBe(0)
+    }
+  })
+})
