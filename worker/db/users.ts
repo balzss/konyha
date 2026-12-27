@@ -97,6 +97,30 @@ export async function findOrCreateUser(db: Db, identity: string, isAdmin: boolea
   return (await getUserByIdentity(db, identity))!
 }
 
+/**
+ * Removes a user with everything they own. The owner columns have no ON DELETE rule, so each table
+ * is cleared first, in one batch. Sessions and auth tokens go with the user row. The tables are the
+ * ones `findOrCreateUser` claims, so a new owned table belongs in both places. False when no such
+ * user exists.
+ */
+export async function deleteUser(db: Db, id: string): Promise<boolean> {
+  const user = await getUserById(db, id)
+  if (!user) return false
+  const owned = (table: string) => db.prepare(`DELETE FROM ${table} WHERE owner_id = ?`).bind(id)
+  await db.batch([
+    owned('recipes'),
+    owned('tags'),
+    owned('shopping_list'),
+    owned('ideas'),
+    owned('knowledge_entries'),
+    db
+      .prepare('DELETE FROM rate_limits WHERE key IN (?, ?)')
+      .bind(`login:email:${user.identity}`, `password:user:${id}`),
+    db.prepare('DELETE FROM users WHERE id = ?').bind(id),
+  ])
+  return true
+}
+
 export async function handleTaken(db: Db, handle: string, exceptId: string): Promise<boolean> {
   const row = await db
     .prepare('SELECT id FROM users WHERE handle = ? AND id != ?')

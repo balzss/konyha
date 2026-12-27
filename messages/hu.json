@@ -414,7 +414,13 @@
     "copy": "Másolás",
     "copied": "Link másolva",
     "copyFailed": "Nem sikerült másolni. Jelöld ki a linket, és másold kézzel.",
-    "linkNote": "Bárhogy elküldheted. Egyszer használható, és eddig érvényes: {date}."
+    "linkNote": "Bárhogy elküldheted. Egyszer használható, és eddig érvényes: {date}.",
+    "deleteUser": "Eltávolítás",
+    "deleteUserTitle": "Eltávolítod: {name}?",
+    "deleteUserDescription": "Ez törli {name} fiókját és minden receptjét, címkéjét, ötletét, tudásbejegyzését és bevásárlólistáját. Nem vonható vissza.",
+    "deleteUserDescriptionProxy": "Ez törli {name} fiókját és minden receptjét, címkéjét, ötletét, tudásbejegyzését és bevásárlólistáját. Nem vonható vissza. Előbb vond meg a hozzáférését a proxynál, különben a következő belépéskor új, üres fiókot kap.",
+    "deleteUserConfirm": "Felhasználó eltávolítása",
+    "deleteUserDone": "{name} el lett távolítva"
   },
   "LoginPage": {
     "title": "Bejelentkezés",

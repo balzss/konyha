@@ -25,6 +25,7 @@ export { rateLimit } from './rate-limit'
 export { exportAll, importAll } from './transfer'
 export {
   createLocalUser,
+  deleteUser,
   findOrCreateUser,
   getPasswordHash,
   getSoleUser,

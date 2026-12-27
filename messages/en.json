@@ -414,7 +414,13 @@
     "copy": "Copy",
     "copied": "Link copied",
     "copyFailed": "Couldn't copy. Select the link and copy it by hand.",
-    "linkNote": "Send it any way you like. It works once and expires on {date}."
+    "linkNote": "Send it any way you like. It works once and expires on {date}.",
+    "deleteUser": "Remove",
+    "deleteUserTitle": "Remove {name}?",
+    "deleteUserDescription": "This deletes {name}'s account and all of their recipes, tags, ideas, knowledge entries and shopping list. It can't be undone.",
+    "deleteUserDescriptionProxy": "This deletes {name}'s account and all of their recipes, tags, ideas, knowledge entries and shopping list. It can't be undone. Remove their access at the proxy first, or they get a new empty account the next time they sign in.",
+    "deleteUserConfirm": "Remove user",
+    "deleteUserDone": "{name} was removed"
   },
   "LoginPage": {
     "title": "Sign in",

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale, useTranslations } from 'use-intl'
-import { KeyRound, UserPlus, Users } from 'lucide-react'
+import { KeyRound, Trash2, UserPlus, Users } from 'lucide-react'
 import { useSession } from '@/app/providers/SessionProvider'
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { myToast } from '@/components/feedback/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,6 +22,7 @@ import { getUserUrl } from '@/lib/urls'
 import { LinkResult } from './LinkResult'
 import { useAdminUsers } from './use-admin-users'
 import { useCreateResetLink, useCreateSignupLink, type CreatedLink } from './use-auth-links'
+import { useDeleteUser } from './use-delete-user'
 
 type ShownLink = CreatedLink & { title: string }
 
@@ -65,12 +67,30 @@ function SignupLinkForm({ onCreated }: { onCreated: (link: ShownLink) => void })
 // Mounted only while the dialog is open, so the list is fetched when someone looks at it
 function UserList() {
   const t = useTranslations('UsersDialog')
+  const tConfirm = useTranslations('ConfirmDialog')
   const locale = useLocale()
-  const { authMode } = useSession()
+  const { authMode, user: me } = useSession()
   const { users, loading } = useAdminUsers()
   const createResetLink = useCreateResetLink()
+  const deleteUser = useDeleteUser()
+  const { confirm } = useConfirmDialog()
   const [link, setLink] = useState<ShownLink | null>(null)
   const isLocal = authMode === 'local'
+
+  const handleDelete = async (userId: string, name: string) => {
+    const confirmed = await confirm({
+      title: t('deleteUserTitle', { name }),
+      description: t(isLocal ? 'deleteUserDescription' : 'deleteUserDescriptionProxy', { name }),
+      confirmText: t('deleteUserConfirm'),
+      cancelText: tConfirm('cancelButton'),
+      destructive: true,
+    })
+    if (!confirmed) return
+    deleteUser.mutate(userId, {
+      onSuccess: () => myToast({ message: t('deleteUserDone', { name }) }),
+      onError: (error) => myToast({ message: getErrorMessage(error) }),
+    })
+  }
 
   const handleReset = (userId: string, name: string) => {
     createResetLink.mutate(userId, {
@@ -99,18 +119,30 @@ function UserList() {
             <span className="text-sm text-muted-foreground">
               {t('joined', { date: new Date(user.createdAt).toLocaleDateString(locale) })}
             </span>
-            {isLocal && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-2 self-start"
-                disabled={createResetLink.isPending}
-                onClick={() => handleReset(user.id, user.displayName || user.handle)}
-              >
-                <KeyRound />
-                {t('resetLink')}
-              </Button>
-            )}
+            <div className="mt-2 flex flex-wrap gap-2">
+              {isLocal && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={createResetLink.isPending}
+                  onClick={() => handleReset(user.id, user.displayName || user.handle)}
+                >
+                  <KeyRound />
+                  {t('resetLink')}
+                </Button>
+              )}
+              {user.id !== me?.id && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={deleteUser.isPending}
+                  onClick={() => handleDelete(user.id, user.displayName || user.handle)}
+                >
+                  <Trash2 />
+                  {t('deleteUser')}
+                </Button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

@@ -233,6 +233,15 @@ api.get('/users/:handle', async (c) => {
 
 api.get('/admin/users', requireAdmin, async (c) => c.json(await db.listUsers(c.env.DB)))
 
+// Removes the user and everything they own. The admin's own row stays, so nobody gets locked out.
+api.delete('/admin/users/:id', requireAdmin, async (c) => {
+  const target = await db.getUserById(c.env.DB, c.req.param('id'))
+  if (!target) return c.json({ message: 'User not found' }, 404)
+  if (isAdmin(c.env, target)) return c.json({ message: "The admin can't be removed" }, 400)
+  await db.deleteUser(c.env.DB, target.id)
+  return c.json({ message: 'User deleted' })
+})
+
 api.route('/auth', authRoutes)
 api.route('/admin', adminLinkRoutes)
 
