@@ -1,6 +1,6 @@
 # Roadmap
 
-Suggested order: user removal (the only gap in what exists today), guest contributions, client-only mode, then the other multi-user follow-ups as needed. The project site comes last, once the architecture is final, because its docs and demo describe it.
+Suggested order: guest contributions, client-only mode, then the multi-user follow-ups as needed. The project site comes last, once the architecture is final, because its docs and demo describe it.
 
 ## Guest contributions
 
@@ -177,7 +177,6 @@ Set the repository's Pages source to "GitHub Actions". The Cloudflare deploy is 
 
 ## Multi-user follow-ups
 
-- **Removing users.** The one real gap. `0008_auth.sql` cascades sessions and tokens on user delete, but user data tables (`recipes`, `tags`, `ideas`, `knowledge_entries`, shopping list) have no `ON DELETE` rule on `owner_id`, and there is no delete-user route. Decide what happens to a removed user's data (delete it, or hand it to the admin), then add an admin route, a confirm dialog and tests in `test/worker/ownership.test.ts`. This is also the GDPR erasure path, so run a Privacy check. Until then, revoking proxy access or a `local` session blocks sign-in and leaves the data in place.
 
 ## Self-hosting follow-ups
 
