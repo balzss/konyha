@@ -12,7 +12,8 @@
     "unsaved-draft": "Mentetlen vázlat",
     "github": "GitHub",
     "ideas": "Ötletek",
-    "knowledge": "Tudástár"
+    "knowledge": "Tudástár",
+    "contribute": "Recept beküldése"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -481,5 +482,35 @@
     "currentPassword": "Jelenlegi jelszó",
     "changePasswordNote": "A módosítás kijelentkeztet a többi eszközödön.",
     "passwordChanged": "A jelszó megváltozott"
+  },
+  "Contribute": {
+    "title": "Recept beküldése",
+    "description": "Küldj egy receptet {name} számára. Akkor kerül ki az oldalára, ha átnézte.",
+    "yourName": "A neved",
+    "totalTime": "Teljes idő",
+    "totalTimeExample": "Például 45 perc",
+    "yield": "Adag",
+    "yieldExample": "Például 4 adag",
+    "keepPrivate": "Csak a gazdával oszd meg, ne legyen nyilvános",
+    "keepPrivateHint": "A végső döntés {name} kezében van.",
+    "nameNotice": "A neved a recept mellett jelenik meg, ha közzéteszik. Rólad semmi mást nem gyűjtünk.",
+    "reviewNotice": "{name} minden receptet előbb átnéz. Ezután már csak {name} módosíthatja vagy törölheti.",
+    "captchaNotice": "A védelmet a Cloudflare Turnstile adja.",
+    "captchaPrivacy": "A Cloudflare adatvédelmi tájékoztatója",
+    "send": "Recept küldése",
+    "problem_name": "Add meg a neved.",
+    "problem_title": "Add meg a recept címét.",
+    "problem_ingredients": "Adj meg legalább egy hozzávalót.",
+    "thanksTitle": "Köszönjük!",
+    "thanksDescription": "{name} átnézi. Akkor jelenik meg az oldalán, ha közzéteszi.",
+    "back": "Vissza a receptekhez",
+    "closedTitle": "Ez az oldal nem fogad recepteket",
+    "closedDescription": "A receptek beküldése jelenleg le van zárva.",
+    "error_tooMany": "Túl sok recept érkezett a kapcsolatodról. Próbáld újra később.",
+    "error_full": "Ezen az oldalon túl sok recept vár elbírálásra. Próbáld újra később.",
+    "error_tooLarge": "Ez a recept túl hosszú a küldéshez.",
+    "error_captcha": "Az ellenőrzés nem sikerült. Próbáld újra.",
+    "error_closed": "Ez az oldal már nem fogad recepteket.",
+    "error_generic": "Nem sikerült elküldeni a receptet. Próbáld újra."
   }
 }

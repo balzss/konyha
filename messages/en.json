@@ -12,7 +12,8 @@
     "unsaved-draft": "Unsaved draft",
     "github": "GitHub",
     "ideas": "Ideas",
-    "knowledge": "Knowledge"
+    "knowledge": "Knowledge",
+    "contribute": "Contribute a recipe"
   },
   "TagActions": {
     "renameTag": "Rename tag",
@@ -481,5 +482,35 @@
     "currentPassword": "Current password",
     "changePasswordNote": "Changing it signs you out on your other devices.",
     "passwordChanged": "Password changed"
+  },
+  "Contribute": {
+    "title": "Contribute a recipe",
+    "description": "Send {name} a recipe. It shows up on their page once they've looked it over.",
+    "yourName": "Your name",
+    "totalTime": "Total time",
+    "totalTimeExample": "For example, 45 min",
+    "yield": "Yield",
+    "yieldExample": "For example, 4 servings",
+    "keepPrivate": "Only share this with the owner, don't publish it",
+    "keepPrivateHint": "{name} makes the final call.",
+    "nameNotice": "Your name is shown next to the recipe if it's published. Nothing else about you is collected.",
+    "reviewNotice": "{name} reviews every recipe first. After that, only {name} can change or remove it.",
+    "captchaNotice": "Protected by Cloudflare Turnstile.",
+    "captchaPrivacy": "Cloudflare's privacy policy",
+    "send": "Send recipe",
+    "problem_name": "Add your name.",
+    "problem_title": "Add a recipe title.",
+    "problem_ingredients": "Add at least one ingredient.",
+    "thanksTitle": "Thank you!",
+    "thanksDescription": "{name} will look it over. It appears on their page once they publish it.",
+    "back": "Back to the recipes",
+    "closedTitle": "This page isn't taking recipes",
+    "closedDescription": "Sending recipes is closed for now.",
+    "error_tooMany": "Too many recipes from your connection. Try again later.",
+    "error_full": "This page has too many recipes waiting. Try again later.",
+    "error_tooLarge": "That recipe is too long to send.",
+    "error_captcha": "The check didn't go through. Please try again.",
+    "error_closed": "This page no longer takes recipes.",
+    "error_generic": "Could not send the recipe. Try again."
   }
 }

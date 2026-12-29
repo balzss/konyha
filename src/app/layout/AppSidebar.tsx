@@ -14,13 +14,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { IconButton } from '@/components/inputs/IconButton'
-import { X, Settings, ExternalLink, ArrowLeft } from 'lucide-react'
+import { X, Settings, ExternalLink, ArrowLeft, HandHeart } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
 import { useOwnerProfile } from '@/hooks/use-owner-profile'
 import { usePageOwner } from '@/hooks/use-page-owner'
-import { getUserUrl } from '@/lib/urls'
+import { contributeVisibility } from '@/lib/contribute'
+import { getContributeUrl, getUserUrl } from '@/lib/urls'
 import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
@@ -74,6 +75,19 @@ export function AppSidebar({ path }: AppSidebarProps) {
                   icon={<ArrowLeft />}
                   label={t('backToMyRecipes')}
                   isActive={false}
+                />
+              )}
+              {contributeVisibility({
+                handle,
+                isOwn,
+                loading: false,
+                acceptsContributions: profile?.acceptsContributions,
+              }) === 'show' && (
+                <SidebarNavLink
+                  href={getContributeUrl(handle!)}
+                  icon={<HandHeart />}
+                  label={t('contribute')}
+                  isActive={path === '/contribute'}
                 />
               )}
               <SidebarRecipesItem
