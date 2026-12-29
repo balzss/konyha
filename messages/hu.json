@@ -85,7 +85,10 @@
     "feature_knowledge": "Tudástár",
     "feature_knowledgeDescription": "Privát hely a nem recept jellegű főzési tudnivalóknak, például rizsarányoknak és pihentetési időknek.",
     "feature_archive": "Archívum",
-    "feature_archiveDescription": "Receptek félretétele törlés nélkül. Kikapcsolva az archivált receptek nem érhetők el."
+    "feature_archiveDescription": "Receptek félretétele törlés nélkül. Kikapcsolva az archivált receptek nem érhetők el.",
+    "contributions": "A látogatók küldhessenek nekem recepteket",
+    "contributionsIntro": "A vendégek az oldaladon lévő űrlapon küldhetnek receptet. Mindegyik a Beküldések postaládában vár, amíg közzé nem teszed.",
+    "contributionsNote": "A vendég neve nyilvánosan megjelenik a közzétett recept mellett. Szerkesztéskor törölheted a nevet, vagy törölheted a receptet."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",

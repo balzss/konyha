@@ -2,7 +2,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { Me } from '@shared/types'
 
-type ProfileUpdates = { handle?: string; displayName?: string | null; language?: 'en' | 'hu' }
+type ProfileUpdates = {
+  handle?: string
+  displayName?: string | null
+  language?: 'en' | 'hu'
+  acceptsContributions?: boolean
+}
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient()

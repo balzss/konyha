@@ -15,6 +15,7 @@ import { useConfig } from '@/hooks/use-config'
 import { FeaturesDialog } from './FeaturesDialog'
 import { UsersDialog } from '@/features/admin/UsersDialog'
 import { SignInOutButton } from '@/features/auth/SignInOutButton'
+import { ContributionsSetting } from './ContributionsSetting'
 import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
@@ -25,7 +26,7 @@ export default function SettingsPage() {
   const t = useTranslations('SettingsPage')
   usePageTitle(t('settings'))
   const { theme, setTheme } = useTheme()
-  const { signedIn, isAdmin } = useSession()
+  const { signedIn, isAdmin, authMode } = useSession()
   const { isLoading: configLoading } = useConfig()
   const { handleExport, handleImport } = useImportExport()
 
@@ -59,6 +60,12 @@ export default function SettingsPage() {
               <Label>{t('profile')}</Label>
               <ProfileDialog />
             </div>
+            {/* With no accounts there is nobody to review a submission */}
+            {authMode !== 'none' && (
+              <div className="mt-3">
+                <ContributionsSetting />
+              </div>
+            )}
             {isAdmin && (
               <div className="flex flex-col items-start gap-2 mt-3">
                 <Label>{t('features')}</Label>

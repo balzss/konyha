@@ -85,7 +85,10 @@
     "feature_knowledge": "Knowledge",
     "feature_knowledgeDescription": "A private place for cooking facts that aren't recipes, like rice ratios and resting times.",
     "feature_archive": "Archive",
-    "feature_archiveDescription": "Put recipes away without deleting them. Archived recipes can't be reached while this is off."
+    "feature_archiveDescription": "Put recipes away without deleting them. Archived recipes can't be reached while this is off.",
+    "contributions": "Let visitors send me recipes",
+    "contributionsIntro": "Guests send recipes from a form on your page. Each one waits in your Contributions inbox until you publish it.",
+    "contributionsNote": "A guest's name is shown publicly next to a recipe you publish. You can clear it when you edit the recipe, or delete the recipe."
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",
