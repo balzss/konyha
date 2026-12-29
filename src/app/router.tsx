@@ -22,6 +22,7 @@ import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
 import HomeRedirect from './HomeRedirect'
+import ContributionsPage from '@/features/contributions/ContributionsPage'
 import ContributePage from '@/features/contributions/ContributePage'
 import ResetPage from '@/features/auth/ResetPage'
 import SignupPage from '@/features/auth/SignupPage'
@@ -147,6 +148,7 @@ export const router = createBrowserRouter([
           { path: '/signup/:token', element: <SignupPage /> },
           { path: '/reset/:token', element: <ResetPage /> },
           { path: '/settings', element: <SettingsPage /> },
+          { path: '/contributions', element: <ContributionsPage /> },
           ...Object.values(featureRoutes),
           {
             path: '/r/new',

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { BookOpenText, FilePlus } from 'lucide-react'
+import { BookOpenText, FilePlus, Inbox } from 'lucide-react'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
+import { useContributionsCount } from '@/features/contributions/use-contributions'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getUserUrl } from '@/lib/urls'
@@ -24,7 +25,8 @@ type NavItem = {
 export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
-  const { user, signedIn } = useSession()
+  const { user, signedIn, authMode } = useSession()
+  const pending = useContributionsCount()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
   const { pathname } = useLocation()
@@ -45,6 +47,10 @@ export function BottomNav() {
       isActive: pathname.startsWith(path),
     }))
 
+  // Only for someone who takes contributions, or still has some waiting
+  const showContributions =
+    authMode !== 'none' && (user?.acceptsContributions === true || pending > 0)
+
   const items: NavItem[] = [
     {
       href: getUserUrl(user?.handle ?? null),
@@ -53,6 +59,17 @@ export function BottomNav() {
       isActive: pathname === getUserUrl(user?.handle ?? null),
     },
     ...featureItems,
+    ...(showContributions
+      ? [
+          {
+            href: '/contributions',
+            label: t('contributions'),
+            icon: <Inbox />,
+            isActive: pathname.startsWith('/contributions'),
+            badge: pending > 0 ? t('contributionsPending', { count: pending }) : undefined,
+          },
+        ]
+      : []),
     {
       href: '/r/new',
       label: t('new-recipe-button'),

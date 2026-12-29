@@ -13,7 +13,9 @@
     "github": "GitHub",
     "ideas": "Ideas",
     "knowledge": "Knowledge",
-    "contribute": "Contribute a recipe"
+    "contribute": "Contribute a recipe",
+    "contributions": "Contributions",
+    "contributionsPending": "{count} waiting"
   },
   "TagActions": {
     "renameTag": "Rename tag",
@@ -512,5 +514,21 @@
     "error_captcha": "The check didn't go through. Please try again.",
     "error_closed": "This page no longer takes recipes.",
     "error_generic": "Could not send the recipe. Try again."
+  },
+  "Contributions": {
+    "title": "Contributions",
+    "from": "From {name}",
+    "keepPrivate": "Guest asked to keep this private",
+    "publish": "Publish",
+    "saveAsPrivate": "Save as private",
+    "openInEditor": "Open in editor",
+    "reject": "Reject",
+    "rejectTitle": "Reject \"{title}\"",
+    "rejectDescription": "This deletes the recipe {name} sent. This action cannot be undone.",
+    "published": "\"{title}\" added to your recipes.",
+    "publishFailed": "Could not add the recipe. Try again.",
+    "rejectFailed": "Could not delete the submission. Try again.",
+    "emptyTitle": "Nothing waiting",
+    "emptyDescription": "Recipes that guests send you show up here. Nothing is public until you publish it."
   }
 }

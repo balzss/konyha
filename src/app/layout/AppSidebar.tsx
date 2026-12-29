@@ -22,6 +22,7 @@ import { useOwnerProfile } from '@/hooks/use-owner-profile'
 import { usePageOwner } from '@/hooks/use-page-owner'
 import { contributeVisibility } from '@/lib/contribute'
 import { getContributeUrl, getUserUrl } from '@/lib/urls'
+import { ContributionsNavLink } from '@/features/contributions/ContributionsNavLink'
 import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
@@ -36,7 +37,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const t = useTranslations('Navigation')
   const tTopBar = useTranslations('TopBar')
   const { isMobile, setOpenMobile } = useSidebar()
-  const { user, signedIn } = useSession()
+  const { user, signedIn, authMode } = useSession()
   const { handle, isOwn, showOwner } = usePageOwner()
   const { profile } = useOwnerProfile(isOwn ? null : handle)
   const features = useFeatures()
@@ -108,6 +109,10 @@ export function AppSidebar({ path }: AppSidebarProps) {
                     features[key as FeatureKey] ? (
                       <SidebarEntry key={key} isActive={path === featurePath} />
                     ) : null
+                  )}
+                  {/* Nobody can sign in to review an inbox when there are no accounts */}
+                  {authMode !== 'none' && (
+                    <ContributionsNavLink isActive={path === '/contributions'} />
                   )}
                 </>
               )}

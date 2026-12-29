@@ -13,7 +13,9 @@
     "github": "GitHub",
     "ideas": "Ötletek",
     "knowledge": "Tudástár",
-    "contribute": "Recept beküldése"
+    "contribute": "Recept beküldése",
+    "contributions": "Beküldések",
+    "contributionsPending": "{count} vár elbírálásra"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -512,5 +514,21 @@
     "error_captcha": "Az ellenőrzés nem sikerült. Próbáld újra.",
     "error_closed": "Ez az oldal már nem fogad recepteket.",
     "error_generic": "Nem sikerült elküldeni a receptet. Próbáld újra."
+  },
+  "Contributions": {
+    "title": "Beküldött receptek",
+    "from": "Beküldte: {name}",
+    "keepPrivate": "A beküldő kérte, hogy ne legyen nyilvános",
+    "publish": "Közzététel",
+    "saveAsPrivate": "Mentés privátként",
+    "openInEditor": "Megnyitás a szerkesztőben",
+    "reject": "Elutasítás",
+    "rejectTitle": "„{title}” elutasítása",
+    "rejectDescription": "Ezzel törlöd a(z) {name} által küldött receptet. Ez a művelet nem vonható vissza.",
+    "published": "„{title}” bekerült a receptjeid közé.",
+    "publishFailed": "Nem sikerült hozzáadni a receptet. Próbáld újra.",
+    "rejectFailed": "Nem sikerült törölni a beküldést. Próbáld újra.",
+    "emptyTitle": "Nincs függőben lévő recept",
+    "emptyDescription": "Itt jelennek meg a vendégek által küldött receptek. Semmi sem nyilvános, amíg nem teszed közzé."
   }
 }
