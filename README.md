@@ -165,6 +165,7 @@ Everyone you let in has their own recipes, tags, ideas, knowledge entries and sh
 - **Pages.** A user's recipes live at `/u/<handle>`. The handle starts random, and each user can change it under Profile in settings. Recipe links (`/r/<id>`) keep working when a handle changes, but old `/u/` links don't.
 - **Visibility.** A recipe is *In development*, *Ready (private)* or *Ready (public)*. Visitors and other users see only public ones. Only the owner sees the rest, the admin included.
 - **Names.** A user can set a display name. On a site with one user nothing names the owner, because it's implied. With several, the sidebar entry reads "Cara's recipes" and a recipe page has a byline.
+- **Contributions.** A user can let visitors send them a recipe, with the checkbox under Settings. A guest fills in a form at `/u/<handle>/contribute`. The recipe waits in the user's Contributions inbox, and nothing is public until the user publishes it. Published recipes show "Contributed by" with the guest's name. The user can credit a name by hand when they enter a recipe for someone. The form is off by default, and not available in `none` mode, where nobody can sign in to review it.
 - **Admin.** `ADMIN_IDENTITY` names the admin. Their first sign-in claims the recipes that existed before users did. Only they change the site name and the optional features, and they see the list of users under Users in settings.
 
 ## Data
@@ -173,6 +174,10 @@ Everyone you let in has their own recipes, tags, ideas, knowledge entries and sh
 - Dates are stored as ISO strings, and ingredients and instructions as JSON text.
 - The shopping list is only visible when you're signed in, and it's yours alone.
 - Site settings (name, optional features) live in the database and belong to the admin. The language is each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+
+## Privacy
+
+The contribute form collects one piece of personal data: the name a guest types. It is shown publicly next to the recipe once the owner publishes it, and the owner can clear it or delete the recipe. No email or other contact detail is collected. The rate limiter keeps the visitor's address in a counter row for the length of its window, then deletes it. With Turnstile enabled, Cloudflare processes the visitor's address and browser signals to run the check. The person running the instance is the data controller, so run a Privacy check before turning the form on for the public. If you have EU visitors, GDPR applies.
 
 ## Optional features
 
