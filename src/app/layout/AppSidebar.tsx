@@ -14,7 +14,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { IconButton } from '@/components/inputs/IconButton'
-import { X, Settings, BookOpenText, ExternalLink, ArrowLeft } from 'lucide-react'
+import { X, Settings, ExternalLink, ArrowLeft } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
@@ -25,7 +25,7 @@ import { getUserUrl } from '@/lib/urls'
 import { featureNav } from './feature-nav'
 import { SidebarBuildInfo } from './SidebarBuildInfo'
 import { SidebarNavLink } from './SidebarNavLink'
-import { SidebarTagList } from './SidebarTagList'
+import { SidebarRecipesItem } from './SidebarRecipesItem'
 
 type AppSidebarProps = {
   /** The page this sidebar is on, which highlights its entry. Pages without an entry leave it out. */
@@ -79,9 +79,8 @@ export function AppSidebar({ path }: AppSidebarProps) {
                   isActive={false}
                 />
               )}
-              <SidebarNavLink
+              <SidebarRecipesItem
                 href={getUserUrl(handle)}
-                icon={<BookOpenText />}
                 label={
                   showOwner && profile?.displayName
                     ? t('ownerRecipes', { name: profile.displayName })
@@ -90,8 +89,8 @@ export function AppSidebar({ path }: AppSidebarProps) {
                 badge={`${readyCount}/${recipes.length}`}
                 // Only highlight recipes when on root path without tag filter
                 isActive={path === '/' && selectedTagIds.length === 0}
+                selectedTagIds={selectedTagIds}
               />
-              <SidebarTagList selectedTagIds={selectedTagIds} />
               {/* The ideas, the shopping list and the archive are private to the signed-in user */}
               {signedIn && (
                 <>
