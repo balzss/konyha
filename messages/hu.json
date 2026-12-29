@@ -146,9 +146,9 @@
     "editRecipeTitle": "{title} szerkesztése",
     "newRecipe": "Új recept",
     "moreOptions": "További lehetőségek",
-    "keepDraftTitle": "Megtartod a piszkozatot?",
-    "keepDraftDescription": "Ez a recept még nincs mentve. Megtartod piszkozatként ezen az eszközön, hogy később folytathasd?",
-    "keepDraft": "Piszkozat megtartása",
+    "keepDraftTitle": "Megtartod a vázlatot?",
+    "keepDraftDescription": "Ez a recept még nincs mentve. Megtartod vázlatként ezen az eszközön, hogy később folytathasd?",
+    "keepDraft": "Vázlat megtartása",
     "clearRecipe": "Törlés",
     "resetChanges": "Változtatások visszavonása",
     "back": "Vissza",
@@ -190,7 +190,7 @@
     "leave": "Elhagy",
     "stay": "Marad",
     "status": "Állapot",
-    "status_development": "Fejlesztés alatt",
+    "status_development": "Vázlat",
     "status_ready_private": "Kész (privát)",
     "status_ready_public": "Kész (nyilvános)"
   },
@@ -394,7 +394,7 @@
     "showRecipes": "Szűrő",
     "statusAll": "Mind",
     "status_ready": "Kész",
-    "status_development": "Piszkozat",
+    "status_development": "Vázlat",
     "status_ready_private": "Privát",
     "status_ready_public": "Nyilvános"
   },
@@ -457,7 +457,7 @@
     "minutes": "perc"
   },
   "RecipeStatus": {
-    "development": "Fejlesztés alatt",
+    "development": "Vázlat",
     "ready_private": "Privát"
   },
   "Auth": {

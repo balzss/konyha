@@ -190,7 +190,7 @@
     "leave": "Leave",
     "stay": "Stay",
     "status": "Status",
-    "status_development": "In development",
+    "status_development": "Draft",
     "status_ready_private": "Ready (private)",
     "status_ready_public": "Ready (public)"
   },
@@ -457,7 +457,7 @@
     "minutes": "mins"
   },
   "RecipeStatus": {
-    "development": "In development",
+    "development": "Draft",
     "ready_private": "Private"
   },
   "Auth": {
