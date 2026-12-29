@@ -13,7 +13,7 @@ Visitors submit a recipe to one user's collection. Nothing goes live until that 
 - **Pending submissions live in their own table**, not in `recipes`. A flag on `recipes` would make every public read (lists, tags, search, export, link previews) remember to filter it.
 - **Review state is not a recipe status.** `status` tracks cooking progress and visibility. An approved guest recipe can still be in development.
 - **Approved recipes are normal recipes** owned by that user, with a nullable `guest_name` and a "Contributed by" label. There is no separate guest section.
-- **Guest edit link.** After submitting, the guest gets a secret link to their pending submission. They can edit or withdraw it until the owner reviews it. The link dies when the submission is published or rejected (the row is deleted), or after 30 days. A published recipe is never editable by a guest.
+- **Guest edit link.** After submitting, the guest gets a secret link to their pending submission. They can edit or withdraw it until the owner reviews it. The link dies when the submission is published or rejected (the row is deleted). There is no expiry or purge: the pending cap bounds the rows, and the owner can reject stale ones. A published recipe is never editable by a guest.
 - **Open form first.** A "Contribute a recipe" button for visitors who aren't the page owner, behind spam protection, with an on/off switch in the user's settings.
 
 ### Data model
@@ -24,7 +24,7 @@ New migration (next free number, currently `0009`), `NNNN_contributions.sql`:
 - `contributions`: `id`, `owner_id`, `guest_name`, `data` (JSON, the `RecipeDraft` fields a guest can fill in), `token_hash` (unique), `created_at`, `updated_at`.
 - `users.accepts_contributions`, default off. `GET /api/users/:handle` is public, so the UI reads the switch from there.
 
-Guests fill in title, ingredients, instructions, notes, total time, yield and their name. Tags and status stay with the owner.
+Guests fill in title, ingredients, instructions, notes, total time, yield and their name. Tags and status stay with the owner. An optional checkbox, "Only share this with the owner, don't publish it", is stored in the submission's `data` as a request. The owner still decides, and the form says so. It also says that after review only the owner can change or remove the recipe.
 
 ### Worker
 
@@ -33,13 +33,16 @@ Guests fill in title, ingredients, instructions, notes, total time, yield and th
 - Routes in `worker/api.ts`:
   - `POST /api/users/:handle/contributions`: public. Needs the user's switch on, an empty honeypot, a plausible fill time, a valid captcha token (when one is configured) and a rate-limit pass.
   - `GET /api/contributions`, `GET /api/contributions/count`, `DELETE /api/contributions/:id`: signed-in user, own submissions only.
-  - `POST /api/contributions/:id/publish`: signed-in user, own submissions only. Body: `{ status: 'ready_public' | 'development' }`.
-  - `GET`, `PUT` and `DELETE /api/contributions/by-token/:token`: public. The token is hashed and looked up. Edits use the same validation, caps and `rateLimit` as submit. An expired or missing row returns 404. `publishContribution` only succeeds if `updated_at` still matches what the owner previewed, so a guest edit during review isn't lost silently.
+  - `POST /api/contributions/:id/publish`: signed-in user, own submissions only. Body: `{ status: 'ready_public' | 'ready_private' | 'development' }`.
+  - `GET`, `PUT` and `DELETE /api/contributions/by-token/:token`: public. The token is hashed and looked up. Edits use the same validation, caps and `rateLimit` as submit. A missing row returns 404. `publishContribution` only succeeds if `updated_at` still matches what the owner previewed, so a guest edit during review isn't lost silently.
   - The submit response returns the raw token once. Only the hash is stored.
-  - Pending rows older than 30 days are purged on a schedule or opportunistically on submit.
 - Add explicit `PUBLIC_WRITES` entries next to `PUBLIC_READS` for the submit and by-token routes, with a comment saying why. These are the only writes open to visitors. `sameOriginWrites` still applies.
 - Validate with zod, reusing `normalizeIngredients` and the limits from `shared/ingredients`. The name is trimmed and capped at 100 characters.
-- Optional captcha: a `verifyCaptcha(token, ip)` hook with a provider interface. Turnstile is one implementation (`TURNSTILE_SECRET` in `Env`, the site key as a var, Cloudflare's always-pass test keys locally). Off unless configured.
+- Optional captcha, off unless configured. `worker/captcha.ts` has `CaptchaProvider = { siteKey, verify(token, ip) }` and `getCaptcha(env)`, which returns the Turnstile provider or `null`.
+  - Config: `TURNSTILE_SECRET` and `TURNSTILE_SITE_KEY` in `Env`. `server/config.ts` reads both into `ServerConfig` and `server/index.ts` passes them on. `loadConfig` throws if only one is set. On Cloudflare the site key goes in `wrangler.jsonc` `vars` and the secret is set with `wrangler secret put TURNSTILE_SECRET`. Add both to the README settings table and `.env.example`.
+  - Verify: a form-encoded `fetch` POST to `challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response` and `remoteip` (from `worker/client-ip.ts`), a 5 s `AbortSignal.timeout`, and fail closed on a network error. Works on both runtimes.
+  - Only the submit route needs a token. The by-token routes rely on the secret token and `rateLimit`.
+  - The frontend gets the site key from `GET /api/config` as an optional `captchaSiteKey`, added in the route handler (not `db.getConfig`) and typed in `shared/types.ts`.
 
 ### Abuse protection
 
@@ -53,10 +56,10 @@ Guests fill in title, ingredients, instructions, notes, total time, yield and th
 
 New folder `src/features/contributions/`:
 
-- `ContributePage.tsx`: public route `/u/:handle/contribute`. A small form: name, title, ingredients, instructions, notes, total time, yield, the honeypot and the captcha widget when configured. It doesn't reuse the edit form, which is built around edit mode and tags. It says the name will be shown publicly next to the recipe. After submitting, a thank-you state says the recipe will appear once reviewed.
+- `ContributePage.tsx`: public route `/u/:handle/contribute`. A small form: name, title, ingredients, instructions, notes, total time, yield, the honeypot and the captcha widget when configured. It doesn't reuse the edit form, which is built around edit mode and tags. It says in one line that the name is shown next to the recipe if it's published and nothing else is collected, plus "Protected by Cloudflare Turnstile" with a link to Cloudflare's privacy page when captcha is on. `CaptchaWidget.tsx` lazy-loads Turnstile's `api.js` once, renders explicitly with the current theme, reports the token, and resets after a failed submit. It renders nothing without a site key, and the submit button waits for a token. If the app sets a CSP, allow `challenges.cloudflare.com` for script and frame. After submitting, a thank-you state says the recipe will appear once reviewed.
 - `EditContributionPage.tsx`: public route `/contribute/edit/:token`. Reuses the contribute form, prefilled, with a withdraw button (confirm dialog). The thank-you state shows the link prominently with a copy button and says it's the only way back, since no email is collected.
 - `ContributionsPage.tsx`: the inbox at `/contributions`, wrapped in `EditorOnly`. Each submission has a read-only preview and three actions:
-  - **Publish**: creates the recipe as `ready_public`.
+  - **Publish**: creates the recipe as `ready_public`. When the guest asked to keep it private, the inbox shows "Guest asked to keep this private" and the button becomes **Save as private**, which creates `ready_private`.
   - **Open in editor**: creates it as `development`, then opens the normal edit page. This reuses the edit form for "edit then approve".
   - **Reject**: deletes the submission, with the existing confirm dialog.
 - `use-contributions.ts`, `use-submit-contribution.ts`: TanStack Query hooks through `api()`.
@@ -65,8 +68,13 @@ New folder `src/features/contributions/`:
   - While the session loads, it holds its space invisibly, like `NewRecipeButton`.
   - Uses the `outline` or `ghost` variant so visitors aren't pushed.
   - `NewRecipeButton` is desktop only and `BottomNav` returns `null` for signed-out visitors, so add a "Contribute a recipe" link in `AppSidebar` for non-owners. That covers phones.
-- Owner side: a "Contributions" entry in `AppSidebar` (signed-in block) with a pending count badge, and a switch in `SettingsPage`.
-- Recipe page: show "Contributed by {name}" when `guestName` is set. Add `guestName` to the recipe type in `shared/types.ts` and keep it out of `RecipeDraft` so the edit form doesn't overwrite it.
+- Owner side: a "Contributions" entry in `AppSidebar` (signed-in block) and a matching `BottomNav` item, each with a `DotBadge` plus the pending count while anything is pending. The inbox header shows the count too. Also a switch in `SettingsPage`, with a one-line note that guests' names show publicly and the owner can clear one or delete the recipe.
+- Recipe page: show "Contributed by {name}" when `guestName` is set. Add `guestName` to the recipe type in `shared/types.ts`.
+- Recipe cards: a small person icon next to the status icon before the title, with a tooltip "Contributed by {name}".
+- Contributed filter, built like the status filters. The status filter is client-side and owner-only (`isOwn`), kept in view preferences, and its menu is in `TopBarSearchSelect.tsx`.
+  - Add `'contributed'` to `StatusFilter` in `src/lib/view-preferences.ts`, accept it in the stored-value validation, and give `matchesStatusFilter` the recipe instead of just the status, since this filter reads `guestName`.
+  - Add the option, with its count and label key, to the menu's filter list. It is single-select like the rest, so it can't combine with Development or Ready. `useRecipes` and the active-filter dot need no other change.
+- Owner-entered credit, for recipes entered on someone's behalf (such as a relative who can't use the site). The edit form gets an optional owner-only "Contributed by" field, so `guestName` joins `RecipeDraft` as a field the owner sets on purpose. Its help text says to get the person's OK, since the name shows publicly. The Contribute button stays hidden on one's own page.
 - Strings in both languages. Page titles use `usePageTitle`. Spacing follows the 4 px grid.
 
 ### Check while building
@@ -74,18 +82,22 @@ New folder `src/features/contributions/`:
 - `shared/import-validation` and `worker/db/transfer.ts`: export and import carry `recipes.guest_name`. Pending contributions are not exported.
 - `worker/og.ts` and `worker/recipe-html.ts`: link previews don't mention the guest name by default.
 - `isValidDatabaseSchema` accepts the new column.
-- Visitors only see `ready_public` recipes, so publish defaults to it.
+- Visitors only see `ready_public` recipes, so publish defaults to it, except when the guest asked for private.
+- The contributed filter finds `guestName` set on any recipe, including ones the owner credited by hand.
 - In `none` and `client` modes nobody can sign in to review an inbox, so the switch is hidden and forced off.
 
 ### Data and privacy
 
 The edit token is stored only as a hash. The guest name is the only personal data collected, and it's shown publicly next to the approved recipe, so the form says so. Collect nothing else, such as an email. The rate limiter keeps the client IP in a counter row for the length of the window, then deletes it. A configured captcha provider processes the visitor's IP and browser signals, so mention it in the site's privacy note if there is one. If someone asks for their name to be removed, the recipe's owner clears `guest_name` or deletes the recipe. GDPR applies if there are EU visitors, and the person running the instance is the data controller. A quick Privacy check is enough before turning the form on.
 
+Notices stay short and live in three places. The README gets a "Privacy" subsection of about six lines for hosters: what's stored (guest name, edit-link hash, expiring rate-limit counters), that no email is collected, that Turnstile processes the visitor's IP and browser signals when enabled, that the instance runner is the data controller, and to run a Privacy check before enabling the form publicly. The contribute form and the settings switch carry the one-liners described above. No site-wide privacy page for now. If a hoster wants one, a `PRIVACY_URL` variable that adds a footer link would cover it.
+
 ### Tests
 
 - `test/worker/`: the public submit works with a valid token and the switch on. It fails with the switch off, a filled honeypot, a too-fast submit, a bad captcha token when one is configured, an oversized payload, or the pending cap reached. Owner-only routes return 401 without a session. Publish creates one recipe and removes the submission. Pending submissions never appear in recipe lists or export.
-- By-token routes: edit and withdraw work with the right token and fail with a wrong, expired or already-published one. Edits respect the same caps and rate limit. Publish fails after a concurrent guest edit.
+- By-token routes: edit and withdraw work with the right token and fail with a wrong or already-published one. Edits respect the same caps and rate limit. Publish fails after a concurrent guest edit.
 - Isolation: a contribution to user A never shows in user B's inbox or count, and B can't publish or delete it (add to `test/worker/ownership.test.ts`).
+- Captcha: with a provider configured, a missing token, a rejected token and an unreachable siteverify all fail the submit, and a valid token passes. Without one, the check is skipped. Mock `fetch` for siteverify. `test/node/` checks that `loadConfig` throws when only one Turnstile variable is set. Locally use Cloudflare's always-pass test keys.
 - Component tests for `ContributeButton` visibility (owner, visitor, signed-in non-owner, loading, switch off) and the form's validation.
 
 ### Phases
@@ -175,11 +187,8 @@ Set the repository's Pages source to "GitHub Actions". The Cloudflare deploy is 
 
 **Open questions.** Starlight or hand-built Astro (Starlight unless the landing page needs a very custom look). Hash routing or a `404.html` copy for the demo. Whether the manifesto is part of the first version.
 
-## Multi-user follow-ups
-
-
 ## Self-hosting follow-ups
 
 - **Publish a Docker image to GHCR from CI,** or keep shipping only the Dockerfile. CI has no publish step today.
-- **`TRUSTED_PROXY_HEADER` docs.** A wrong value makes every visitor share one IP (limits trip for everyone) or lets visitors spoof one (limits are bypassed). Check the README says how to set it for each proxy (`CF-Connecting-IP` on Cloudflare, the proxy's own header elsewhere).
+- **`TRUSTED_PROXY_HEADER` docs.** The README row only mentions login limits. Widen it to cover contribution limits when the form ships. A wrong value makes every visitor share one IP (limits trip for everyone) or lets visitors spoof one (limits are bypassed). Check the README says how to set it for each proxy (`CF-Connecting-IP` on Cloudflare, the proxy's own header elsewhere).
 - **D1 and SQLite drift.** Type coercion, `batch` semantics and error shapes can differ. The shared suites on both adapters are the guard, and `sql.js` joins them with client mode.
