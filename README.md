@@ -45,7 +45,7 @@ Set these as environment variables, in `docker-compose.yml` or a `.env` file. [.
 | `TRUSTED_HEADER` | `Remote-User` | `trusted-header` mode: the request header that carries the signed-in email. |
 | `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address, such as `X-Forwarded-For`. Login and guest contribution limits count attempts by address, and without this they use the socket address, which behind a proxy is the proxy's. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | unset | Cloudflare Turnstile keys. Set both to add a captcha to the form guests use to contribute a recipe. Without them the form relies on a honeypot field and a per-address rate limit. |
-| `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Required for `local`. Their first sign-in claims the recipes that exist before users do, and only they change the site name and feature switches. |
+| `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Required for `local`. Their first sign-in claims the recipes that exist before users do, and only they change the site name. |
 
 The server never reads `DEV_AUTH_BYPASS`, so a stray variable can't make every visitor an editor.
 
@@ -165,15 +165,15 @@ Everyone you let in has their own recipes, tags, ideas, knowledge entries and sh
 - **Pages.** A user's recipes live at `/u/<handle>`. The handle starts random, and each user can change it under Profile in settings. Recipe links (`/r/<id>`) keep working when a handle changes, but old `/u/` links don't.
 - **Visibility.** A recipe is *In development*, *Ready (private)* or *Ready (public)*. Visitors and other users see only public ones. Only the owner sees the rest, the admin included.
 - **Names.** A user can set a display name. On a site with one user nothing names the owner, because it's implied. With several, the sidebar entry reads "Cara's recipes" and a recipe page has a byline.
-- **Contributions.** A user can let visitors send them a recipe, with the checkbox under Settings. A guest fills in a form at `/u/<handle>/contribute`. The recipe waits in the user's Contributions inbox, and nothing is public until the user publishes it. Published recipes show "Contributed by" with the guest's name. The user can credit a name by hand when they enter a recipe for someone. The form is off by default, and not available in `none` mode, where nobody can sign in to review it.
-- **Admin.** `ADMIN_IDENTITY` names the admin. Their first sign-in claims the recipes that existed before users did. Only they change the site name and the optional features, and they see the list of users under Users in settings.
+- **Contributions.** A user can let visitors send them a recipe, with the Contributions switch under Features in settings. A guest fills in a form at `/u/<handle>/contribute`. The recipe waits in the user's Contributions inbox, and nothing is public until the user publishes it. Published recipes show "Contributed by" with the guest's name. The user can credit a name by hand when they enter a recipe for someone. The form is off by default, and not available in `none` mode, where nobody can sign in to review it.
+- **Admin.** `ADMIN_IDENTITY` names the admin. Their first sign-in claims the recipes that existed before users did. Only they change the site name, and they see the list of users under Users in settings.
 
 ## Data
 
 - Export and import (JSON) are on the settings page when you're signed in. Import replaces your own recipes, tags, ideas and shopping list.
 - Dates are stored as ISO strings, and ingredients and instructions as JSON text.
 - The shopping list is only visible when you're signed in, and it's yours alone.
-- Site settings (name, optional features) live in the database and belong to the admin. The language is each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+- The site name lives in the database and belongs to the admin. The language and the optional features are each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
 
 ## Privacy
 
@@ -181,9 +181,9 @@ The contribute form collects one piece of personal data: the name a guest types.
 
 ## Optional features
 
-The shopping list, ideas and the archive can be switched off under Features on the settings page, so the menus show only what you use. They start on. The knowledge base, a private place for cooking facts that aren't recipes, is in the same list and starts off.
+Everyone chooses their own features under Features on the settings page, so their menus show only what they use. The shopping list, ideas and the archive start on. The knowledge base, a private place for cooking facts that aren't recipes, and contributions, which let visitors send you recipes, start off.
 
-Switching a feature off hides it from the interface and stops its requests. It doesn't delete data or change the API, and switching it back on restores everything. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
+Switching a feature off hides it from the interface and stops its requests. It doesn't delete data, and switching it back on restores everything. The API doesn't change either, with one exception: a user who switches contributions off stops taking submissions, and the ones already waiting stay until it's back on. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
 
 ## Project layout
 
