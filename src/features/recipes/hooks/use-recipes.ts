@@ -75,7 +75,7 @@ export const useRecipes = (options?: UseRecipesOptions) => {
 
       if (options?.status) {
         filteredRecipes = filteredRecipes.filter((recipe) =>
-          matchesStatusFilter(recipe.status, options.status!)
+          matchesStatusFilter(recipe, options.status!)
         )
       }
 

@@ -37,6 +37,8 @@ import { type SortOption } from '@shared/types'
 const MAIN_STATUS_FILTERS: StatusFilter[] = ['all', 'ready', 'development']
 // Who can see a ready recipe is a rarer question, so these sit below, smaller.
 const VISIBILITY_STATUS_FILTERS: StatusFilter[] = ['ready_public', 'ready_private']
+// Recipes someone else sent, or the owner credited to someone, get a row of their own.
+const CONTRIBUTED_STATUS_FILTER: StatusFilter = 'contributed'
 
 const STATUS_LABEL_KEYS = {
   all: 'statusAll',
@@ -44,6 +46,7 @@ const STATUS_LABEL_KEYS = {
   development: 'status_development',
   ready_public: 'status_ready_public',
   ready_private: 'status_ready_private',
+  contributed: 'status_contributed',
 } as const satisfies Record<StatusFilter, string>
 
 const STATUS_ITEM_CLASS =
@@ -64,7 +67,7 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
   const counts = Object.fromEntries(
     Object.keys(STATUS_LABEL_KEYS).map((filter) => [
       filter,
-      recipes.filter((recipe) => matchesStatusFilter(recipe.status, filter as StatusFilter)).length,
+      recipes.filter((recipe) => matchesStatusFilter(recipe, filter as StatusFilter)).length,
     ])
   ) as Record<StatusFilter, number>
   const [open, setOpen] = useState<boolean>(false)
@@ -122,6 +125,15 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
                   <span className="ml-0.5 tabular-nums opacity-60">{counts[value]}</span>
                 </ToggleGroupItem>
               ))}
+              <ToggleGroupItem
+                value={CONTRIBUTED_STATUS_FILTER}
+                className={cn(STATUS_ITEM_CLASS, 'col-span-6 text-xs')}
+              >
+                {t(STATUS_LABEL_KEYS[CONTRIBUTED_STATUS_FILTER])}
+                <span className="ml-0.5 tabular-nums opacity-60">
+                  {counts[CONTRIBUTED_STATUS_FILTER]}
+                </span>
+              </ToggleGroupItem>
             </ToggleGroup>
           </div>
         )}

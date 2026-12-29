@@ -1,9 +1,16 @@
 import { RECIPE_STATUSES, isReady, type RecipeStatus, type SortOption } from '@shared/types'
 
-export type StatusFilter = RecipeStatus | 'ready' | 'all'
+export type StatusFilter = RecipeStatus | 'ready' | 'contributed' | 'all'
 
-export const matchesStatusFilter = (status: RecipeStatus, filter: StatusFilter) =>
-  filter === 'all' || (filter === 'ready' ? isReady(status) : status === filter)
+/** `contributed` finds any recipe with a guest credit, whether a guest sent it or the owner added the name. */
+export const matchesStatusFilter = (
+  recipe: { status: RecipeStatus; guestName?: string | null },
+  filter: StatusFilter
+) => {
+  if (filter === 'all') return true
+  if (filter === 'contributed') return Boolean(recipe.guestName)
+  return filter === 'ready' ? isReady(recipe.status) : recipe.status === filter
+}
 
 /** How a visitor likes to look at the recipe lists. Kept in the browser, not on the server. */
 export type ViewPreferences = {
@@ -58,7 +65,10 @@ export function parseViewPreferences(raw: string | null | undefined): ViewPrefer
         ? gridCols
         : DEFAULT_VIEW_PREFERENCES.gridCols,
     status:
-      status === 'all' || status === 'ready' || RECIPE_STATUSES.includes(status as RecipeStatus)
+      status === 'all' ||
+      status === 'ready' ||
+      status === 'contributed' ||
+      RECIPE_STATUSES.includes(status as RecipeStatus)
         ? (status as StatusFilter)
         : DEFAULT_VIEW_PREFERENCES.status,
   }

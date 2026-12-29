@@ -405,7 +405,8 @@
     "status_ready": "Ready",
     "status_development": "Drafts",
     "status_ready_private": "Private",
-    "status_ready_public": "Public"
+    "status_ready_public": "Public",
+    "status_contributed": "Contributed"
   },
   "ConfirmDialog": {
     "deleteTitle": "Delete \"{name}\"",

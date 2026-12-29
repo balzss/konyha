@@ -27,6 +27,12 @@ describe('parseViewPreferences', () => {
     })
   })
 
+  it('keeps a stored contributed filter', () => {
+    expect(parseViewPreferences(JSON.stringify({ status: 'contributed' })).status).toBe(
+      'contributed'
+    )
+  })
+
   it('falls back field by field for invalid values', () => {
     const raw = JSON.stringify({ sort: 'sideways', layout: 'grid', gridCols: 99, status: 'done' })
     expect(parseViewPreferences(raw)).toEqual({
@@ -54,19 +60,35 @@ describe('parseViewPreferences', () => {
 
 describe('matchesStatusFilter', () => {
   it('matches every status for all', () => {
-    expect(matchesStatusFilter('development', 'all')).toBe(true)
-    expect(matchesStatusFilter('ready_private', 'all')).toBe(true)
-    expect(matchesStatusFilter('ready_public', 'all')).toBe(true)
+    expect(matchesStatusFilter({ status: 'development' }, 'all')).toBe(true)
+    expect(matchesStatusFilter({ status: 'ready_private' }, 'all')).toBe(true)
+    expect(matchesStatusFilter({ status: 'ready_public' }, 'all')).toBe(true)
   })
 
   it('matches both ready statuses for ready, but not development', () => {
-    expect(matchesStatusFilter('ready_private', 'ready')).toBe(true)
-    expect(matchesStatusFilter('ready_public', 'ready')).toBe(true)
-    expect(matchesStatusFilter('development', 'ready')).toBe(false)
+    expect(matchesStatusFilter({ status: 'ready_private' }, 'ready')).toBe(true)
+    expect(matchesStatusFilter({ status: 'ready_public' }, 'ready')).toBe(true)
+    expect(matchesStatusFilter({ status: 'development' }, 'ready')).toBe(false)
   })
 
   it('matches one status exactly otherwise', () => {
-    expect(matchesStatusFilter('ready_public', 'ready_public')).toBe(true)
-    expect(matchesStatusFilter('ready_private', 'ready_public')).toBe(false)
+    expect(matchesStatusFilter({ status: 'ready_public' }, 'ready_public')).toBe(true)
+    expect(matchesStatusFilter({ status: 'ready_private' }, 'ready_public')).toBe(false)
+  })
+
+  it('matches a recipe with a guest credit for contributed, whatever its status', () => {
+    expect(matchesStatusFilter({ status: 'development', guestName: 'Anna' }, 'contributed')).toBe(
+      true
+    )
+    expect(matchesStatusFilter({ status: 'ready_public', guestName: 'Anna' }, 'contributed')).toBe(
+      true
+    )
+    expect(matchesStatusFilter({ status: 'ready_public' }, 'contributed')).toBe(false)
+    expect(matchesStatusFilter({ status: 'ready_public', guestName: null }, 'contributed')).toBe(
+      false
+    )
+    expect(matchesStatusFilter({ status: 'ready_public', guestName: '' }, 'contributed')).toBe(
+      false
+    )
   })
 })
