@@ -5,7 +5,8 @@ import { api } from '@/lib/api'
 import { ownerQuery } from '@/lib/urls'
 import { usePageOwner } from '@/hooks/use-page-owner'
 import { parseTotalTime } from '@shared/time'
-import type { Recipe, RecipeStatus, SortOption } from '@shared/types'
+import { matchesStatusFilter, type StatusFilter } from '@/lib/view-preferences'
+import type { Recipe, SortOption } from '@shared/types'
 
 /** Total time in minutes. Infinity when the recipe has no readable time, so it sorts after the rest. */
 function totalMinutes(recipe: Recipe): number {
@@ -22,8 +23,8 @@ type UseRecipesOptions = {
   archived?: boolean
   // An array of tag IDs to filter by. Only recipes containing ALL specified tags will be returned.
   tags?: string[]
-  // If set, returns only recipes with this status.
-  status?: RecipeStatus
+  // If set, returns only recipes with this status. 'ready' matches both ready statuses.
+  status?: StatusFilter
 }
 
 /**
@@ -73,7 +74,9 @@ export const useRecipes = (options?: UseRecipesOptions) => {
       }
 
       if (options?.status) {
-        filteredRecipes = filteredRecipes.filter((recipe) => recipe.status === options.status)
+        filteredRecipes = filteredRecipes.filter((recipe) =>
+          matchesStatusFilter(recipe.status, options.status!)
+        )
       }
 
       return filteredRecipes

@@ -392,10 +392,11 @@
     "grid": "Grid",
     "maxCols": "Max cols: {cols}",
     "showRecipes": "Show",
-    "statusAll": "All recipes",
-    "status_development": "In development",
-    "status_ready_private": "Ready (private)",
-    "status_ready_public": "Ready (public)"
+    "statusAll": "All",
+    "status_ready": "Ready",
+    "status_development": "Drafts",
+    "status_ready_private": "Private",
+    "status_ready_public": "Public"
   },
   "ConfirmDialog": {
     "deleteTitle": "Delete \"{name}\"",

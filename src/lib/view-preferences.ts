@@ -1,4 +1,9 @@
-import { RECIPE_STATUSES, type RecipeStatus, type SortOption } from '@shared/types'
+import { RECIPE_STATUSES, isReady, type RecipeStatus, type SortOption } from '@shared/types'
+
+export type StatusFilter = RecipeStatus | 'ready' | 'all'
+
+export const matchesStatusFilter = (status: RecipeStatus, filter: StatusFilter) =>
+  filter === 'all' || (filter === 'ready' ? isReady(status) : status === filter)
 
 /** How a visitor likes to look at the recipe lists. Kept in the browser, not on the server. */
 export type ViewPreferences = {
@@ -6,8 +11,8 @@ export type ViewPreferences = {
   layout: 'list' | 'grid'
   /** The most columns the grid may use on a wide screen */
   gridCols: number
-  /** Which recipes to list: everything, or only one status */
-  status: RecipeStatus | 'all'
+  /** Which recipes to list: everything, one status, or both ready ones */
+  status: StatusFilter
 }
 
 export const DEFAULT_VIEW_PREFERENCES: ViewPreferences = {
@@ -53,8 +58,8 @@ export function parseViewPreferences(raw: string | null | undefined): ViewPrefer
         ? gridCols
         : DEFAULT_VIEW_PREFERENCES.gridCols,
     status:
-      status === 'all' || RECIPE_STATUSES.includes(status as RecipeStatus)
-        ? (status as ViewPreferences['status'])
+      status === 'all' || status === 'ready' || RECIPE_STATUSES.includes(status as RecipeStatus)
+        ? (status as StatusFilter)
         : DEFAULT_VIEW_PREFERENCES.status,
   }
 }

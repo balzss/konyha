@@ -391,11 +391,12 @@
     "list": "Lista",
     "grid": "Rács",
     "maxCols": "Max oszlop: {cols}",
-    "showRecipes": "Mutat",
+    "showRecipes": "Szűrő",
     "statusAll": "Mind",
-    "status_development": "Fejlesztés alatt",
-    "status_ready_private": "Kész (privát)",
-    "status_ready_public": "Kész (nyilvános)"
+    "status_ready": "Kész",
+    "status_development": "Piszkozat",
+    "status_ready_private": "Privát",
+    "status_ready_public": "Nyilvános"
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",

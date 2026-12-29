@@ -22,14 +22,32 @@ import { Label } from '@/components/ui/label'
 import { TextInput } from '@/components/inputs/TextInput'
 import { IconButton } from '@/components/inputs/IconButton'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
+import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { usePageOwner } from '@/hooks/use-page-owner'
-import { DEFAULT_VIEW_PREFERENCES, GRID_COLS_RANGE } from '@/lib/view-preferences'
-import { type RecipeStatus, type SortOption } from '@shared/types'
+import {
+  DEFAULT_VIEW_PREFERENCES,
+  GRID_COLS_RANGE,
+  matchesStatusFilter,
+  type StatusFilter,
+} from '@/lib/view-preferences'
+import { cn } from '@/lib/utils'
+import { type SortOption } from '@shared/types'
 
-const STATUS_FILTER_ORDER: RecipeStatus[] = ['ready_public', 'ready_private', 'development']
+// The filters people use day to day, three to a row.
+const MAIN_STATUS_FILTERS: StatusFilter[] = ['all', 'ready', 'development']
+// Who can see a ready recipe is a rarer question, so these sit below, smaller.
+const VISIBILITY_STATUS_FILTERS: StatusFilter[] = ['ready_public', 'ready_private']
+
+const STATUS_LABEL_KEYS = {
+  all: 'statusAll',
+  ready: 'status_ready',
+  development: 'status_development',
+  ready_public: 'status_ready_public',
+  ready_private: 'status_ready_private',
+} as const satisfies Record<StatusFilter, string>
 
 const STATUS_ITEM_CLASS =
-  'flex-1 rounded-none text-muted-foreground first:rounded-l-md last:rounded-r-md [&:not(:first-child)]:border-l hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'
+  'h-auto min-h-8 whitespace-normal border py-1 text-center leading-tight text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'
 
 type DisplayOptionSection = 'status' | 'sort'
 
@@ -39,9 +57,16 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
   const t = useTranslations('TopBar')
   const { sort, layout, gridCols, status, update } = useViewPreferences()
   const { isOwn } = usePageOwner()
+  const { recipes } = useRecipes({ archived: false })
   const showStatus = isOwn && sections.includes('status')
   const showSort = sections.includes('sort')
   const statusFilterActive = showStatus && status !== DEFAULT_VIEW_PREFERENCES.status
+  const counts = Object.fromEntries(
+    Object.keys(STATUS_LABEL_KEYS).map((filter) => [
+      filter,
+      recipes.filter((recipe) => matchesStatusFilter(recipe.status, filter as StatusFilter)).length,
+    ])
+  ) as Record<StatusFilter, number>
   const [open, setOpen] = useState<boolean>(false)
 
   return (
@@ -61,7 +86,7 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
           />
         </span>
       </PopoverTrigger>
-      <PopoverContent className="w-80 mx-2 flex flex-col gap-4">
+      <PopoverContent className="mx-2 flex w-96 max-w-[calc(100vw-1rem)] flex-col gap-4">
         {showStatus && (
           <div className="flex flex-col gap-2">
             <Label id="statusLabel">{t('showRecipes')}</Label>
@@ -69,20 +94,32 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
               type="single"
               size="sm"
               aria-labelledby="statusLabel"
-              className="w-full gap-0 rounded-md border"
+              className="grid w-full grid-cols-6 gap-2"
               value={status}
-              onValueChange={(newStatus: RecipeStatus | 'all' | '') => {
+              onValueChange={(newStatus: StatusFilter | '') => {
                 if (!newStatus) return
                 update({ status: newStatus })
                 setOpen(false)
               }}
             >
-              <ToggleGroupItem value="all" className={STATUS_ITEM_CLASS}>
-                {t('statusAll')}
-              </ToggleGroupItem>
-              {STATUS_FILTER_ORDER.map((value) => (
-                <ToggleGroupItem key={value} value={value} className={STATUS_ITEM_CLASS}>
-                  {t(`status_${value}`)}
+              {MAIN_STATUS_FILTERS.map((value) => (
+                <ToggleGroupItem
+                  key={value}
+                  value={value}
+                  className={cn(STATUS_ITEM_CLASS, 'col-span-2 px-1')}
+                >
+                  {t(STATUS_LABEL_KEYS[value])}
+                  <span className="ml-0.5 text-xs tabular-nums opacity-60">{counts[value]}</span>
+                </ToggleGroupItem>
+              ))}
+              {VISIBILITY_STATUS_FILTERS.map((value) => (
+                <ToggleGroupItem
+                  key={value}
+                  value={value}
+                  className={cn(STATUS_ITEM_CLASS, 'col-span-3 text-xs')}
+                >
+                  {t(STATUS_LABEL_KEYS[value])}
+                  <span className="ml-0.5 tabular-nums opacity-60">{counts[value]}</span>
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>

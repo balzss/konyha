@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { DEFAULT_VIEW_PREFERENCES, parseViewPreferences } from '@/lib/view-preferences'
+import {
+  DEFAULT_VIEW_PREFERENCES,
+  matchesStatusFilter,
+  parseViewPreferences,
+} from '@/lib/view-preferences'
 
 describe('parseViewPreferences', () => {
   it('returns the defaults when nothing is stored', () => {
@@ -45,5 +49,24 @@ describe('parseViewPreferences', () => {
     for (const raw of ['{not json', '[]', '42', '"text"', 'null']) {
       expect(parseViewPreferences(raw)).toEqual(DEFAULT_VIEW_PREFERENCES)
     }
+  })
+})
+
+describe('matchesStatusFilter', () => {
+  it('matches every status for all', () => {
+    expect(matchesStatusFilter('development', 'all')).toBe(true)
+    expect(matchesStatusFilter('ready_private', 'all')).toBe(true)
+    expect(matchesStatusFilter('ready_public', 'all')).toBe(true)
+  })
+
+  it('matches both ready statuses for ready, but not development', () => {
+    expect(matchesStatusFilter('ready_private', 'ready')).toBe(true)
+    expect(matchesStatusFilter('ready_public', 'ready')).toBe(true)
+    expect(matchesStatusFilter('development', 'ready')).toBe(false)
+  })
+
+  it('matches one status exactly otherwise', () => {
+    expect(matchesStatusFilter('ready_public', 'ready_public')).toBe(true)
+    expect(matchesStatusFilter('ready_private', 'ready_public')).toBe(false)
   })
 })
