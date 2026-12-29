@@ -7,7 +7,6 @@ import { MotionConfig } from 'motion/react'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { Toaster } from '@/components/ui/sonner'
 import { ApiError } from '@/lib/api'
-import { UpdateNotice } from '../UpdateNotice'
 import { ConfirmDialogProvider } from './ConfirmDialogProvider'
 import { NavigationGuardProvider } from './NavigationGuardProvider'
 import { ThemeProvider } from './ThemeProvider'
@@ -64,7 +63,6 @@ export default function Providers({ children }: { children: ReactNode }) {
                     // Keep toasts above the bottom nav (4rem, 1px border, safe area) on phones.
                     mobileOffset={{ bottom: 'calc(5rem + 1px + env(safe-area-inset-bottom))' }}
                   />
-                  <UpdateNotice />
                 </NavigationGuardProvider>
               </ConfirmDialogProvider>
             </SessionProvider>

@@ -25,7 +25,7 @@ export default defineConfig({
     react(),
     cloudflare(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['cooking-pot.png'],
       manifest: {
         name: 'Konyha Recipe Manager',
