@@ -109,4 +109,46 @@ describe('applyMigrations', () => {
       database.exec("INSERT INTO tags (id, display_name, owner_id) VALUES ('t5', 'SOUP', 'u1')")
     ).toThrow(/UNIQUE/)
   })
+
+  it('moves the instance feature switches and the contributions flag onto each user', () => {
+    const before = readdirSync(migrationsDir).filter((file) => file < '0010')
+    for (const file of before) copyFileSync(join(migrationsDir, file), join(dir, file))
+    applyMigrations(database, dir)
+
+    database.exec(`
+      INSERT INTO users (id, handle, identity, created_at, accepts_contributions)
+        VALUES ('u1', 'ann', 'ann@example.com', '2025-01-01', 1),
+               ('u2', 'bob', 'bob@example.com', '2025-01-01', 0);
+      INSERT INTO config (key, value) VALUES
+        ('name', 'Home'), ('feature_ideas', 'false'), ('feature_knowledge', 'true');
+    `)
+
+    copyFileSync(join(migrationsDir, '0010_user_features.sql'), join(dir, '0010_user_features.sql'))
+    expect(applyMigrations(database, dir)).toEqual(['0010_user_features.sql'])
+
+    const users = database.prepare('SELECT id, features FROM users ORDER BY id').all() as {
+      id: string
+      features: string
+    }[]
+    expect(users.map((user) => [user.id, JSON.parse(user.features)])).toEqual([
+      ['u1', { ideas: false, knowledge: true, contributions: true }],
+      ['u2', { ideas: false, knowledge: true, contributions: false }],
+    ])
+    expect(database.prepare('SELECT key FROM config ORDER BY key').all()).toEqual([{ key: 'name' }])
+    const columns = database.prepare('PRAGMA table_info(users)').all() as { name: string }[]
+    expect(columns.map((column) => column.name)).not.toContain('accepts_contributions')
+  })
+
+  it('gives a user an empty feature object when the instance never set a switch', () => {
+    const before = readdirSync(migrationsDir).filter((file) => file < '0010')
+    for (const file of before) copyFileSync(join(migrationsDir, file), join(dir, file))
+    applyMigrations(database, dir)
+    database.exec(
+      "INSERT INTO users (id, handle, identity, created_at) VALUES ('u1', 'ann', 'a@example.com', '2025-01-01')"
+    )
+    copyFileSync(join(migrationsDir, '0010_user_features.sql'), join(dir, '0010_user_features.sql'))
+    applyMigrations(database, dir)
+    const row = database.prepare('SELECT features FROM users').get() as { features: string }
+    expect(JSON.parse(row.features)).toEqual({ contributions: false })
+  })
 })

@@ -77,7 +77,7 @@
     "featuresConfigure": "Funkciók kiválasztása",
     "features": "Funkciók",
     "featuresIntro": "Válaszd ki, mely választható részek jelenjenek meg a menükben.",
-    "featuresNote": "A funkció kikapcsolása elrejti a felületről. Az adataid megmaradnak, és visszakapcsolva minden visszatér.",
+    "featuresNote": "A funkció kikapcsolása elrejti a felületedről. Az adataid megmaradnak, és visszakapcsolva minden visszatér. Ezek a kapcsolók csak a tieid.",
     "feature_shoppingList": "Bevásárlólista",
     "feature_shoppingListDescription": "A bevásárlólista oldal, a menüpontja és a bevásárlólistához adás gomb a receptekben.",
     "feature_ideas": "Ötletek",
@@ -86,9 +86,8 @@
     "feature_knowledgeDescription": "Privát hely a nem recept jellegű főzési tudnivalóknak, például rizsarányoknak és pihentetési időknek.",
     "feature_archive": "Archívum",
     "feature_archiveDescription": "Receptek félretétele törlés nélkül. Kikapcsolva az archivált receptek nem érhetők el.",
-    "contributions": "A látogatók küldhessenek nekem recepteket",
-    "contributionsIntro": "A vendégek az oldaladon lévő űrlapon küldhetnek receptet. Mindegyik a Beküldések postaládában vár, amíg közzé nem teszed.",
-    "contributionsNote": "A vendég neve nyilvánosan megjelenik a közzétett recept mellett. Szerkesztéskor törölheted a nevet, vagy törölheted a receptet."
+    "feature_contributions": "Beküldések",
+    "feature_contributionsDescription": "A látogatók az oldaladon lévő űrlapon küldhetnek neked receptet. Mindegyik a postaládádban vár, amíg közzé nem teszed. A vendég neve nyilvánosan megjelenik a közzétett recept mellett, amit törölhetsz, vagy törölheted a receptet. A kikapcsolás bezárja az űrlapot és elrejti a postaládát. A már várakozó beküldések megmaradnak."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",

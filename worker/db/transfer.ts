@@ -34,9 +34,9 @@ export async function exportAll(db: Db, user: User): Promise<DatabaseSchema> {
 }
 
 /**
- * Replaces everything the user owns with the given data, in one transaction. The language goes to
- * the user. The site name and feature switches belong to the instance, so only the admin's import
- * changes them.
+ * Replaces everything the user owns with the given data, in one transaction. The language and the
+ * feature switches the file carries go to the user. A file never turns contributions on, since that
+ * opens a public form. The site name belongs to the instance, so only the admin's import changes it.
  */
 export async function importAll(
   db: Db,
@@ -45,6 +45,7 @@ export async function importAll(
   isAdmin: boolean
 ): Promise<void> {
   const tagIds = new Set(data.tags.map((tag) => tag.id))
+  const { contributions: _contributions, ...features } = data.userConfig.features ?? {}
 
   const statements: DbStatement[] = [
     db.prepare('DELETE FROM recipes WHERE owner_id = ?').bind(user.id),
@@ -67,7 +68,14 @@ export async function importAll(
     db
       .prepare('UPDATE users SET language = ? WHERE id = ?')
       .bind(data.userConfig.language, user.id),
-    ...(isAdmin ? configStatements(db, data.userConfig) : []),
+    ...(Object.keys(features).length > 0
+      ? [
+          db
+            .prepare('UPDATE users SET features = json_patch(features, ?) WHERE id = ?')
+            .bind(JSON.stringify(features), user.id),
+        ]
+      : []),
+    ...(isAdmin ? configStatements(db, { name: data.userConfig.name }) : []),
     ...shoppingListStatements(db, user.id, data.shoppingList ?? []),
     ...ideaStatements(db, user.id, data.ideas ?? []),
     ...knowledgeStatements(db, user.id, data.knowledge ?? []),

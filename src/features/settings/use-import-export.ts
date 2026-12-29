@@ -1,11 +1,11 @@
 import { useTranslations } from 'use-intl'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import type { DatabaseSchema, UserConfig } from '@shared/types'
+import type { DatabaseSchema } from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
 
 type UseImportExportOptions = {
-  onConfigImported?: (config: UserConfig) => void
+  onConfigImported?: (config: DatabaseSchema['userConfig']) => void
 }
 
 export function useImportExport(options: UseImportExportOptions = {}) {

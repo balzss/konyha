@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
-  DEFAULT_FEATURES,
-  FEATURE_KEYS,
   RECIPE_STATUSES,
+  parseStoredFeatures,
   type DatabaseSchema,
   type Tag,
   type UserConfig,
@@ -156,15 +155,9 @@ export function normalizeImportData(data: any): DatabaseSchema {
       ...data.userConfig,
       name: data.userConfig.name || 'Konyha',
       language: data.userConfig.language || 'en',
-      // Files from before feature switches existed have none. Anything that isn't a boolean falls back.
-      features: Object.fromEntries(
-        FEATURE_KEYS.map((key) => [
-          key,
-          typeof data.userConfig.features?.[key] === 'boolean'
-            ? data.userConfig.features[key]
-            : DEFAULT_FEATURES[key],
-        ])
-      ),
+      // Files from before feature switches existed have none, and importing one leaves the user's
+      // switches alone. Anything that isn't a boolean is dropped.
+      features: parseStoredFeatures(JSON.stringify(data.userConfig.features ?? {})),
     },
     shoppingList: data.shoppingList || [],
     // Files from before ideas existed have none. Entries without an id and a title are dropped.

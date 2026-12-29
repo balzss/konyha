@@ -6,7 +6,6 @@ type ProfileUpdates = {
   handle?: string
   displayName?: string | null
   language?: 'en' | 'hu'
-  acceptsContributions?: boolean
 }
 
 export function useUpdateProfile() {

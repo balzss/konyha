@@ -428,21 +428,34 @@ describe('config', () => {
     expect(notBoolean.status).toBe(400)
   })
 
-  it('round trips the features through export and import, and defaults them for old files', async () => {
+  it('round trips the features through export and import, and leaves them alone for old files', async () => {
+    const read = async () =>
+      ((await (await asEditor('/api/config')).json()) as { features: Features }).features
     await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: false } } })
     const exported = (await (await asEditor('/api/export')).json()) as {
       userConfig: { features: Features }
     }
     expect(exported.userConfig.features.archive).toBe(false)
 
+    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: true } } })
     const oldFile = { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } }
     expect((await asEditor('/api/import', { method: 'POST', json: oldFile })).status).toBe(200)
-    const config = (await (await call('/api/config')).json()) as { features: Features }
-    expect(config.features).toEqual(DEFAULT_FEATURES)
+    expect((await read()).archive).toBe(true)
 
     expect((await asEditor('/api/import', { method: 'POST', json: exported })).status).toBe(200)
-    const restored = (await (await call('/api/config')).json()) as { features: Features }
-    expect(restored.features.archive).toBe(false)
+    expect((await read()).archive).toBe(false)
+  })
+
+  it('never lets an imported file turn contributions on', async () => {
+    const file = {
+      recipes: [],
+      tags: [],
+      userConfig: { name: 'x', language: 'en', features: { contributions: true, ideas: false } },
+    }
+    expect((await asEditor('/api/import', { method: 'POST', json: file })).status).toBe(200)
+    const config = (await (await asEditor('/api/config')).json()) as { features: Features }
+    expect(config.features.contributions).toBe(false)
+    expect(config.features.ideas).toBe(false)
   })
 })
 

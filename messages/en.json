@@ -76,8 +76,8 @@
     "unknownError": "Unknown error",
     "featuresConfigure": "Choose features",
     "features": "Features",
-    "featuresIntro": "Choose which optional parts of the site show up in the menus.",
-    "featuresNote": "Turning a feature off hides it from the interface. Your data stays, and turning it back on restores everything.",
+    "featuresIntro": "Choose which optional parts show up in your menus.",
+    "featuresNote": "Turning a feature off hides it from your interface. Your data stays, and turning it back on restores everything. These switches are yours alone.",
     "feature_shoppingList": "Shopping list",
     "feature_shoppingListDescription": "The groceries page, its entry in the menu and the add to shopping list button on recipes.",
     "feature_ideas": "Ideas",
@@ -86,9 +86,8 @@
     "feature_knowledgeDescription": "A private place for cooking facts that aren't recipes, like rice ratios and resting times.",
     "feature_archive": "Archive",
     "feature_archiveDescription": "Put recipes away without deleting them. Archived recipes can't be reached while this is off.",
-    "contributions": "Let visitors send me recipes",
-    "contributionsIntro": "Guests send recipes from a form on your page. Each one waits in your Contributions inbox until you publish it.",
-    "contributionsNote": "A guest's name is shown publicly next to a recipe you publish. You can clear it when you edit the recipe, or delete the recipe."
+    "feature_contributions": "Contributions",
+    "feature_contributionsDescription": "Let visitors send you recipes from a form on your page. Each one waits in your inbox until you publish it. A guest's name shows publicly next to a recipe you publish, and you can clear it or delete the recipe. Turning this off closes the form and hides the inbox. Submissions already waiting are kept."
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",

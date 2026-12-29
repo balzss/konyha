@@ -1,6 +1,6 @@
 import { generateId } from '../../shared/id'
 import { randomHandle } from '../../shared/handle'
-import type { User } from '../../shared/types'
+import { parseStoredFeatures, resolveFeatures, type Features, type User } from '../../shared/types'
 import type { Db } from './types'
 
 type UserRow = {
@@ -9,11 +9,11 @@ type UserRow = {
   display_name: string | null
   identity: string
   language: string | null
-  accepts_contributions: number
+  features: string
   created_at: string
 }
 
-const COLUMNS = 'id, handle, display_name, identity, language, accepts_contributions, created_at'
+const COLUMNS = 'id, handle, display_name, identity, language, features, created_at'
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
@@ -21,7 +21,7 @@ const toUser = (row: UserRow): User => ({
   displayName: row.display_name,
   identity: row.identity,
   language: row.language,
-  acceptsContributions: row.accepts_contributions === 1,
+  features: resolveFeatures(parseStoredFeatures(row.features)),
   createdAt: row.created_at,
 })
 
@@ -136,7 +136,8 @@ type ProfileUpdates = {
   handle?: string
   displayName?: string | null
   language?: string
-  acceptsContributions?: boolean
+  /** Merged into the switches the user already has */
+  features?: Partial<Features>
 }
 
 export async function updateUser(
@@ -153,8 +154,10 @@ export async function updateUser(
   if (updates.handle !== undefined) set('handle', updates.handle)
   if (updates.displayName !== undefined) set('display_name', updates.displayName)
   if (updates.language !== undefined) set('language', updates.language)
-  if (updates.acceptsContributions !== undefined) {
-    set('accepts_contributions', updates.acceptsContributions ? 1 : 0)
+  if (updates.features !== undefined) {
+    // One statement merges the patch, so two edits at once can't overwrite each other
+    sets.push('features = json_patch(features, ?)')
+    values.push(JSON.stringify(updates.features))
   }
   if (sets.length > 0) {
     await db

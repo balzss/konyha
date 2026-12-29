@@ -26,9 +26,9 @@ const submission = (overrides: Record<string, unknown> = {}) => ({
 
 async function openForm(email = BOB) {
   const me = (await (await asUser(email, '/api/me')).json()) as Me
-  const response = await asUser(email, '/api/me', {
+  const response = await asUser(email, '/api/config', {
     method: 'PATCH',
-    json: { acceptsContributions: true },
+    json: { features: { contributions: true } },
   })
   expect(response.status).toBe(200)
   return me
@@ -117,6 +117,23 @@ describe('submitting a contribution', () => {
     }
     const response = await submit(bob.handle, submission(), { ip: '198.51.100.200' })
     expect(response.status).toBe(409)
+  })
+})
+
+describe('where nobody can sign in to review', () => {
+  const NONE = withEnv({ AUTH_MODE: 'none', DEV_AUTH_BYPASS: 'true' })
+
+  it('refuses to turn contributions on, and reports them off', async () => {
+    const patch = await call('/api/config', {
+      method: 'PATCH',
+      json: { features: { contributions: true } },
+      env: NONE,
+    })
+    expect(patch.status).toBe(400)
+    const config = (await (await call('/api/config', { env: NONE })).json()) as {
+      features: { contributions: boolean }
+    }
+    expect(config.features.contributions).toBe(false)
   })
 })
 

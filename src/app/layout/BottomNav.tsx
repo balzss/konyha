@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { BookOpenText, FilePlus, Inbox } from 'lucide-react'
+import { BookOpenText, FilePlus } from 'lucide-react'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
 import { useContributionsCount } from '@/features/contributions/use-contributions'
@@ -25,7 +25,7 @@ type NavItem = {
 export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
-  const { user, signedIn, authMode } = useSession()
+  const { user, signedIn } = useSession()
   const pending = useContributionsCount()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
@@ -37,19 +37,19 @@ export function BottomNav() {
 
   const featureItems = Object.entries(featureNav)
     .flatMap(([key, { path, bottomNav }]) =>
-      bottomNav && features[key as FeatureKey] ? [{ path, ...bottomNav }] : []
+      bottomNav && features[key as FeatureKey] ? [{ key, path, ...bottomNav }] : []
     )
     .sort((a, b) => a.order - b.order)
-    .map(({ path, label, icon }) => ({
+    .map(({ key, path, label, icon }) => ({
       href: path,
       label: t(label),
       icon,
       isActive: pathname.startsWith(path),
+      badge:
+        key === 'contributions' && pending > 0
+          ? t('contributionsPending', { count: pending })
+          : undefined,
     }))
-
-  // Only for someone who takes contributions, or still has some waiting
-  const showContributions =
-    authMode !== 'none' && (user?.acceptsContributions === true || pending > 0)
 
   const items: NavItem[] = [
     {
@@ -59,17 +59,6 @@ export function BottomNav() {
       isActive: pathname === getUserUrl(user?.handle ?? null),
     },
     ...featureItems,
-    ...(showContributions
-      ? [
-          {
-            href: '/contributions',
-            label: t('contributions'),
-            icon: <Inbox />,
-            isActive: pathname.startsWith('/contributions'),
-            badge: pending > 0 ? t('contributionsPending', { count: pending }) : undefined,
-          },
-        ]
-      : []),
     {
       href: '/r/new',
       label: t('new-recipe-button'),

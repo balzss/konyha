@@ -27,6 +27,7 @@ import {
   RECIPE_STATUSES,
   SHOPPING_ITEM_MAX_LENGTH,
   type User,
+  type UserConfig,
 } from '../shared/types'
 import { isValidHandle } from '../shared/handle'
 import {
@@ -137,7 +138,6 @@ const profileSchema = z
       .nullable()
       .transform((name) => name || null),
     language: z.enum(['en', 'hu']),
-    acceptsContributions: z.boolean(),
   })
   .partial()
 const ideaSchema = z.object({
@@ -267,9 +267,6 @@ api.get('/me', (c) => c.json(c.var.user ? toMe(c.env, c.var.user) : null))
 api.patch('/me', async (c) => {
   const user = c.var.user!
   const updates = profileSchema.parse(await c.req.json())
-  if (updates.acceptsContributions && !canTakeContributions(c.env)) {
-    return c.json({ message: 'Contributions need sign-in' }, 400)
-  }
   if (updates.handle !== undefined) {
     if (!isValidHandle(updates.handle)) return c.json({ message: 'Invalid handle' }, 400)
     if (await db.handleTaken(c.env.DB, updates.handle, user.id)) {
@@ -287,7 +284,7 @@ api.get('/users/:handle', async (c) => {
   return c.json({
     handle: user.handle,
     displayName: user.displayName,
-    acceptsContributions: user.acceptsContributions && canTakeContributions(c.env),
+    acceptsContributions: user.features.contributions && canTakeContributions(c.env),
   })
 })
 
@@ -295,6 +292,15 @@ api.get('/users/:handle', async (c) => {
 
 // Nobody can sign in to review an inbox when AUTH_MODE is none, so the form stays closed there.
 const canTakeContributions = (env: Env) => env.AUTH_MODE !== 'none'
+
+/** The config as the client gets it: contributions can't be on where nobody can review them. */
+const configFor = (env: Env, config: UserConfig): UserConfig => ({
+  ...config,
+  features: {
+    ...config.features,
+    contributions: config.features.contributions && canTakeContributions(env),
+  },
+})
 const MAX_CONTRIBUTION_BYTES = 20_000
 const SUBMIT_BY_IP = { limit: 5, window: 60 * 60 }
 
@@ -302,7 +308,7 @@ const SUBMIT_BY_IP = { limit: 5, window: 60 * 60 }
 api.post('/users/:handle/contributions', async (c) => {
   const owner = await db.getUserByHandle(c.env.DB, c.req.param('handle'))
   if (!owner) return c.json({ message: 'User not found' }, 404)
-  if (!owner.acceptsContributions || !canTakeContributions(c.env)) {
+  if (!owner.features.contributions || !canTakeContributions(c.env)) {
     return c.json({ message: 'Contributions are closed' }, 403)
   }
   const body = await c.req.text()
@@ -482,21 +488,27 @@ api.delete('/tags/:id', async (c) => {
 // The language is the signed-in user's, else the owner's whose page it is.
 api.get('/config', async (c) => {
   const { viewer, owner } = await readScope(c)
-  const config = await db.getConfig(c.env.DB, viewer ?? owner)
+  // The switches are the signed-in user's own. A visitor gets the defaults.
+  const config = configFor(c.env, await db.getConfig(c.env.DB, viewer ?? owner, viewer))
   return c.json(
     isCaptchaConfigured(c.env) ? { ...config, captchaSiteKey: c.env.TURNSTILE_SITE_KEY } : config
   )
 })
 
-// The language is the user's own. The site name and the feature switches are the admin's.
+// The language and the feature switches are the user's own. The site name is the admin's.
 api.patch('/config', async (c) => {
   const user = c.var.user!
-  const { language, ...instance } = configSchema.parse(await c.req.json())
-  const changesInstance = instance.name !== undefined || instance.features !== undefined
-  if (changesInstance && !isAdmin(c.env, user)) return c.json({ message: 'Forbidden' }, 403)
-  await db.updateConfig(c.env.DB, instance)
-  const updated = language ? await db.updateUser(c.env.DB, user.id, { language }) : user
-  return c.json(await db.getConfig(c.env.DB, updated))
+  const { name, language, features } = configSchema.parse(await c.req.json())
+  if (name !== undefined && !isAdmin(c.env, user)) return c.json({ message: 'Forbidden' }, 403)
+  if (features?.contributions && !canTakeContributions(c.env)) {
+    return c.json({ message: 'Contributions need sign-in' }, 400)
+  }
+  await db.updateConfig(c.env.DB, { name })
+  const updated =
+    language !== undefined || features !== undefined
+      ? await db.updateUser(c.env.DB, user.id, { language, features })
+      : user
+  return c.json(configFor(c.env, await db.getConfig(c.env.DB, updated)))
 })
 
 // ---------- Shopping list (editor only) ----------

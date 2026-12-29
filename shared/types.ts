@@ -16,8 +16,8 @@ export type User = {
   displayName: string | null
   identity: string
   language: string | null
-  /** Whether visitors may submit recipes to this user's page */
-  acceptsContributions: boolean
+  /** The user's feature switches, defaults filled in */
+  features: Features
   createdAt: string
 }
 
@@ -85,7 +85,13 @@ export type SortOption =
   | 'time-desc'
 
 /** Parts of the interface the editor can switch off. Recipes, tags, settings and export are always on. */
-export const FEATURE_KEYS = ['shoppingList', 'ideas', 'archive', 'knowledge'] as const
+export const FEATURE_KEYS = [
+  'shoppingList',
+  'ideas',
+  'archive',
+  'knowledge',
+  'contributions',
+] as const
 export type FeatureKey = (typeof FEATURE_KEYS)[number]
 export type Features = Record<FeatureKey, boolean>
 
@@ -94,7 +100,29 @@ export const DEFAULT_FEATURES: Features = {
   ideas: true,
   archive: true,
   knowledge: false,
+  contributions: false,
 }
+
+/** The switches a user has set, from the JSON in their row. Unknown keys and non-booleans are dropped. */
+export function parseStoredFeatures(text: string | null | undefined): Partial<Features> {
+  let parsed: unknown
+  try {
+    parsed = text ? JSON.parse(text) : {}
+  } catch {
+    return {}
+  }
+  if (typeof parsed !== 'object' || parsed === null) return {}
+  const record = parsed as Record<string, unknown>
+  return Object.fromEntries(
+    FEATURE_KEYS.flatMap((key) => (typeof record[key] === 'boolean' ? [[key, record[key]]] : []))
+  )
+}
+
+/** Every switch, with the defaults filling in what the user hasn't set. */
+export const resolveFeatures = (stored: Partial<Features>): Features => ({
+  ...DEFAULT_FEATURES,
+  ...stored,
+})
 
 /** What `GET /api/config` returns: the config plus the captcha site key when the instance has one. */
 export type ConfigResponse = UserConfig & { captchaSiteKey?: string }
@@ -147,7 +175,8 @@ export type FromIdeaState = { fromIdea: { idea: Idea; index: number } }
 export type DatabaseSchema = {
   recipes: Recipe[]
   tags: Tag[]
-  userConfig: UserConfig
+  /** A file may leave out the features, or carry only some of them */
+  userConfig: Omit<UserConfig, 'features'> & { features?: Partial<Features> }
   shoppingList: ShoppingListItem[]
   ideas: Idea[]
   knowledge: KnowledgeEntry[]

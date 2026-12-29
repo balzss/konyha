@@ -271,7 +271,10 @@ describe('isolation', () => {
 describe('contributions', () => {
   it("keeps one user's inbox, count, publish and delete from another", async () => {
     const bob = await me(BOB)
-    await asUser(BOB, '/api/me', { method: 'PATCH', json: { acceptsContributions: true } })
+    await asUser(BOB, '/api/config', {
+      method: 'PATCH',
+      json: { features: { contributions: true } },
+    })
     const sent = await call(`/api/users/${bob.handle}/contributions`, {
       method: 'POST',
       json: { guestName: 'Anna', title: 'Soup', ingredients: [], instructions: ['boil'] },
@@ -366,13 +369,28 @@ describe('visibility', () => {
 })
 
 describe('admin and language', () => {
-  it('lets only the admin change the site name and the feature switches', async () => {
+  it('lets only the admin change the site name', async () => {
     const patch = (email: string, json: unknown) =>
       asUser(email, '/api/config', { method: 'PATCH', json })
     expect((await patch(BOB, { name: 'Bobs' })).status).toBe(403)
-    expect((await patch(BOB, { features: { ideas: false } })).status).toBe(403)
     expect((await patch(ADMIN, { name: 'Our kitchen' })).status).toBe(200)
     expect((await json<{ name: string }>(call('/api/config'))).name).toBe('Our kitchen')
+  })
+
+  it('keeps the feature switches per user, and gives a visitor the defaults', async () => {
+    const patch = (email: string, json: unknown) =>
+      asUser(email, '/api/config', { method: 'PATCH', json })
+    const features = async (email: string) =>
+      (await json<{ features: Record<string, boolean> }>(asUser(email, '/api/config'))).features
+    expect((await patch(BOB, { features: { ideas: false, knowledge: true } })).status).toBe(200)
+    expect((await patch(BOB, { features: { archive: false } })).status).toBe(200)
+
+    expect(await features(BOB)).toMatchObject({ ideas: false, knowledge: true, archive: false })
+    expect(await features(CARA)).toMatchObject({ ideas: true, knowledge: false, archive: true })
+    expect(await features(ADMIN)).toMatchObject({ ideas: true, archive: true })
+    expect(
+      (await json<{ features: Record<string, boolean> }>(call('/api/config'))).features
+    ).toMatchObject({ ideas: true, knowledge: false })
   })
 
   it('keeps language per user', async () => {

@@ -85,6 +85,14 @@ const featureRoutes: Record<FeatureKey, RouteObject> = {
       }
     },
   },
+  contributions: {
+    path: '/contributions',
+    element: (
+      <FeatureGate feature="contributions">
+        <ContributionsPage />
+      </FeatureGate>
+    ),
+  },
   knowledge: {
     path: '/knowledge',
     children: [
@@ -148,7 +156,6 @@ export const router = createBrowserRouter([
           { path: '/signup/:token', element: <SignupPage /> },
           { path: '/reset/:token', element: <ResetPage /> },
           { path: '/settings', element: <SettingsPage /> },
-          { path: '/contributions', element: <ContributionsPage /> },
           ...Object.values(featureRoutes),
           {
             path: '/r/new',

@@ -1,4 +1,4 @@
-import type { User } from '../../shared/types'
+import { parseStoredFeatures, resolveFeatures, type User } from '../../shared/types'
 import type { Db } from './types'
 
 export const SESSION_DAYS = 30
@@ -23,7 +23,7 @@ type SessionRow = {
   display_name: string | null
   identity: string
   language: string | null
-  accepts_contributions: number
+  features: string
   created_at: string
   expires_at: string
 }
@@ -36,7 +36,7 @@ export async function getSessionUser(
 ): Promise<User | null> {
   const row = await db
     .prepare(
-      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.accepts_contributions, u.created_at, s.expires_at
+      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.features, u.created_at, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`
     )
@@ -57,7 +57,7 @@ export async function getSessionUser(
     displayName: row.display_name,
     identity: row.identity,
     language: row.language,
-    acceptsContributions: row.accepts_contributions === 1,
+    features: resolveFeatures(parseStoredFeatures(row.features)),
     createdAt: row.created_at,
   }
 }
