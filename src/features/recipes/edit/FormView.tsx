@@ -22,7 +22,13 @@ import { getRecipeEditUrl } from '@/lib/urls'
 import { getErrorMessage } from '@/lib/utils'
 import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutations'
 import { useFormNavigationGuard } from '@/hooks/use-form-navigation-guard'
-import { RECIPE_STATUSES, type Tag, type Recipe, type RecipeDraft } from '@shared/types'
+import {
+  CONTRIBUTION_LIMITS,
+  RECIPE_STATUSES,
+  type Tag,
+  type Recipe,
+  type RecipeDraft,
+} from '@shared/types'
 import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import type { DraftGetter } from './use-save-action'
 import { useSaveAction, type SaveAction } from './use-save-action'
@@ -98,6 +104,7 @@ export function FormView({
         totalTime: values.totalTime ?? null,
         yield: values.yield ?? null,
         status: values.status,
+        guestName: values.guestName ?? null,
       }
     }
     return () => {
@@ -295,6 +302,18 @@ export function FormView({
               </Select>
             )}
           />
+        </div>
+
+        <div className="grid w-full items-center gap-2">
+          <Label htmlFor="recipe-guest-name">{t('guestName')}</Label>
+          <Input
+            id="recipe-guest-name"
+            type="text"
+            autoComplete="off"
+            maxLength={CONTRIBUTION_LIMITS.nameLength}
+            {...register('guestName')}
+          />
+          <p className="text-sm text-muted-foreground">{t('guestNameHint')}</p>
         </div>
       </form>
     </PageLayout>

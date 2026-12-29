@@ -198,7 +198,9 @@
     "status": "Status",
     "status_development": "Draft",
     "status_ready_private": "Ready (private)",
-    "status_ready_public": "Ready (public)"
+    "status_ready_public": "Ready (public)",
+    "guestName": "Contributed by",
+    "guestNameHint": "Optional. Credits someone who gave you this recipe. Their name shows publicly next to it, so get their OK first."
   },
   "RawView": {
     "badFormatting": "Bad formatting",
@@ -247,7 +249,8 @@
     "markDevelopment": "Mark as draft",
     "markReady": "Mark as ready",
     "statusChanged": "Recipe marked as {status, select, ready_public {ready (public)} ready_private {ready (private)} other {draft}}",
-    "adjustAmounts": "Adjust amounts"
+    "adjustAmounts": "Adjust amounts",
+    "contributedBy": "Contributed by {name}"
   },
   "ScaleDialog": {
     "title": "Adjust amounts",

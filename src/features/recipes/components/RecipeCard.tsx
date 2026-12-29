@@ -10,6 +10,7 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/comp
 import { IconButton } from '@/components/inputs/IconButton'
 import { RecipeCardActions } from './RecipeCardActions'
 import { Highlight } from '@/components/layout/Highlight'
+import { RecipeGuestBadge } from './RecipeGuestBadge'
 import { RecipeStatusBadge } from './RecipeStatusBadge'
 import type { Recipe, Tag } from '@shared/types'
 import type { ContentMatch } from '@/features/recipes/lib/search'
@@ -44,7 +45,7 @@ export const RecipeCard = memo(function RecipeCard({
   const t = useTranslations('RecipeCard')
   const formatTotalTime = useFormatTotalTime()
   const { handle } = usePageOwner()
-  const { title, totalTime, id, status } = recipeData
+  const { title, totalTime, id, status, guestName } = recipeData
   const inDevelopment = status === 'development'
   // Drafts are dimmed, apart from the search match and the controls
   const draftDim = inDevelopment && 'opacity-75'
@@ -65,6 +66,7 @@ export const RecipeCard = memo(function RecipeCard({
             <Highlight text={title} term={highlight} />
           </span>
           <RecipeStatusBadge status={status} variant="icon" className="ml-2" />
+          <RecipeGuestBadge guestName={guestName} className="ml-2" />
         </h3>
       </CardTitle>
       {totalTimeLabel && (

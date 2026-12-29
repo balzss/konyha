@@ -72,6 +72,7 @@ export function RawView({
         totalTime: recipe.totalTime || null,
         yield: recipe.yield || null,
         status: recipe.status ?? base?.status ?? 'development',
+        guestName: base?.guestName ?? null,
       }
     }
     return () => {
@@ -135,6 +136,7 @@ export function RawView({
         yield: firstRecipe.yield || initialRecipe?.yield || '',
         archived: initialRecipe?.archived ?? false,
         status: firstRecipe.status ?? base?.status ?? 'development',
+        guestName: base?.guestName ?? null,
         createdAt: initialRecipe?.createdAt ?? now,
         updatedAt: now,
       }

@@ -198,7 +198,9 @@
     "status": "Állapot",
     "status_development": "Vázlat",
     "status_ready_private": "Kész (privát)",
-    "status_ready_public": "Kész (nyilvános)"
+    "status_ready_public": "Kész (nyilvános)",
+    "guestName": "Beküldte",
+    "guestNameHint": "Nem kötelező. Annak a nevét add meg, akitől a receptet kaptad. A név nyilvánosan megjelenik a recept mellett, ezért előbb kérd a beleegyezését."
   },
   "RawView": {
     "badFormatting": "Rossz formázás",
@@ -247,7 +249,8 @@
     "markDevelopment": "Megjelölés vázlatként",
     "markReady": "Megjelölés késznek",
     "statusChanged": "Recept megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
-    "adjustAmounts": "Mennyiségek módosítása"
+    "adjustAmounts": "Mennyiségek módosítása",
+    "contributedBy": "Beküldte: {name}"
   },
   "ScaleDialog": {
     "title": "Mennyiségek módosítása",

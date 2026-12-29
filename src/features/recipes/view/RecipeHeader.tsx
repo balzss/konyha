@@ -65,6 +65,9 @@ export function RecipeHeader({
           </Link>
         </p>
       )}
+      {recipe.guestName && (
+        <p className="text-muted-foreground">{t('contributedBy', { name: recipe.guestName })}</p>
+      )}
       <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
         <RecipeStatusBadge status={recipe.status} />
         {(recipe.yield || scaled) && (
