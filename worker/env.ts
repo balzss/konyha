@@ -31,6 +31,10 @@ export type Env = {
    * existed before users did, and only they change instance-wide settings.
    */
   ADMIN_IDENTITY?: string
+  /** Cloudflare Turnstile secret key. With `TURNSTILE_SITE_KEY` it turns on the captcha on the contribute form. */
+  TURNSTILE_SECRET?: string
+  /** Cloudflare Turnstile site key, public. The frontend reads it from `/api/config`. */
+  TURNSTILE_SITE_KEY?: string
   /** Local development only. Set in .dev.vars, never in wrangler.jsonc. */
   DEV_AUTH_BYPASS?: string
 }

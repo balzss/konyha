@@ -43,7 +43,8 @@ Set these as environment variables, in `docker-compose.yml` or a `.env` file. [.
 | `TEAM_DOMAIN` | unset | Your Access team domain, `<team>.cloudflareaccess.com`. Required for `cloudflare-access`. |
 | `POLICY_AUD` | unset | The Access application's audience tag. Required for `cloudflare-access`. |
 | `TRUSTED_HEADER` | `Remote-User` | `trusted-header` mode: the request header that carries the signed-in email. |
-| `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address, such as `X-Forwarded-For`. Login limits count attempts by address, and without this they use the socket address, which behind a proxy is the proxy's. |
+| `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address, such as `X-Forwarded-For`. Login and guest contribution limits count attempts by address, and without this they use the socket address, which behind a proxy is the proxy's. |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | unset | Cloudflare Turnstile keys. Set both to add a captcha to the form guests use to contribute a recipe. Without them the form relies on a honeypot field and a per-address rate limit. |
 | `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Required for `local`. Their first sign-in claims the recipes that exist before users do, and only they change the site name and feature switches. |
 
 The server never reads `DEV_AUTH_BYPASS`, so a stray variable can't make every visitor an editor.

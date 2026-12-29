@@ -13,6 +13,8 @@ describe('loadConfig', () => {
       policyAud: '',
       trustedHeader: 'Remote-User',
       trustedProxyHeader: '',
+      turnstileSecret: '',
+      turnstileSiteKey: '',
       adminIdentity: '',
     })
   })
@@ -112,5 +114,19 @@ describe('loadConfig', () => {
     const config = loadConfig({ DEV_AUTH_BYPASS: 'true' })
     expect(JSON.stringify(config)).not.toContain('true')
     expect(config).not.toHaveProperty('devAuthBypass')
+  })
+})
+
+describe('loadConfig captcha keys', () => {
+  it('reads both Turnstile keys', () => {
+    expect(loadConfig({ TURNSTILE_SECRET: 's', TURNSTILE_SITE_KEY: 'k' })).toMatchObject({
+      turnstileSecret: 's',
+      turnstileSiteKey: 'k',
+    })
+  })
+
+  it('throws when only one is set', () => {
+    expect(() => loadConfig({ TURNSTILE_SECRET: 's' })).toThrow(/TURNSTILE/)
+    expect(() => loadConfig({ TURNSTILE_SITE_KEY: 'k' })).toThrow(/TURNSTILE/)
   })
 })

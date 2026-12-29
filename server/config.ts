@@ -14,6 +14,9 @@ export type ServerConfig = {
   trustedHeader: string
   /** The header a reverse proxy sets to the client's address. Empty means use the socket address. */
   trustedProxyHeader: string
+  /** Cloudflare Turnstile keys for the contribute form. Both empty means no captcha. */
+  turnstileSecret: string
+  turnstileSiteKey: string
   /** The email of the instance admin. Empty means there is none. */
   adminIdentity: string
   /** The origin visitors use, such as https://recipes.example.com. Unset means the request's own. */
@@ -39,6 +42,11 @@ export function loadConfig(env: Vars): ServerConfig {
   const adminIdentity = (env.ADMIN_IDENTITY ?? '').trim().toLowerCase()
   if (mode === 'local' && !/^[^\s@]+@[^\s@]+$/.test(adminIdentity)) {
     throw new Error("AUTH_MODE=local needs ADMIN_IDENTITY set to the admin's email")
+  }
+  const turnstileSecret = env.TURNSTILE_SECRET ?? ''
+  const turnstileSiteKey = env.TURNSTILE_SITE_KEY ?? ''
+  if (Boolean(turnstileSecret) !== Boolean(turnstileSiteKey)) {
+    throw new Error('TURNSTILE_SECRET and TURNSTILE_SITE_KEY must be set together')
   }
   const port = Number(env.PORT || 8080)
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -75,6 +83,8 @@ export function loadConfig(env: Vars): ServerConfig {
     policyAud: mode === 'cloudflare-access' ? policyAud : '',
     trustedHeader: env.TRUSTED_HEADER || 'Remote-User',
     trustedProxyHeader: env.TRUSTED_PROXY_HEADER ?? '',
+    turnstileSecret,
+    turnstileSiteKey,
     adminIdentity,
     publicOrigin,
   }

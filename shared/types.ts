@@ -16,6 +16,8 @@ export type User = {
   displayName: string | null
   identity: string
   language: string | null
+  /** Whether visitors may submit recipes to this user's page */
+  acceptsContributions: boolean
   createdAt: string
 }
 
@@ -23,7 +25,12 @@ export type User = {
 export type Me = User & { isAdmin: boolean }
 
 /** How a page names the person whose recipes it shows. */
-export type OwnerRef = { handle: string; displayName: string | null }
+export type OwnerRef = {
+  handle: string
+  displayName: string | null
+  /** Set by `GET /api/users/:handle`, which the contribute form reads */
+  acceptsContributions?: boolean
+}
 
 export type Recipe = {
   id: string
@@ -41,6 +48,8 @@ export type Recipe = {
   status: RecipeStatus
   totalTime: string | null
   yield: string | null
+  /** Who contributed the recipe, shown next to it. Null for the owner's own. */
+  guestName?: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -49,7 +58,7 @@ export type Recipe = {
 export type RecipeDraft = Pick<
   Recipe,
   'title' | 'ingredients' | 'instructions' | 'notes' | 'tags' | 'totalTime' | 'yield' | 'status'
->
+> & { guestName?: string | null }
 
 export type Tag = {
   id: string
@@ -86,6 +95,9 @@ export const DEFAULT_FEATURES: Features = {
   archive: true,
   knowledge: false,
 }
+
+/** What `GET /api/config` returns: the config plus the captcha site key when the instance has one. */
+export type ConfigResponse = UserConfig & { captchaSiteKey?: string }
 
 export type UserConfig = {
   name: string
@@ -139,4 +151,38 @@ export type DatabaseSchema = {
   shoppingList: ShoppingListItem[]
   ideas: Idea[]
   knowledge: KnowledgeEntry[]
+}
+
+/** The limits on what a guest may submit. The form and the worker both read them. */
+export const CONTRIBUTION_LIMITS = {
+  nameLength: 100,
+  titleLength: 500,
+  timeLength: 100,
+  yieldLength: 100,
+  stepLength: 2000,
+  noteLength: 2000,
+  steps: 50,
+  notes: 20,
+  itemsPerGroup: 100,
+  /** Pending submissions one user holds before the form closes */
+  pending: 50,
+} as const
+
+/** What a guest fills in. Tags and status stay with the owner. */
+export type ContributionDraft = {
+  title: string
+  ingredients: GroupData[]
+  instructions: string[]
+  notes: string[]
+  totalTime: string | null
+  yield: string | null
+  /** The guest asked the owner not to publish it. The owner still decides. */
+  keepPrivate: boolean
+}
+
+/** A submission waiting in the owner's inbox */
+export type Contribution = ContributionDraft & {
+  id: string
+  guestName: string
+  createdAt: string
 }

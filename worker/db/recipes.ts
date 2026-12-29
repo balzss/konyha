@@ -25,6 +25,8 @@ export type RecipeJson = {
   status: RecipeStatus
   totalTime: string | null
   yield: string | null
+  /** Who contributed it, shown next to the recipe */
+  guestName: string | null
   createdAt: string
   updatedAt: string
 }
@@ -37,6 +39,7 @@ export type RecipeInput = {
   tags?: { id: string }[]
   totalTime?: string | null
   yield?: string | null
+  guestName?: string | null
   archived?: boolean
   status?: RecipeStatus
 }
@@ -50,6 +53,7 @@ type RecipeRow = {
   notes: string
   total_time: string | null
   yield: string | null
+  guest_name: string | null
   archived: number
   status: RecipeStatus
   created_at: string
@@ -115,6 +119,7 @@ const toRecipe = (row: RecipeRow, tags: Tag[]): RecipeJson => ({
   status: row.status,
   totalTime: row.total_time,
   yield: row.yield,
+  guestName: row.guest_name,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
 })
@@ -221,8 +226,8 @@ export function insertRecipeStatements(
   return [
     db
       .prepare(
-        `INSERT INTO recipes (id, title, ingredients, instructions, notes, total_time, yield, archived, status, created_at, updated_at, owner_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO recipes (id, title, ingredients, instructions, notes, total_time, yield, guest_name, archived, status, created_at, updated_at, owner_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         id,
@@ -232,6 +237,7 @@ export function insertRecipeStatements(
         JSON.stringify(recipe.notes ?? []),
         recipe.totalTime ?? null,
         recipe.yield ?? null,
+        recipe.guestName ?? null,
         recipe.archived ? 1 : 0,
         recipe.status ?? 'development',
         createdAt,
@@ -287,6 +293,7 @@ export async function updateRecipe(
   if (updates.notes !== undefined) set('notes', JSON.stringify(updates.notes))
   if (updates.totalTime !== undefined) set('total_time', updates.totalTime)
   if (updates.yield !== undefined) set('yield', updates.yield)
+  if (updates.guestName !== undefined) set('guest_name', updates.guestName)
   if (updates.archived !== undefined) set('archived', updates.archived ? 1 : 0)
   if (updates.status !== undefined) set('status', updates.status)
   // Switching between development and ready is bookkeeping, not an edit to the recipe.

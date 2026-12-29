@@ -142,6 +142,9 @@ export function normalizeImportData(data: any): DatabaseSchema {
         tags,
         totalTime,
         yield: yield_,
+        // Files from before contributions existed have none. Anything that isn't text is dropped.
+        guestName:
+          typeof recipe.guestName === 'string' && recipe.guestName ? recipe.guestName : null,
         createdAt,
         updatedAt,
         archived: recipe.archived || false,

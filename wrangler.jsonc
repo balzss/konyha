@@ -25,6 +25,8 @@
     "TEAM_DOMAIN": "bsaros.cloudflareaccess.com",
     // Cloudflare puts the client's address in this header. Rate limits read it.
     "TRUSTED_PROXY_HEADER": "CF-Connecting-IP",
+    // To add a captcha to the contribute form, set TURNSTILE_SITE_KEY here and the secret with
+    // `npx wrangler secret put TURNSTILE_SECRET`.
     "POLICY_AUD": "f71d8a0be3e292abf981008b1f8f2e288a8520dcef7c0d842329dcbe7fe556df",
   },
 }

@@ -9,10 +9,11 @@ type UserRow = {
   display_name: string | null
   identity: string
   language: string | null
+  accepts_contributions: number
   created_at: string
 }
 
-const COLUMNS = 'id, handle, display_name, identity, language, created_at'
+const COLUMNS = 'id, handle, display_name, identity, language, accepts_contributions, created_at'
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
@@ -20,6 +21,7 @@ const toUser = (row: UserRow): User => ({
   displayName: row.display_name,
   identity: row.identity,
   language: row.language,
+  acceptsContributions: row.accepts_contributions === 1,
   createdAt: row.created_at,
 })
 
@@ -108,6 +110,7 @@ export async function deleteUser(db: Db, id: string): Promise<boolean> {
   if (!user) return false
   const owned = (table: string) => db.prepare(`DELETE FROM ${table} WHERE owner_id = ?`).bind(id)
   await db.batch([
+    owned('contributions'),
     owned('recipes'),
     owned('tags'),
     owned('shopping_list'),
@@ -129,7 +132,12 @@ export async function handleTaken(db: Db, handle: string, exceptId: string): Pro
   return row !== null
 }
 
-type ProfileUpdates = { handle?: string; displayName?: string | null; language?: string }
+type ProfileUpdates = {
+  handle?: string
+  displayName?: string | null
+  language?: string
+  acceptsContributions?: boolean
+}
 
 export async function updateUser(
   db: Db,
@@ -137,14 +145,17 @@ export async function updateUser(
   updates: ProfileUpdates
 ): Promise<User | null> {
   const sets: string[] = []
-  const values: (string | null)[] = []
-  const set = (column: string, value: string | null) => {
+  const values: (string | number | null)[] = []
+  const set = (column: string, value: string | number | null) => {
     sets.push(`${column} = ?`)
     values.push(value)
   }
   if (updates.handle !== undefined) set('handle', updates.handle)
   if (updates.displayName !== undefined) set('display_name', updates.displayName)
   if (updates.language !== undefined) set('language', updates.language)
+  if (updates.acceptsContributions !== undefined) {
+    set('accepts_contributions', updates.acceptsContributions ? 1 : 0)
+  }
   if (sets.length > 0) {
     await db
       .prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`)

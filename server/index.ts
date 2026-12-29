@@ -26,6 +26,8 @@ const env: Env = {
   TRUSTED_PROXY_HEADER: config.trustedProxyHeader,
   TEAM_DOMAIN: config.teamDomain,
   POLICY_AUD: config.policyAud,
+  TURNSTILE_SECRET: config.turnstileSecret,
+  TURNSTILE_SITE_KEY: config.turnstileSiteKey,
   ADMIN_IDENTITY: config.adminIdentity,
 }
 

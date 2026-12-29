@@ -83,7 +83,11 @@ describe('handles', () => {
     expect(response.status).toBe(200)
     expect((await response.json()) as Me).toMatchObject({ handle: 'bob-cooks' })
     const page = await call('/api/users/bob-cooks')
-    expect(await page.json()).toEqual({ handle: 'bob-cooks', displayName: null })
+    expect(await page.json()).toEqual({
+      handle: 'bob-cooks',
+      displayName: null,
+      acceptsContributions: false,
+    })
   })
 
   it('refuses a handle that is taken, malformed or reserved', async () => {
@@ -261,6 +265,31 @@ describe('isolation', () => {
     expect(imp).toMatchObject({ status: 'ready_public' })
     // A user's import carries a language but doesn't rename the site
     expect((await json<{ name: string }>(call('/api/config'))).name).toBe('KONYHA')
+  })
+})
+
+describe('contributions', () => {
+  it("keeps one user's inbox, count, publish and delete from another", async () => {
+    const bob = await me(BOB)
+    await asUser(BOB, '/api/me', { method: 'PATCH', json: { acceptsContributions: true } })
+    const sent = await call(`/api/users/${bob.handle}/contributions`, {
+      method: 'POST',
+      json: { guestName: 'Anna', title: 'Soup', ingredients: [], instructions: ['boil'] },
+      headers: { 'CF-Connecting-IP': '203.0.113.1' },
+    })
+    const { id } = await json<{ id: string }>(sent)
+
+    expect(await json<unknown[]>(asUser(CARA, '/api/contributions'))).toEqual([])
+    expect(await json<{ count: number }>(asUser(CARA, '/api/contributions/count'))).toEqual({
+      count: 0,
+    })
+    const publish = await asUser(CARA, `/api/contributions/${id}/publish`, {
+      method: 'POST',
+      json: { status: 'ready_public' },
+    })
+    expect(publish.status).toBe(404)
+    expect((await asUser(CARA, `/api/contributions/${id}`, { method: 'DELETE' })).status).toBe(404)
+    expect(await json<unknown[]>(asUser(BOB, '/api/contributions'))).toHaveLength(1)
   })
 })
 

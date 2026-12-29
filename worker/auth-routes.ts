@@ -48,7 +48,7 @@ const BAD_LINK = { message: 'This link is invalid or has expired' }
 /** Checked on every attempt for an unknown email, so it costs the same as a real one. */
 let decoyHash: Promise<string> | undefined
 
-async function tooMany(
+export async function tooMany(
   c: Context<AppEnv>,
   checks: { key: string; limit: number; window: number }[]
 ): Promise<Response | null> {

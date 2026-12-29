@@ -29,12 +29,21 @@ const publicJwk: JWK = {
   use: 'sig',
 }
 
+/** Answers Turnstile's siteverify. A test replaces it to accept, reject or fail the check. */
+export const siteverify = {
+  respond: (_form: URLSearchParams): Response | Promise<Response> =>
+    Response.json({ success: true }),
+}
+
 // jose fetches the Access signing keys from the team domain. Serve ours instead.
 const realFetch = globalThis.fetch
 vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   if (url === `${ISSUER}/cdn-cgi/access/certs`) {
     return Promise.resolve(Response.json({ keys: [publicJwk] }))
+  }
+  if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
+    return Promise.resolve(siteverify.respond(init?.body as URLSearchParams))
   }
   return realFetch(input, init)
 })
@@ -56,12 +65,14 @@ type CallOptions = {
   json?: unknown
   token?: string | null
   headers?: Record<string, string>
+  /** The env to run the Worker with. Defaults to the test env. */
+  env?: Env
 }
 
 /** Calls the Worker the way the browser does. Pass a token to act as the signed-in editor. */
 export function call(
   path: string,
-  { method = 'GET', json, token, headers = {} }: CallOptions = {}
+  { method = 'GET', json, token, headers = {}, env: callEnv = testEnv }: CallOptions = {}
 ) {
   const requestHeaders: Record<string, string> = { ...headers }
   if (json !== undefined) requestHeaders['Content-Type'] = 'application/json'
@@ -73,7 +84,7 @@ export function call(
       headers: requestHeaders,
       body: json !== undefined ? JSON.stringify(json) : undefined,
     },
-    testEnv
+    callEnv
   )
 }
 
@@ -96,6 +107,7 @@ export async function resetData() {
   const tables = [
     'rate_limits',
     'auth_tokens',
+    'contributions',
     'sessions',
     'recipe_tags',
     'recipes',

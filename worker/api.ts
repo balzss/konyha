@@ -12,10 +12,13 @@ import {
   toMe,
   type AppEnv,
 } from './auth'
-import { adminLinkRoutes, authRoutes, setSessionCookie } from './auth-routes'
+import { adminLinkRoutes, authRoutes, setSessionCookie, tooMany } from './auth-routes'
+import { isCaptchaConfigured, verifyTurnstile } from './captcha'
+import { clientIp } from './client-ip'
 import type { Env } from './env'
 import * as db from './db'
 import {
+  CONTRIBUTION_LIMITS,
   FEATURE_KEYS,
   KNOWLEDGE_BODY_MAX_LENGTH,
   KNOWLEDGE_KEYWORDS_MAX_LENGTH,
@@ -48,6 +51,40 @@ const groupSchema = z.object({
   items: z.array(z.string().max(MAX_INGREDIENT_LENGTH)),
 })
 
+const contributionGroupSchema = z.object({
+  label: z.string().max(MAX_GROUP_LABEL_LENGTH),
+  items: z.array(z.string().max(MAX_INGREDIENT_LENGTH)).max(CONTRIBUTION_LIMITS.itemsPerGroup),
+})
+const lines = (max: number, count: number) =>
+  z
+    .array(z.string().trim().max(max))
+    .max(count)
+    .transform((entries) => entries.filter(Boolean))
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((text) => text || null)
+// What a guest sends. `website` is the honeypot: people never see the field, so only a bot fills it.
+const contributionSchema = z.object({
+  guestName: z.string().trim().min(1).max(CONTRIBUTION_LIMITS.nameLength),
+  title: z.string().trim().min(1).max(CONTRIBUTION_LIMITS.titleLength),
+  ingredients: z
+    .array(contributionGroupSchema)
+    .max(MAX_INGREDIENT_GROUPS)
+    .transform(normalizeIngredients),
+  instructions: lines(CONTRIBUTION_LIMITS.stepLength, CONTRIBUTION_LIMITS.steps),
+  notes: lines(CONTRIBUTION_LIMITS.noteLength, CONTRIBUTION_LIMITS.notes).default([]),
+  totalTime: optionalText(CONTRIBUTION_LIMITS.timeLength),
+  yield: optionalText(CONTRIBUTION_LIMITS.yieldLength),
+  keepPrivate: z.boolean().default(false),
+  website: z.string().optional(),
+  captchaToken: z.string().max(4096).optional(),
+})
+const publishSchema = z.object({ status: z.enum(RECIPE_STATUSES) })
+
 const recipeShape = {
   title: z.string().trim().min(1).max(500),
   ingredients: z.array(groupSchema).max(MAX_INGREDIENT_GROUPS).transform(normalizeIngredients),
@@ -57,6 +94,13 @@ const recipeShape = {
   tags: z.array(z.object({ id: z.string() })),
   totalTime: z.string().nullable().optional(),
   yield: z.string().nullable().optional(),
+  guestName: z
+    .string()
+    .trim()
+    .max(CONTRIBUTION_LIMITS.nameLength)
+    .nullable()
+    .transform((name) => name || null)
+    .optional(),
   archived: z.boolean().optional(),
   status: z.enum(RECIPE_STATUSES).optional(),
 }
@@ -93,6 +137,7 @@ const profileSchema = z
       .nullable()
       .transform((name) => name || null),
     language: z.enum(['en', 'hu']),
+    acceptsContributions: z.boolean(),
   })
   .partial()
 const ideaSchema = z.object({
@@ -141,12 +186,20 @@ const PUBLIC_AUTH = [
   { method: 'POST', pattern: /^\/api\/auth\/(login|logout|signup|reset)$/ },
 ]
 
+// The one write a visitor may make: a guest submitting a recipe. The handler checks that the user
+// takes contributions, the honeypot, the rate limit and the captcha.
+const PUBLIC_WRITES = [{ method: 'POST', pattern: /^\/api\/users\/[^/]+\/contributions$/ }]
+
 api.use('*', async (c, next) => {
   c.set('user', await getUser(c.env, c.req.raw))
   const method = c.req.method
   const isRead = method === 'GET' || method === 'HEAD'
   if (isRead && PUBLIC_READS.some((pattern) => pattern.test(c.req.path))) return next()
-  if (PUBLIC_AUTH.some((rule) => rule.method === method && rule.pattern.test(c.req.path))) {
+  if (
+    [...PUBLIC_AUTH, ...PUBLIC_WRITES].some(
+      (rule) => rule.method === method && rule.pattern.test(c.req.path)
+    )
+  ) {
     return next()
   }
   return requireUser(c, next)
@@ -214,6 +267,9 @@ api.get('/me', (c) => c.json(c.var.user ? toMe(c.env, c.var.user) : null))
 api.patch('/me', async (c) => {
   const user = c.var.user!
   const updates = profileSchema.parse(await c.req.json())
+  if (updates.acceptsContributions && !canTakeContributions(c.env)) {
+    return c.json({ message: 'Contributions need sign-in' }, 400)
+  }
   if (updates.handle !== undefined) {
     if (!isValidHandle(updates.handle)) return c.json({ message: 'Invalid handle' }, 400)
     if (await db.handleTaken(c.env.DB, updates.handle, user.id)) {
@@ -228,7 +284,61 @@ api.patch('/me', async (c) => {
 api.get('/users/:handle', async (c) => {
   const user = await db.getUserByHandle(c.env.DB, c.req.param('handle'))
   if (!user) return c.json({ message: 'User not found' }, 404)
-  return c.json({ handle: user.handle, displayName: user.displayName })
+  return c.json({
+    handle: user.handle,
+    displayName: user.displayName,
+    acceptsContributions: user.acceptsContributions && canTakeContributions(c.env),
+  })
+})
+
+// ---------- Contributions ----------
+
+// Nobody can sign in to review an inbox when AUTH_MODE is none, so the form stays closed there.
+const canTakeContributions = (env: Env) => env.AUTH_MODE !== 'none'
+const MAX_CONTRIBUTION_BYTES = 20_000
+const SUBMIT_BY_IP = { limit: 5, window: 60 * 60 }
+
+// Public. A guest's recipe waits in the owner's inbox. Nothing is published from here.
+api.post('/users/:handle/contributions', async (c) => {
+  const owner = await db.getUserByHandle(c.env.DB, c.req.param('handle'))
+  if (!owner) return c.json({ message: 'User not found' }, 404)
+  if (!owner.acceptsContributions || !canTakeContributions(c.env)) {
+    return c.json({ message: 'Contributions are closed' }, 403)
+  }
+  const body = await c.req.text()
+  if (body.length > MAX_CONTRIBUTION_BYTES) return c.json({ message: 'Submission too large' }, 413)
+  const { website, captchaToken, guestName, ...draft } = contributionSchema.parse(JSON.parse(body))
+  if (website) return c.json({ message: 'Invalid request' }, 400)
+
+  const ip = clientIp(c.env, c.req.raw)
+  const limited = await tooMany(c, [{ key: `contribute:ip:${ip}`, ...SUBMIT_BY_IP }])
+  if (limited) return limited
+  if (isCaptchaConfigured(c.env) && !(await verifyTurnstile(c.env, captchaToken, ip))) {
+    return c.json({ message: 'Captcha check failed' }, 400)
+  }
+
+  const id = await db.createContribution(c.env.DB, owner.id, guestName, draft)
+  if (!id) return c.json({ message: 'Submissions are closed for now' }, 409)
+  return c.json({ id }, 201)
+})
+
+api.get('/contributions', async (c) => c.json(await db.listContributions(c.env.DB, c.var.user!.id)))
+
+api.get('/contributions/count', async (c) =>
+  c.json({ count: await db.countContributions(c.env.DB, c.var.user!.id) })
+)
+
+api.delete('/contributions/:id', async (c) => {
+  const deleted = await db.deleteContribution(c.env.DB, c.var.user!.id, c.req.param('id'))
+  return deleted
+    ? c.json({ message: 'Contribution deleted' })
+    : c.json({ message: 'Contribution not found' }, 404)
+})
+
+api.post('/contributions/:id/publish', async (c) => {
+  const { status } = publishSchema.parse(await c.req.json())
+  const recipe = await db.publishContribution(c.env.DB, c.var.user!.id, c.req.param('id'), status)
+  return recipe ? c.json(recipe, 201) : c.json({ message: 'Contribution not found' }, 404)
 })
 
 api.get('/admin/users', requireAdmin, async (c) => c.json(await db.listUsers(c.env.DB)))
@@ -372,7 +482,10 @@ api.delete('/tags/:id', async (c) => {
 // The language is the signed-in user's, else the owner's whose page it is.
 api.get('/config', async (c) => {
   const { viewer, owner } = await readScope(c)
-  return c.json(await db.getConfig(c.env.DB, viewer ?? owner))
+  const config = await db.getConfig(c.env.DB, viewer ?? owner)
+  return c.json(
+    isCaptchaConfigured(c.env) ? { ...config, captchaSiteKey: c.env.TURNSTILE_SITE_KEY } : config
+  )
 })
 
 // The language is the user's own. The site name and the feature switches are the admin's.

@@ -23,6 +23,7 @@ type SessionRow = {
   display_name: string | null
   identity: string
   language: string | null
+  accepts_contributions: number
   created_at: string
   expires_at: string
 }
@@ -35,7 +36,7 @@ export async function getSessionUser(
 ): Promise<User | null> {
   const row = await db
     .prepare(
-      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.created_at, s.expires_at
+      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.accepts_contributions, u.created_at, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`
     )
@@ -56,6 +57,7 @@ export async function getSessionUser(
     displayName: row.display_name,
     identity: row.identity,
     language: row.language,
+    acceptsContributions: row.accepts_contributions === 1,
     createdAt: row.created_at,
   }
 }
