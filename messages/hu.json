@@ -225,7 +225,7 @@
     "editRecipe": "Recept szerkesztése",
     "shareRecipe": "Recept megosztása",
     "printRecipe": "Recept nyomtatása",
-    "shareTitle": "Recept | {title}",
+    "shareTitle": "{title} | Konyha",
     "deleteRecipe": "Recept törlése",
     "archiveRecipe": "Recept archiválása",
     "moreOptions": "További lehetőségek",

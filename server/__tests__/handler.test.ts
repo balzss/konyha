@@ -100,7 +100,7 @@ describe('the app', () => {
   it('puts the recipe into its page', async () => {
     const response = await get(`/r/${recipeId}`)
     const html = await response.text()
-    expect(html).toContain('<title>Recipe | Soup &lt;b&gt;</title>')
+    expect(html).toContain('<title>Soup &lt;b&gt; | Konyha</title>')
     expect(html).toContain('<h1>Soup &lt;b&gt;</h1>')
     expect(html).not.toContain('name="description"')
   })

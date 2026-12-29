@@ -225,7 +225,7 @@
     "editRecipe": "Edit recipe",
     "shareRecipe": "Share recipe",
     "printRecipe": "Print recipe",
-    "shareTitle": "Recipe | {title}",
+    "shareTitle": "{title} | Konyha",
     "deleteRecipe": "Delete recipe",
     "archiveRecipe": "Archive recipe",
     "moreOptions": "More options",

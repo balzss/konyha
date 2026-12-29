@@ -741,8 +741,8 @@ describe('single recipe', () => {
     const html = await response.text()
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toContain('text/html')
-    expect(html).toContain('<title>Recipe | Soup &lt;b&gt; &amp;</title>')
-    expect(html).toContain('<meta property="og:title" content="Recipe | Soup &lt;b&gt; &amp;" />')
+    expect(html).toContain('<title>Soup &lt;b&gt; &amp; | Konyha</title>')
+    expect(html).toContain('<meta property="og:title" content="Soup &lt;b&gt; &amp; | Konyha" />')
     expect(html).toContain(`<meta property="og:url" content="https://knyh.test/r/${created.id}" />`)
     expect(html).toContain(`https://knyh.test/r/${created.id}/og.png?v=`)
     expect(html).toContain('<meta property="twitter:card" content="summary_large_image" />')
@@ -757,7 +757,7 @@ describe('single recipe', () => {
       '<!doctype html><html><head><title>Konyha</title></head><body><div id="root"></div></body></html>'
     const env = { ...testEnv, ASSETS: { fetch: async () => new Response(shell) } }
     const response = await app.request(`https://knyh.test/r/${created.id}`, {}, env as never)
-    expect(await response.text()).toContain('<title>Recipe | Cost: $&amp; more</title>')
+    expect(await response.text()).toContain('<title>Cost: $&amp; more | Konyha</title>')
   })
 
   it('serves the generic page for an unknown or archived recipe', async () => {
