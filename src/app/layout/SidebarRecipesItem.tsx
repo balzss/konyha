@@ -5,7 +5,6 @@ import { BookOpenText, ChevronRight, Pencil, Trash2 } from 'lucide-react'
 import {
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuBadge,
   SidebarMenuAction,
   SidebarMenuSub,
   useSidebar,
@@ -28,8 +27,6 @@ let tagsOpenAcrossPages = false
 type SidebarRecipesItemProps = {
   href: string
   label: string
-  /** Muted text shown at the end of the row, like a count */
-  badge: string
   isActive: boolean
   selectedTagIds: string[]
 }
@@ -38,7 +35,6 @@ type SidebarRecipesItemProps = {
 export function SidebarRecipesItem({
   href,
   label,
-  badge,
   isActive,
   selectedTagIds,
 }: SidebarRecipesItemProps) {
@@ -83,17 +79,12 @@ export function SidebarRecipesItem({
         className="group/collapsible"
       >
         <SidebarMenuItem>
-          <SidebarMenuButton asChild isActive={isActive} className={hasTags ? 'pr-16' : 'pr-10'}>
+          <SidebarMenuButton asChild isActive={isActive}>
             <Link to={href} onClick={() => setOpenMobile(false)}>
               <BookOpenText />
               <span className="truncate">{label}</span>
             </Link>
           </SidebarMenuButton>
-          <SidebarMenuBadge
-            className={`font-mono text-muted-foreground peer-hover/menu-button:text-muted-foreground peer-data-[active=true]/menu-button:text-muted-foreground ${hasTags ? 'right-7' : ''}`}
-          >
-            {badge}
-          </SidebarMenuBadge>
           {hasTags && (
             <CollapsibleTrigger asChild>
               <SidebarMenuAction

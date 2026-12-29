@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { isReady, type FeatureKey } from '@shared/types'
+import type { FeatureKey } from '@shared/types'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Sidebar,
@@ -18,7 +18,6 @@ import { X, Settings, ExternalLink, ArrowLeft } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
-import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useOwnerProfile } from '@/hooks/use-owner-profile'
 import { usePageOwner } from '@/hooks/use-page-owner'
 import { getUserUrl } from '@/lib/urls'
@@ -39,9 +38,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
   const { user, signedIn } = useSession()
   const { handle, isOwn, showOwner } = usePageOwner()
   const { profile } = useOwnerProfile(isOwn ? null : handle)
-  const { recipes } = useRecipes({ archived: false })
   const features = useFeatures()
-  const readyCount = recipes.filter((recipe) => isReady(recipe.status)).length
 
   // Tags are only filtered on the recipe list
   const [searchParams] = useSearchParams()
@@ -86,7 +83,6 @@ export function AppSidebar({ path }: AppSidebarProps) {
                     ? t('ownerRecipes', { name: profile.displayName })
                     : t('recipes')
                 }
-                badge={`${readyCount}/${recipes.length}`}
                 // Only highlight recipes when on root path without tag filter
                 isActive={path === '/' && selectedTagIds.length === 0}
                 selectedTagIds={selectedTagIds}
