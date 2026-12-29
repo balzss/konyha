@@ -116,6 +116,7 @@ export default function HomePage() {
   const renderCard = (recipe: Recipe, contentMatches?: ContentMatch[]) => (
     <motion.div
       key={recipe.id}
+      className="h-full"
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}

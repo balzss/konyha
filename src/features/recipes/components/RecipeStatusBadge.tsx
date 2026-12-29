@@ -6,7 +6,7 @@ import type { RecipeStatus } from '@shared/types'
 
 type RecipeStatusBadgeProps = {
   status: RecipeStatus
-  /** `meta` matches the yield and time rows on the recipe page. `icon` is a muted icon that sits inline before a title. */
+  /** `meta` matches the yield and time rows on the recipe page. `icon` is a muted icon that sits inline after a title. */
   variant?: 'meta' | 'icon'
   className?: string
 }
@@ -25,9 +25,11 @@ export function RecipeStatusBadge({ status, variant = 'meta', className }: Recip
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            {/* One title line tall, so the icon centres on the first line however long the title wraps */}
             <span
-              className={cn('flex h-[1lh] shrink-0 items-center text-muted-foreground', className)}
+              className={cn(
+                'inline-flex align-middle text-muted-foreground [&_svg]:-mt-0.5',
+                className
+              )}
             >
               <Icon size="1rem" aria-hidden />
               <span className="sr-only">{label}</span>

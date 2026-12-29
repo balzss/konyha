@@ -111,6 +111,7 @@ export default function ArchivePage() {
           {recipes.map((recipe: Recipe) => (
             <motion.div
               key={recipe.id}
+              className="h-full"
               layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}

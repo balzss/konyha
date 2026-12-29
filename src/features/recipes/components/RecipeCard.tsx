@@ -60,11 +60,11 @@ export const RecipeCard = memo(function RecipeCard({
   const headerContent = (
     <>
       <CardTitle className={cn('leading-snug', onSelect && 'pr-8')}>
-        <h3 className="flex items-start gap-2">
-          <RecipeStatusBadge status={status} variant="icon" />
+        <h3>
           <span className={cn(draftDim)}>
             <Highlight text={title} term={highlight} />
           </span>
+          <RecipeStatusBadge status={status} variant="icon" className="ml-2" />
         </h3>
       </CardTitle>
       {totalTimeLabel && (
@@ -97,7 +97,7 @@ export const RecipeCard = memo(function RecipeCard({
       // The card itself isn't a tab stop: keyboard focus on its link rings the whole card.
       // `group/card` lets the select button and the actions show on hover and keyboard focus.
       className={cn(
-        'group/card relative flex flex-col gap-3 p-3 sm:p-4 transition-colors duration-150',
+        'group/card relative flex h-full flex-col gap-3 p-3 sm:p-4 transition-colors duration-150',
         'has-[[data-recipe-link]:focus-visible]:ring-2 has-[[data-recipe-link]:focus-visible]:ring-primary has-[[data-recipe-link]:focus-visible]:ring-offset-2 has-[[data-recipe-link]:focus-visible]:ring-offset-background',
         inDevelopment ? 'border-transparent' : isSelected && 'border-primary',
         selectionMode && 'cursor-pointer select-none'
