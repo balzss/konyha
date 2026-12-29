@@ -60,25 +60,25 @@ export const RecipeCard = memo(function RecipeCard({
   const headerContent = (
     <>
       <CardTitle className={cn('leading-snug', onSelect && 'pr-8')}>
-        <h3>
+        <h3 className="flex items-start gap-2">
+          <RecipeStatusBadge status={status} variant="icon" />
           <span className={cn(draftDim)}>
             <Highlight text={title} term={highlight} />
           </span>
         </h3>
       </CardTitle>
-      <CardDescription
-        className={cn(
-          'flex flex-wrap items-center gap-x-3 gap-y-1 select-none sm:select-text',
-          draftDim
-        )}
-      >
-        <RecipeStatusBadge status={status} variant="label" />
-        {totalTimeLabel && (
+      {totalTimeLabel && (
+        <CardDescription
+          className={cn(
+            'flex flex-wrap items-center gap-x-3 gap-y-1 select-none sm:select-text',
+            draftDim
+          )}
+        >
           <div className="flex gap-1 items-center whitespace-nowrap">
             <Timer size="1rem" /> {totalTimeLabel}
           </div>
-        )}
-      </CardDescription>
+        </CardDescription>
+      )}
       {contentMatches && contentMatches.length > 0 && (
         <div className="flex flex-col gap-2">
           {contentMatches.map((match, idx) => (

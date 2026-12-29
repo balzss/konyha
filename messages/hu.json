@@ -457,7 +457,8 @@
     "minutes": "perc"
   },
   "RecipeStatus": {
-    "development": "Fejlesztés alatt"
+    "development": "Fejlesztés alatt",
+    "ready_private": "Privát"
   },
   "Auth": {
     "email": "E-mail",
