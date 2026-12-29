@@ -90,8 +90,10 @@ export function ResponsiveDialogContent({
   // Only an open drawer listens to the viewport: a list renders one closed share dialog per recipe
   const { keyboard, visibleHeight } = useKeyboardInset(isMobile && open !== false)
   if (isMobile) {
-    // The content is portaled, but React events still bubble to the trigger's ancestors (e.g. the
-    // recipe card's long-press and selection handlers), so stop them here.
+    // The content is portaled, but React clicks still bubble to the trigger's ancestors (e.g. the
+    // recipe card's selection handler), so stop them here. Pointer and touch starts must keep
+    // bubbling: stopping them hides inside presses from Radix's outside-press check, which then
+    // swallows the next outside press.
     return (
       <DrawerContent
         {...props}
@@ -102,8 +104,6 @@ export function ResponsiveDialogContent({
           ...props.style,
         }}
         onClick={(e) => e.stopPropagation()}
-        onTouchStart={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
       >
         {/* Header and body supply their own padding, so the footer can clear the home indicator */}
         <div
@@ -120,8 +120,6 @@ export function ResponsiveDialogContent({
       {...props}
       className={cn('w-11/12 sm:max-w-lg rounded-lg', className)}
       onClick={(e) => e.stopPropagation()}
-      onTouchStart={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
     >
       {children}
     </DialogContent>
