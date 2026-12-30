@@ -1,5 +1,6 @@
 import { useTranslations } from 'use-intl'
 import { Check, Globe, Lock, Pencil, Timer, Trash2, Users } from 'lucide-react'
+import { RelativeTime } from '@/components/feedback/RelativeTime'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { RecipeGuestBadge } from '@/features/recipes/components/RecipeGuestBadge'
@@ -38,6 +39,9 @@ export function ContributionCard({
         <h2 className="text-lg font-semibold break-words">{title}</h2>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
+          <span className="text-muted-foreground">
+            <RelativeTime date={contribution.createdAt} />
+          </span>
           {allowPublic && (
             <p className="flex items-center gap-1 text-muted-foreground">
               <Globe className="size-4" aria-hidden />
