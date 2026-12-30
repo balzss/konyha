@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:client": "tsc -b && VITE_MODE=client vite build --outDir dist-client --base ./",
+    "dev:client": "VITE_MODE=client vite",
     "start": "tsx server/index.ts",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy",

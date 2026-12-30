@@ -8,6 +8,7 @@
 
 # production
 /dist
+/dist-client
 
 # cloudflare
 /.wrangler

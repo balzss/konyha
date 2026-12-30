@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useRef, useEffect, ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useHref, useLocation } from 'react-router-dom'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 
 interface NavigationGuardContextType {
@@ -25,6 +25,8 @@ interface NavigationGuardProviderProps {
 
 export function NavigationGuardProvider({ children }: NavigationGuardProviderProps) {
   const { pathname } = useLocation()
+  // The address of this page as the router writes it, which has a # in front under a hash router
+  const href = useHref(pathname)
   const { confirm } = useConfirmDialog()
   const guardRef = useRef<NavigationGuard | null>(null)
   const isNavigatingRef = useRef(false)
@@ -56,14 +58,14 @@ export function NavigationGuardProvider({ children }: NavigationGuardProviderPro
           window.history.back()
         } else {
           // Push the current state back to prevent navigation
-          window.history.pushState(null, '', pathname)
+          window.history.pushState(null, '', href)
         }
       }
     }
 
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [pathname, confirm])
+  }, [href, confirm])
 
   // Intercept all click events on links and buttons
   useEffect(() => {

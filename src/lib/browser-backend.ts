@@ -7,9 +7,13 @@ const FILE_KEY = 'database'
 
 /**
  * Sites on one origin share IndexedDB, so the database name carries the path the app is served
- * under. A different project on the same host then can't read or overwrite it.
+ * from. A different project on the same host then can't read or overwrite it. The build's base is
+ * relative, so the path comes from the page.
  */
-const store = createStore(`konyha-client:${import.meta.env.BASE_URL}`, 'files')
+const store = createStore(
+  `konyha-client:${new URL(import.meta.env.BASE_URL, location.href).pathname}`,
+  'files'
+)
 
 const storage: BackendStorage = {
   load: () => get<Uint8Array>(FILE_KEY, store),

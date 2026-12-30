@@ -1,5 +1,6 @@
 import {
   createBrowserRouter,
+  createHashRouter,
   Navigate,
   Outlet,
   useLocation,
@@ -141,7 +142,10 @@ function Root() {
   )
 }
 
-export const router = createBrowserRouter([
+// Static hosting has no fallback to index.html, so the client build keeps the route in the hash
+const createRouter = import.meta.env.VITE_MODE === 'client' ? createHashRouter : createBrowserRouter
+
+export const router = createRouter([
   {
     element: <Root />,
     // Inside Root, so providers and the shell survive a page that throws

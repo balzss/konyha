@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import { del, get, set } from 'idb-keyval'
@@ -42,15 +42,28 @@ const persister = createAsyncStoragePersister({
   throttleTime: 5_000,
 })
 
+// In the client build the data already lives in IndexedDB, so a second saved copy could only
+// serve a list from before the last change.
+function QueryProvider({ children }: { children: ReactNode }) {
+  if (import.meta.env.VITE_MODE === 'client') {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  }
+  return (
+    <PersistQueryClientProvider
+      client={queryClient}
+      // A new deploy discards the old cache, in case the data shape changed
+      persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: __BUILD_SHA__ }}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  )
+}
+
 export default function Providers({ children }: { children: ReactNode }) {
   return (
     <Suspense>
       <ThemeProvider>
-        <PersistQueryClientProvider
-          client={queryClient}
-          // A new deploy discards the old cache, in case the data shape changed
-          persistOptions={{ persister, maxAge: CACHE_MAX_AGE, buster: __BUILD_SHA__ }}
-        >
+        <QueryProvider>
           <I18nProvider>
             <SessionProvider>
               <ConfirmDialogProvider>
@@ -67,7 +80,7 @@ export default function Providers({ children }: { children: ReactNode }) {
               </ConfirmDialogProvider>
             </SessionProvider>
           </I18nProvider>
-        </PersistQueryClientProvider>
+        </QueryProvider>
       </ThemeProvider>
     </Suspense>
   )

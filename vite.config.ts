@@ -16,6 +16,9 @@ function gitSha() {
   }
 }
 
+// The client build has no server: the app runs on a database in the browser (src/lib/local-backend.ts).
+const client = process.env.VITE_MODE === 'client'
+
 export default defineConfig({
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
@@ -23,45 +26,50 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    cloudflare(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['cooking-pot.png'],
-      manifest: {
-        name: 'Konyha Recipe Manager',
-        short_name: 'Konyha',
-        description: 'Create and manage your recipes with ease',
-        start_url: '/',
-        display: 'standalone',
-        background_color: '#101010',
-        theme_color: '#101010',
-        icons: [
-          { src: '/cooking-pot-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/cooking-pot-512.png', sizes: '512x512', type: 'image/png' },
-          {
-            src: '/cooking-pot-512-maskable.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable',
-          },
-        ],
-      },
-      workbox: {
-        navigateFallback: '/index.html',
-        // These must reach the network: the Worker serves them, and /auth/* sits behind Cloudflare Access.
-        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/cdn-cgi\//],
-        runtimeCaching: [
-          {
-            // Network first, so an edit is never hidden behind a cached response. The cache only helps offline.
-            urlPattern: ({ url, request }) =>
-              request.method === 'GET' &&
-              ['/api/recipes', '/api/tags', '/api/config'].includes(url.pathname),
-            handler: 'NetworkFirst',
-            options: { cacheName: 'api-cache', networkTimeoutSeconds: 5 },
-          },
-        ],
-      },
-    }),
+    // The Worker and the service worker both assume a server, and a cached shell could take over a shared origin
+    ...(client
+      ? []
+      : [
+          cloudflare(),
+          VitePWA({
+            registerType: 'autoUpdate',
+            includeAssets: ['cooking-pot.png'],
+            manifest: {
+              name: 'Konyha Recipe Manager',
+              short_name: 'Konyha',
+              description: 'Create and manage your recipes with ease',
+              start_url: '/',
+              display: 'standalone',
+              background_color: '#101010',
+              theme_color: '#101010',
+              icons: [
+                { src: '/cooking-pot-192.png', sizes: '192x192', type: 'image/png' },
+                { src: '/cooking-pot-512.png', sizes: '512x512', type: 'image/png' },
+                {
+                  src: '/cooking-pot-512-maskable.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'maskable',
+                },
+              ],
+            },
+            workbox: {
+              navigateFallback: '/index.html',
+              // These must reach the network: the Worker serves them, and /auth/* sits behind Cloudflare Access.
+              navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/cdn-cgi\//],
+              runtimeCaching: [
+                {
+                  // Network first, so an edit is never hidden behind a cached response. The cache only helps offline.
+                  urlPattern: ({ url, request }) =>
+                    request.method === 'GET' &&
+                    ['/api/recipes', '/api/tags', '/api/config'].includes(url.pathname),
+                  handler: 'NetworkFirst',
+                  options: { cacheName: 'api-cache', networkTimeoutSeconds: 5 },
+                },
+              ],
+            },
+          }),
+        ]),
   ],
   resolve: {
     alias: {
