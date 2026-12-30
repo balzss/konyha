@@ -1,0 +1,31 @@
+---
+title: Konyha
+description: A recipe site you run yourself, or in your browser.
+template: splash
+hero:
+  tagline: Your recipes on a site you own. Anyone can browse them, and only you edit them.
+  actions:
+    - text: Try the demo
+      link: /konyha/demo/
+      icon: external
+    - text: Get started
+      link: /konyha/getting-started/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components'
+
+<CardGrid>
+  <Card title="Recipes" icon="open-book">
+    Write recipes, tag them, and keep drafts private until they're ready.
+  </Card>
+  <Card title="Shopping list" icon="list-format">
+    Turn recipes into a list. Ideas, knowledge notes and an archive sit next to it.
+  </Card>
+  <Card title="Yours to run" icon="laptop">
+    Docker on your server, Cloudflare, or a static build that keeps data in one browser.
+  </Card>
+  <Card title="Many users" icon="user">
+    Each person owns their recipes and lists. Sign in with built-in accounts, Cloudflare Access or a proxy header.
+  </Card>
+</CardGrid>

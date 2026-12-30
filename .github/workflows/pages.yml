@@ -28,24 +28,21 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Build the site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+        working-directory: site
       - name: Build the demo
         run: npm run build:demo
-      - name: Assemble the site
+      - name: Add the demo to the site
         run: |
-          mkdir -p _site/demo
-          cp -R dist-client/. _site/demo/
-          # Stands in for the landing page, until the project site is built
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <meta charset="utf-8">
-          <meta http-equiv="refresh" content="0; url=./demo/">
-          <title>Konyha</title>
-          <a href="./demo/">Open the Konyha demo</a>
-          HTML
+          mkdir -p site/dist/demo
+          cp -R dist-client/. site/dist/demo/
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: site/dist
 
   deploy:
     needs: build

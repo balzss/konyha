@@ -38,3 +38,8 @@ npm-debug.log*
 *.db
 *.db-wal
 *.db-shm
+
+# project site
+/site/node_modules
+/site/dist
+/site/.astro
