@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/layout/EmptyState'
 import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useConfig } from '@/hooks/use-config'
@@ -233,17 +233,20 @@ export default function ContributePage() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
-            <Checkbox
-              id="contribute-private"
-              className="mt-0.5"
-              checked={keepPrivate}
-              onCheckedChange={(checked) => setKeepPrivate(checked === true)}
-            />
+          <div className="flex items-start justify-between gap-3">
             <div className={fieldClass}>
               <Label htmlFor="contribute-private">{t('keepPrivate')}</Label>
-              <p className="text-sm text-muted-foreground">{t('keepPrivateHint', { name })}</p>
+              <p id="contribute-private-hint" className="text-sm text-muted-foreground">
+                {t('keepPrivateHint', { name })}
+              </p>
             </div>
+            <Switch
+              id="contribute-private"
+              aria-describedby="contribute-private-hint"
+              className="mt-1"
+              checked={keepPrivate}
+              onCheckedChange={setKeepPrivate}
+            />
           </div>
 
           {/* A trap for bots. People never see this field, so only a bot fills it in. */}
