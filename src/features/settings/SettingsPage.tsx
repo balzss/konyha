@@ -20,6 +20,7 @@ import { useImportExport } from './use-import-export'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
 import { usePageTitle } from '@/hooks/use-page-title'
+import { isClientMode } from '@/lib/client-mode'
 
 export default function SettingsPage() {
   const t = useTranslations('SettingsPage')
@@ -64,7 +65,7 @@ export default function SettingsPage() {
               <p className="text-sm text-muted-foreground">{t('featuresIntro')}</p>
               <FeaturesDialog disabled={configLoading} />
             </div>
-            {isAdmin && (
+            {isAdmin && !isClientMode && (
               <div className="flex flex-col items-start gap-2 mt-3">
                 <Label>{t('users')}</Label>
                 <p className="text-sm text-muted-foreground">{t('usersIntro')}</p>
@@ -94,13 +95,15 @@ export default function SettingsPage() {
             </div>
           </>
         )}
-        <div className="flex flex-col items-start gap-2 mt-3">
-          <Label>{t('editMode')}</Label>
-          <p className="text-sm text-muted-foreground">
-            {signedIn ? t('editModeOn') : t('editModeOff')}
-          </p>
-          <SignInOutButton />
-        </div>
+        {!isClientMode && (
+          <div className="flex flex-col items-start gap-2 mt-3">
+            <Label>{t('editMode')}</Label>
+            <p className="text-sm text-muted-foreground">
+              {signedIn ? t('editModeOn') : t('editModeOff')}
+            </p>
+            <SignInOutButton />
+          </div>
+        )}
       </PageLayout>
     </PageShell>
   )

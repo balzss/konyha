@@ -26,6 +26,7 @@ import { useConfig } from '@/hooks/use-config'
 import { getErrorMessage } from '@/lib/utils'
 import { useHandleAvailability } from './use-handle-availability'
 import { useUpdateProfile } from './use-update-profile'
+import { isClientMode } from '@/lib/client-mode'
 
 type Language = 'en' | 'hu'
 
@@ -73,46 +74,57 @@ function ProfileForm({ onSaved }: { onSaved: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
-          {t('handle')}
-        </Label>
-        <Input
-          id="profile-handle"
-          value={handle}
-          onChange={(event) => setHandle(event.target.value.toLowerCase())}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={30}
-          aria-describedby="profile-handle-hint"
-          className="max-w-xs"
-        />
-        <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
-          {t(`handle_${status}`, { handle: user.handle })}
-        </p>
-        {handleChanged && <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>}
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="profile-display-name" className="text-sm text-muted-foreground">
-          {t('displayName')}
-        </Label>
-        <Input
-          id="profile-display-name"
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
-          maxLength={100}
-          className="max-w-xs"
-        />
-        <p className="text-sm text-muted-foreground">{t('displayNameHint')}</p>
-      </div>
-      <Button
-        className="self-start"
-        onClick={handleSave}
-        disabled={!canSave || updateProfile.isPending}
-      >
-        {t('saveProfile')}
-      </Button>
+      {/* One person owns everything here, so there is no handle or name to show others */}
+      {!isClientMode && (
+        <>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
+              {t('handle')}
+            </Label>
+            <Input
+              id="profile-handle"
+              value={handle}
+              onChange={(event) => setHandle(event.target.value.toLowerCase())}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={30}
+              aria-describedby="profile-handle-hint"
+              className="max-w-xs"
+            />
+            <p
+              id="profile-handle-hint"
+              className="text-sm text-muted-foreground"
+              aria-live="polite"
+            >
+              {t(`handle_${status}`, { handle: user.handle })}
+            </p>
+            {handleChanged && (
+              <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>
+            )}
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="profile-display-name" className="text-sm text-muted-foreground">
+              {t('displayName')}
+            </Label>
+            <Input
+              id="profile-display-name"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              maxLength={100}
+              className="max-w-xs"
+            />
+            <p className="text-sm text-muted-foreground">{t('displayNameHint')}</p>
+          </div>
+          <Button
+            className="self-start"
+            onClick={handleSave}
+            disabled={!canSave || updateProfile.isPending}
+          >
+            {t('saveProfile')}
+          </Button>
+        </>
+      )}
       <div className="flex flex-col gap-1">
         <Label className="text-sm text-muted-foreground">{t('language')}</Label>
         <Select
@@ -142,14 +154,16 @@ export function ProfileDialog() {
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        {user.displayName ? `${user.displayName} (@${user.handle})` : `@${user.handle}`}
-      </p>
+      {!isClientMode && (
+        <p className="text-sm text-muted-foreground">
+          {user.displayName ? `${user.displayName} (@${user.handle})` : `@${user.handle}`}
+        </p>
+      )}
       <ResponsiveDialog open={open} onOpenChange={setOpen}>
         <ResponsiveDialogTrigger asChild>
           <Button variant="outline">
             <UserPen />
-            {t('profileEdit')}
+            {t(isClientMode ? 'language' : 'profileEdit')}
           </Button>
         </ResponsiveDialogTrigger>
         <ResponsiveDialogContent>
