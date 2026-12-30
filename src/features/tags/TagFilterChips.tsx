@@ -57,7 +57,7 @@ export function TagFilterChips({ tags, onTagChange, className }: TagFilterChipsP
         buttonLabel={t('addTag')}
         allowCreate={false}
         trigger={
-          <QuietButton size="sm" role="combobox" className="h-7 gap-1 px-2">
+          <QuietButton size="sm" role="combobox" className="h-7 gap-1 px-1">
             <Plus />
             {t('addTag')}
           </QuietButton>
