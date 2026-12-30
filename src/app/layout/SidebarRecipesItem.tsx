@@ -97,7 +97,7 @@ export function SidebarRecipesItem({
           )}
           {hasTags && (
             <CollapsibleContent>
-              <SidebarMenuSub>
+              <SidebarMenuSub className="mr-0 pr-0">
                 {Object.values(tags).map((tag) => (
                   <SidebarItemRow
                     alwaysShowActionsOnMobile={false}

@@ -76,9 +76,11 @@ export function SidebarItemRow({
             }
           }}
         >
-          <span>{displayName}</span>
+          <span className="truncate">{displayName}</span>
           {count !== undefined && (
-            <span className="ml-auto text-xs tabular-nums text-muted-foreground">{count}</span>
+            <span className="ml-1 shrink-0 text-xs tabular-nums text-muted-foreground">
+              {count}
+            </span>
           )}
         </Link>
       </SidebarMenuSubButton>
@@ -90,7 +92,7 @@ export function SidebarItemRow({
               tooltip={tTag('moreOptions')}
               iconSize="small"
               className={
-                `ml-1 transition-opacity ` +
+                `ml-1 h-7 w-7 -translate-x-px transition-opacity ` +
                 (isMobile && alwaysShowActionsOnMobile
                   ? 'opacity-100'
                   : 'opacity-0 group-hover/tagrow:opacity-100 focus:opacity-100 data-[state=open]:opacity-100')
