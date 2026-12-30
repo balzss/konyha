@@ -14,8 +14,7 @@
     "ideas": "Ideas",
     "knowledge": "Knowledge",
     "contribute": "Contribute a recipe",
-    "contributions": "Contributions",
-    "contributionsPending": "{count} waiting"
+    "contributions": "Contributions"
   },
   "TagActions": {
     "renameTag": "Rename tag",
@@ -77,7 +76,7 @@
     "featuresConfigure": "Choose features",
     "features": "Features",
     "featuresIntro": "Switch tools on or off to keep your menus to what you use.",
-    "featuresNote": "These switches are yours alone and save as you go. Turning one off hides it but keeps your data, and turning it back on restores everything.",
+    "featuresNote": "Pick what you use. Turning one off only hides it, and your data stays.",
     "feature_shoppingList": "Shopping list",
     "feature_shoppingListDescription": "Add a recipe's ingredients to one grocery list and tick them off while you shop.",
     "feature_ideas": "Ideas",
@@ -90,7 +89,6 @@
     "feature_contributionsDescription": "Let visitors send you a recipe from a form on your page. Nothing goes live until you review it in your Contributions inbox.",
     "featuresSaveFailed": "Could not save the change.",
     "featureWhenOff": "When off: {effect}",
-    "featurePublic": "Public form",
     "feature_shoppingListOff": "the Groceries page and the add-to-list button on recipes are hidden.",
     "feature_ideasOff": "the Ideas page is hidden.",
     "feature_knowledgeOff": "the Knowledge page is hidden.",

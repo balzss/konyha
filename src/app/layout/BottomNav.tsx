@@ -4,7 +4,6 @@ import { useTranslations } from 'use-intl'
 import { BookOpenText, FilePlus } from 'lucide-react'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
-import { useContributionsCount } from '@/features/contributions/use-contributions'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getUserUrl } from '@/lib/urls'
@@ -26,7 +25,6 @@ export function BottomNav() {
   const t = useTranslations('Navigation')
   const isMobile = useIsMobile()
   const { user, signedIn } = useSession()
-  const pending = useContributionsCount()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
   const { pathname } = useLocation()
@@ -37,18 +35,14 @@ export function BottomNav() {
 
   const featureItems = Object.entries(featureNav)
     .flatMap(([key, { path, bottomNav }]) =>
-      bottomNav && features[key as FeatureKey] ? [{ key, path, ...bottomNav }] : []
+      bottomNav && features[key as FeatureKey] ? [{ path, ...bottomNav }] : []
     )
     .sort((a, b) => a.order - b.order)
-    .map(({ key, path, label, icon }) => ({
+    .map(({ path, label, icon }) => ({
       href: path,
       label: t(label),
       icon,
       isActive: pathname.startsWith(path),
-      badge:
-        key === 'contributions' && pending > 0
-          ? t('contributionsPending', { count: pending })
-          : undefined,
     }))
 
   const items: NavItem[] = [

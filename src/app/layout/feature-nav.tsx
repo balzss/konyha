@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import { Inbox, Lightbulb, ShoppingCart } from 'lucide-react'
+import { Lightbulb, ShoppingCart } from 'lucide-react'
 import type { FeatureKey } from '@shared/types'
 import { ContributionsNavLink } from '@/features/contributions/ContributionsNavLink'
 import { IdeasNavLink } from '@/features/ideas/IdeasNavLink'
@@ -12,7 +12,7 @@ type FeatureNav = {
   path: string
   SidebarEntry: ComponentType<{ isActive: boolean }>
   /** Features without one appear in the sidebar only */
-  bottomNav?: { order: number; label: 'groceries' | 'ideas' | 'contributions'; icon: ReactNode }
+  bottomNav?: { order: number; label: 'groceries' | 'ideas'; icon: ReactNode }
 }
 
 /**
@@ -35,9 +35,5 @@ export const featureNav: Record<FeatureKey, FeatureNav> = {
   },
   knowledge: { path: '/knowledge', SidebarEntry: KnowledgeNavLink },
   archive: { path: '/archive', SidebarEntry: ArchiveNavLink },
-  contributions: {
-    path: '/contributions',
-    SidebarEntry: ContributionsNavLink,
-    bottomNav: { order: 3, label: 'contributions', icon: <Inbox /> },
-  },
+  contributions: { path: '/contributions', SidebarEntry: ContributionsNavLink },
 }

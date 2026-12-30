@@ -14,8 +14,7 @@
     "ideas": "Ötletek",
     "knowledge": "Tudástár",
     "contribute": "Recept beküldése",
-    "contributions": "Beküldések",
-    "contributionsPending": "{count} vár elbírálásra"
+    "contributions": "Beérkezett receptek"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -77,7 +76,7 @@
     "featuresConfigure": "Funkciók kiválasztása",
     "features": "Funkciók",
     "featuresIntro": "Kapcsold be vagy ki az eszközöket, hogy a menükben csak azok maradjanak, amiket használsz.",
-    "featuresNote": "Ezek a kapcsolók csak a tieid, és azonnal mentődnek. A kikapcsolás elrejti a funkciót, de az adataid megmaradnak, és visszakapcsolva minden visszatér.",
+    "featuresNote": "Válaszd ki, mit használsz. A kikapcsolás csak elrejti, az adataid megmaradnak.",
     "feature_shoppingList": "Bevásárlólista",
     "feature_shoppingListDescription": "Add a recept hozzávalóit egyetlen bevásárlólistához, és pipáld ki őket vásárlás közben.",
     "feature_ideas": "Ötletek",
@@ -86,17 +85,16 @@
     "feature_knowledgeDescription": "Privát jegyzetek a nem recept jellegű főzési tudnivalókról, például rizsarányokról vagy pihentetési időkről. Kereshető.",
     "feature_archive": "Archívum",
     "feature_archiveDescription": "Tegyél félre recepteket törlés nélkül. Az archivált receptek nem szerepelnek a listáidban, és az Archívum oldalról hozhatod vissza őket.",
-    "feature_contributions": "Beküldések",
-    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet küldjenek neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed a Beküldések postaládában.",
+    "feature_contributions": "Beérkezett receptek",
+    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet küldjenek neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed a Beérkezett receptek között.",
     "featuresSaveFailed": "Nem sikerült menteni a módosítást.",
     "featureWhenOff": "Kikapcsolva: {effect}",
-    "featurePublic": "Nyilvános űrlap",
     "feature_shoppingListOff": "a Bevásárlás oldal és a receptek bevásárlólistához adás gombja el van rejtve.",
     "feature_ideasOff": "az Ötletek oldal el van rejtve.",
     "feature_knowledgeOff": "a Tudástár oldal el van rejtve.",
     "feature_archiveOff": "a receptek az Archiválás helyett Törlést kínálnak, az archiváltak pedig nem érhetők el, amíg vissza nem kapcsolod.",
     "feature_contributionsNote": "A vendég neve megjelenik a közzétett recept mellett. Törölheted a nevet, vagy törölheted a receptet.",
-    "feature_contributionsOff": "az űrlap bezárul, a postaláda el van rejtve. A már várakozó receptek megmaradnak."
+    "feature_contributionsOff": "az űrlap bezárul, a Beérkezett receptek oldal el van rejtve. A már várakozó receptek megmaradnak."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -531,7 +529,7 @@
     "error_generic": "Nem sikerült elküldeni a receptet. Próbáld újra."
   },
   "Contributions": {
-    "title": "Beküldött receptek",
+    "title": "Beérkezett receptek",
     "from": "Beküldte: {name}",
     "keepPrivate": "A beküldő kérte, hogy ne legyen nyilvános",
     "publish": "Közzététel",

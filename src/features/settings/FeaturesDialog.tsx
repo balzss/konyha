@@ -3,7 +3,6 @@ import { Archive, BookOpen, Inbox, Lightbulb, ShoppingCart, SlidersHorizontal } 
 import type { LucideIcon } from 'lucide-react'
 import { FEATURE_KEYS, type FeatureKey } from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
@@ -50,12 +49,9 @@ function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
         <Icon className="size-5" aria-hidden />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <Label htmlFor={id} className="text-base font-semibold">
-            {t(`feature_${feature}`)}
-          </Label>
-          {isPublic && <Badge variant="outline">{t('featurePublic')}</Badge>}
-        </div>
+        <Label htmlFor={id} className="text-base font-semibold">
+          {t(`feature_${feature}`)}
+        </Label>
         <p id={`${id}-description`} className="text-sm text-muted-foreground">
           {t(`feature_${feature}Description`)}
         </p>
@@ -110,12 +106,12 @@ export function FeaturesDialog({ disabled }: FeaturesDialogProps) {
           {t('featuresConfigure')}
         </Button>
       </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent className="sm:max-w-xl">
+      <ResponsiveDialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>{t('features')}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>{t('featuresNote')}</ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
-        <ResponsiveDialogBody className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto sm:max-h-[70vh]">
+        <ResponsiveDialogBody className="flex flex-col gap-3">
           {FEATURE_KEYS
             // With no accounts there is nobody to review a submission
             .filter((key) => key !== 'contributions' || authMode !== 'none')
