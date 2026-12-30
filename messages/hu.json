@@ -13,8 +13,8 @@
     "github": "GitHub",
     "ideas": "Ötletek",
     "knowledge": "Tudástár",
-    "contribute": "Recept beküldése",
-    "contributions": "Beérkezett receptek"
+    "contribute": "Recept ajánlása",
+    "contributions": "Ajánlott receptek"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -85,16 +85,16 @@
     "feature_knowledgeDescription": "Privát jegyzetek a nem recept jellegű főzési tudnivalókról, például rizsarányokról vagy pihentetési időkről. Kereshető.",
     "feature_archive": "Archívum",
     "feature_archiveDescription": "Tegyél félre recepteket törlés nélkül. Az archivált receptek nem szerepelnek a listáidban, és az Archívum oldalról hozhatod vissza őket.",
-    "feature_contributions": "Beérkezett receptek",
-    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet küldjenek neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed a Beérkezett receptek között.",
+    "feature_contributions": "Ajánlott receptek",
+    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet ajánljanak neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed az Ajánlott receptek között.",
     "featuresSaveFailed": "Nem sikerült menteni a módosítást.",
     "featureWhenOff": "Kikapcsolva: {effect}",
     "feature_shoppingListOff": "a Bevásárlás oldal és a receptek bevásárlólistához adás gombja el van rejtve.",
     "feature_ideasOff": "az Ötletek oldal el van rejtve.",
     "feature_knowledgeOff": "a Tudástár oldal el van rejtve.",
     "feature_archiveOff": "a receptek az Archiválás helyett Törlést kínálnak, az archiváltak pedig nem érhetők el, amíg vissza nem kapcsolod.",
-    "feature_contributionsNote": "A vendég neve megjelenik a közzétett recept mellett. Törölheted a nevet, vagy törölheted a receptet.",
-    "feature_contributionsOff": "az űrlap bezárul, a Beérkezett receptek oldal el van rejtve. A már várakozó receptek megmaradnak."
+    "feature_contributionsNote": "Az ajánló neve megjelenik a közzétett recept mellett. Törölheted a nevet, vagy törölheted a receptet.",
+    "feature_contributionsOff": "az űrlap bezárul, az Ajánlott receptek oldal el van rejtve. A már várakozó ajánlások megmaradnak."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -162,6 +162,7 @@
     "keepDraftDescription": "Ez a recept még nincs mentve. Megtartod vázlatként ezen az eszközön, hogy később folytathasd?",
     "keepDraft": "Vázlat megtartása",
     "clearRecipe": "Törlés",
+    "addContributor": "Ajánló megadása",
     "resetChanges": "Változtatások visszavonása",
     "back": "Vissza",
     "close": "Bezárás",
@@ -205,7 +206,7 @@
     "status_development": "Vázlat",
     "status_ready_private": "Kész (privát)",
     "status_ready_public": "Kész (nyilvános)",
-    "guestName": "Beküldte",
+    "guestName": "Ajánlotta",
     "guestNameHint": "Nem kötelező. Annak a nevét add meg, akitől a receptet kaptad. A név nyilvánosan megjelenik a recept mellett, ezért előbb kérd a beleegyezését."
   },
   "RawView": {
@@ -256,7 +257,7 @@
     "markReady": "Megjelölés késznek",
     "statusChanged": "Recept megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
     "adjustAmounts": "Mennyiségek módosítása",
-    "contributedBy": "Beküldte: {name}"
+    "contributedBy": "Ajánlotta: {name}"
   },
   "ScaleDialog": {
     "title": "Mennyiségek módosítása",
@@ -412,7 +413,7 @@
     "status_development": "Vázlat",
     "status_ready_private": "Privát",
     "status_ready_public": "Nyilvános",
-    "status_contributed": "Beküldött"
+    "status_contributed": "Ajánlott"
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",
@@ -499,8 +500,8 @@
     "passwordChanged": "A jelszó megváltozott"
   },
   "Contribute": {
-    "title": "Recept beküldése",
-    "description": "Küldj egy receptet {name} számára. Akkor kerül ki az oldalára, ha átnézte.",
+    "title": "Recept ajánlása",
+    "description": "Ajánlj egy receptet {name} számára. Akkor kerül ki az oldalára, ha átnézte.",
     "yourName": "A neved",
     "totalTime": "Teljes idő",
     "totalTimeExample": "Például 45 perc",
@@ -512,7 +513,7 @@
     "reviewNotice": "{name} minden receptet előbb átnéz. Ezután már csak {name} módosíthatja vagy törölheti.",
     "captchaNotice": "A védelmet a Cloudflare Turnstile adja.",
     "captchaPrivacy": "A Cloudflare adatvédelmi tájékoztatója",
-    "send": "Recept küldése",
+    "send": "Recept ajánlása",
     "problem_name": "Add meg a neved.",
     "problem_title": "Add meg a recept címét.",
     "problem_ingredients": "Adj meg legalább egy hozzávalót.",
@@ -520,18 +521,18 @@
     "thanksDescription": "{name} átnézi. Akkor jelenik meg az oldalán, ha közzéteszi.",
     "back": "Vissza a receptekhez",
     "closedTitle": "Ez az oldal nem fogad recepteket",
-    "closedDescription": "A receptek beküldése jelenleg le van zárva.",
+    "closedDescription": "A receptajánlás jelenleg le van zárva.",
     "error_tooMany": "Túl sok recept érkezett a kapcsolatodról. Próbáld újra később.",
     "error_full": "Ezen az oldalon túl sok recept vár elbírálásra. Próbáld újra később.",
     "error_tooLarge": "Ez a recept túl hosszú a küldéshez.",
     "error_captcha": "Az ellenőrzés nem sikerült. Próbáld újra.",
     "error_closed": "Ez az oldal már nem fogad recepteket.",
-    "error_generic": "Nem sikerült elküldeni a receptet. Próbáld újra."
+    "error_generic": "Nem sikerült elküldeni az ajánlást. Próbáld újra."
   },
   "Contributions": {
-    "title": "Beérkezett receptek",
-    "from": "Beküldte: {name}",
-    "keepPrivate": "A beküldő kérte, hogy ne legyen nyilvános",
+    "title": "Ajánlott receptek",
+    "from": "Ajánlotta: {name}",
+    "keepPrivate": "Az ajánló kérte, hogy ne legyen nyilvános",
     "publish": "Közzététel",
     "saveAsPrivate": "Mentés privátként",
     "openInEditor": "Megnyitás a szerkesztőben",
@@ -540,8 +541,8 @@
     "rejectDescription": "Ezzel törlöd a(z) {name} által küldött receptet. Ez a művelet nem vonható vissza.",
     "published": "„{title}” bekerült a receptjeid közé.",
     "publishFailed": "Nem sikerült hozzáadni a receptet. Próbáld újra.",
-    "rejectFailed": "Nem sikerült törölni a beküldést. Próbáld újra.",
+    "rejectFailed": "Nem sikerült törölni az ajánlást. Próbáld újra.",
     "emptyTitle": "Nincs függőben lévő recept",
-    "emptyDescription": "Itt jelennek meg a vendégek által küldött receptek. Semmi sem nyilvános, amíg nem teszed közzé."
+    "emptyDescription": "Itt jelennek meg a vendégek által ajánlott receptek. Semmi sem nyilvános, amíg nem teszed közzé."
   }
 }

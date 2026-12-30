@@ -40,6 +40,8 @@ type RecipeForm = Omit<Recipe, 'id' | 'tags'> & {
 type FormViewProps = {
   initialRecipe?: Recipe
   resetTrigger?: number
+  /** The contributor field is hidden until asked for, since few recipes have one */
+  showGuestName?: boolean
   /** Content carried over from markdown mode */
   draft?: RecipeDraft | null
   draftGetter?: MutableRefObject<DraftGetter | null>
@@ -51,6 +53,7 @@ type FormViewProps = {
 export function FormView({
   initialRecipe,
   resetTrigger,
+  showGuestName,
   draft,
   draftGetter,
   onContentChange,
@@ -304,17 +307,20 @@ export function FormView({
           />
         </div>
 
-        <div className="grid w-full items-center gap-2">
-          <Label htmlFor="recipe-guest-name">{t('guestName')}</Label>
-          <Input
-            id="recipe-guest-name"
-            type="text"
-            autoComplete="off"
-            maxLength={CONTRIBUTION_LIMITS.nameLength}
-            {...register('guestName')}
-          />
-          <p className="text-sm text-muted-foreground">{t('guestNameHint')}</p>
-        </div>
+        {showGuestName && (
+          <div className="grid w-full items-center gap-2">
+            <Label htmlFor="recipe-guest-name">{t('guestName')}</Label>
+            <Input
+              id="recipe-guest-name"
+              autoFocus
+              type="text"
+              autoComplete="off"
+              maxLength={CONTRIBUTION_LIMITS.nameLength}
+              {...register('guestName')}
+            />
+            <p className="text-sm text-muted-foreground">{t('guestNameHint')}</p>
+          </div>
+        )}
       </form>
     </PageLayout>
   )
