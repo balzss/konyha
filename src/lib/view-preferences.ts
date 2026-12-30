@@ -24,8 +24,8 @@ export type ViewPreferences = {
 
 export const DEFAULT_VIEW_PREFERENCES: ViewPreferences = {
   sort: 'updated-desc',
-  layout: 'list',
-  gridCols: 5,
+  layout: 'grid',
+  gridCols: 3,
   status: 'all',
 }
 

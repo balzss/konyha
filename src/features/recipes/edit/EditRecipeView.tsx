@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { Ellipsis, Save, TextCursorInput, FileText } from 'lucide-react'
+import { Eraser, Ellipsis, Save, TextCursorInput, FileText } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { CloseButton } from '@/components/layout/CloseButton'
 import { IconButton } from '@/components/inputs/IconButton'
@@ -242,7 +242,16 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
                 ))}
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
+              {mode === 'form' && !showGuestName && (
+                <>
+                  <DropdownMenuItem onClick={() => setGuestNameChoice('open')}>
+                    {t('addContributor')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuItem
+                className="gap-2"
                 onClick={() => {
                   if (inNewRecipeMode) {
                     awaitingRestore.current = false
@@ -251,13 +260,9 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
                   setFormResetTrigger((n) => n + 1)
                 }}
               >
+                <Eraser className="h-4 w-4" />
                 {t(inNewRecipeMode ? 'clearRecipe' : 'resetChanges')}
               </DropdownMenuItem>
-              {mode === 'form' && !showGuestName && (
-                <DropdownMenuItem onClick={() => setGuestNameChoice('open')}>
-                  {t('addContributor')}
-                </DropdownMenuItem>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

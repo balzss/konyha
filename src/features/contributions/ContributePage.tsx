@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TotalTimeDialog } from '@/features/recipes/components/TotalTimeDialog'
+import { YieldDialog } from '@/features/recipes/components/YieldDialog'
 import { useConfig } from '@/hooks/use-config'
 import { useOwnerProfile } from '@/hooks/use-owner-profile'
 import { usePageOwner } from '@/hooks/use-page-owner'
@@ -142,22 +144,19 @@ export default function ContributePage() {
     )
   }
 
-  const fieldClass = 'flex flex-col gap-1'
-  const labelClass = 'text-sm text-muted-foreground'
+  const fieldClass = 'grid w-full items-center gap-2'
 
   return (
     <PageShell owner={handle} sidebarPath="/contribute">
-      <PageLayout title={t('title')} variant="list">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 text-left">
+      <PageLayout title={t('title')} variant="list" className="pb-8">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-left">
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
             <HandHeart className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>{t('description', { name })}</span>
           </p>
 
           <div className={fieldClass}>
-            <Label htmlFor="contribute-name" className={labelClass}>
-              {t('yourName')}
-            </Label>
+            <Label htmlFor="contribute-name">{t('yourName')}</Label>
             <Input
               id="contribute-name"
               autoComplete="name"
@@ -169,9 +168,7 @@ export default function ContributePage() {
           </div>
 
           <div className={fieldClass}>
-            <Label htmlFor="contribute-title" className={labelClass}>
-              {tForm('recipeTitle')}
-            </Label>
+            <Label htmlFor="contribute-title">{tForm('recipeTitle')}</Label>
             <Input
               id="contribute-title"
               maxLength={CONTRIBUTION_LIMITS.titleLength}
@@ -197,6 +194,11 @@ export default function ContributePage() {
             multiLine
           />
 
+          <div className="mb-3 flex gap-2">
+            <YieldDialog yieldValue={yieldText} onYieldValueChange={setYieldText} />
+            <TotalTimeDialog totalTimeValue={totalTime} onTotalTimeValueChange={setTotalTime} />
+          </div>
+
           <SortableList
             label={notes.length > 0 ? tForm('notes') : undefined}
             addItemLabel={tForm('addNote')}
@@ -205,33 +207,6 @@ export default function ContributePage() {
             onItemsChange={setNotes}
             multiLine
           />
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className={fieldClass}>
-              <Label htmlFor="contribute-time" className={labelClass}>
-                {t('totalTime')}
-              </Label>
-              <Input
-                id="contribute-time"
-                placeholder={t('totalTimeExample')}
-                maxLength={CONTRIBUTION_LIMITS.timeLength}
-                value={totalTime}
-                onChange={(event) => setTotalTime(event.target.value)}
-              />
-            </div>
-            <div className={fieldClass}>
-              <Label htmlFor="contribute-yield" className={labelClass}>
-                {t('yield')}
-              </Label>
-              <Input
-                id="contribute-yield"
-                placeholder={t('yieldExample')}
-                maxLength={CONTRIBUTION_LIMITS.yieldLength}
-                value={yieldText}
-                onChange={(event) => setYieldText(event.target.value)}
-              />
-            </div>
-          </div>
 
           <div className="flex items-start justify-between gap-3">
             <div className={fieldClass}>
@@ -265,7 +240,7 @@ export default function ContributePage() {
 
           {siteKey && <CaptchaWidget siteKey={siteKey} onToken={setToken} resetKey={resetKey} />}
 
-          <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+          <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <p>{t('nameNotice')}</p>
             <p>{t('reviewNotice', { name })}</p>
             {siteKey && (
