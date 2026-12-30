@@ -30,6 +30,12 @@ jobs:
         run: npm run test:ci
       - name: Build
         run: npm run build
+      - name: Build the client mode
+        run: |
+          npm run build:client
+          test -f dist-client/index.html
+          # Static hosting shares an origin, so the build must not register a service worker
+          test ! -e dist-client/sw.js
 
   docker:
     runs-on: ubuntu-latest
