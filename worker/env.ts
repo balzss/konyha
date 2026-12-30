@@ -35,6 +35,12 @@ export type Env = {
   TURNSTILE_SECRET?: string
   /** Cloudflare Turnstile site key, public. The frontend reads it from `/api/config`. */
   TURNSTILE_SITE_KEY?: string
+  /**
+   * Every request acts as the admin with this identity, with no credentials. Only the in-browser
+   * build sets it, where the one person at the keyboard owns the data. No server or Worker config
+   * reads it from a setting, and it should stay that way.
+   */
+  FIXED_IDENTITY?: string
   /** Local development only. Set in .dev.vars, never in wrangler.jsonc. */
   DEV_AUTH_BYPASS?: string
 }

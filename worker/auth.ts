@@ -92,6 +92,9 @@ async function verifiedIdentity(env: Env, req: Request): Promise<string | null> 
  * signing up with a link, never by a request alone.
  */
 export async function getUser(env: Env, req: Request): Promise<User | null> {
+  if (env.FIXED_IDENTITY) {
+    return findOrCreateUser(env.DB, normalizeIdentity(env.FIXED_IDENTITY), true)
+  }
   if (env.AUTH_MODE === 'local' && env.DEV_AUTH_BYPASS !== 'true') {
     const token = readCookie(req, SESSION_COOKIE)
     return token ? getSessionUser(env.DB, await hashToken(token)) : null
