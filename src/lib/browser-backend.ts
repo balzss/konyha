@@ -19,7 +19,12 @@ async function start() {
   // Asks the browser not to clear the data when space runs low. It may decline, and Settings says so.
   void navigator.storage?.persist?.()
   const sql = await initSqlJs({ locateFile: () => wasmUrl })
-  return createLocalBackend(sql, storage)
+  // The flag is checked inline, so the other builds leave the sample recipe out
+  const seed =
+    import.meta.env.VITE_SAMPLE_RECIPE === 'true'
+      ? (await import('./sample-recipe')).seedSampleRecipe
+      : undefined
+  return createLocalBackend(sql, storage, { seed })
 }
 
 /** The in-browser backend, started on first use. Rejects with BackendLockedError when another tab has it. */

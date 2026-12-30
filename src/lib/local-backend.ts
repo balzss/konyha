@@ -21,6 +21,11 @@ export interface LocalBackend {
   flush(): Promise<void>
 }
 
+export interface BackendOptions {
+  /** Runs once, on a brand-new database, to put starting data in it through the backend's own requests. */
+  seed?: (request: LocalBackend['request']) => Promise<void>
+}
+
 const SAVE_DELAY_MS = 500
 
 /**
@@ -30,9 +35,11 @@ const SAVE_DELAY_MS = 500
  */
 export async function createLocalBackend(
   sql: SqlJsStatic,
-  storage: BackendStorage
+  storage: BackendStorage,
+  { seed }: BackendOptions = {}
 ): Promise<LocalBackend> {
-  const database = openSqlJs(sql, await storage.load())
+  const stored = await storage.load()
+  const database = openSqlJs(sql, stored)
   // A stored database from an earlier version of the app catches up here
   const applied = migrateSqlJs(database, bundledMigrations)
   if (applied.length) await storage.save(database.export())
@@ -70,5 +77,20 @@ export async function createLocalBackend(
   }
   const app = new Hono<{ Bindings: Env }>().route('/api', api)
 
-  return { request: (path, init) => Promise.resolve(app.request(path, init, env)), flush }
+  const backend: LocalBackend = {
+    request: (path, init) => Promise.resolve(app.request(path, init, env)),
+    flush,
+  }
+
+  // Only a database that was never saved gets seeded, so what a visitor deletes stays deleted
+  if (!stored && seed) {
+    try {
+      await seed(backend.request)
+      await flush()
+    } catch (error) {
+      // The starting data is a nicety, so a failure must not keep the app from opening
+      console.error('Could not add the starting data:', error)
+    }
+  }
+  return backend
 }

@@ -3,6 +3,7 @@ import initSqlJs, { type SqlJsStatic } from 'sql.js'
 import { migrateSqlJs, openSqlJs } from '@shared/sqljs-db'
 import { createLocalBackend, type BackendStorage } from '../local-backend'
 import { bundledMigrations } from '../sqljs-migrations'
+import { seedSampleRecipe } from '../sample-recipe'
 
 let SQL: SqlJsStatic
 
@@ -89,5 +90,61 @@ describe('local backend', () => {
     const migrated = openSqlJs(SQL, files.file())
     const recorded = migrated.exec('SELECT name FROM d1_migrations ORDER BY name')[0].values
     expect(recorded.map(([name]) => name)).toEqual(names)
+  })
+})
+
+describe('seeding', () => {
+  it('seeds a new database once, and never one that was saved before', async () => {
+    const seed = vi.fn(async () => {})
+    const files = memoryStorage()
+    await createLocalBackend(SQL, files.storage, { seed })
+    expect(seed).toHaveBeenCalledTimes(1)
+
+    await createLocalBackend(SQL, memoryStorage(files.file()).storage, { seed })
+    expect(seed).toHaveBeenCalledTimes(1)
+  })
+
+  it('saves the seeded data right away', async () => {
+    const files = memoryStorage()
+    await createLocalBackend(SQL, files.storage, {
+      seed: async (request) => void (await createRecipe(request)),
+    })
+    const reopened = await createLocalBackend(SQL, memoryStorage(files.file()).storage)
+    const recipes = (await json(await reopened.request('/api/recipes'))) as unknown[]
+    expect(recipes).toHaveLength(1)
+  })
+
+  it('still opens when the seed fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const backend = await createLocalBackend(SQL, memoryStorage().storage, {
+      seed: async () => {
+        throw new Error('no')
+      },
+    })
+    expect((await backend.request('/api/session')).status).toBe(200)
+    error.mockRestore()
+  })
+})
+
+describe('sample recipe', () => {
+  it('is one ready recipe with groups, steps, a note and two tags', async () => {
+    const backend = await createLocalBackend(SQL, memoryStorage().storage, {
+      seed: seedSampleRecipe,
+    })
+    const recipes = (await json(await backend.request('/api/recipes'))) as {
+      title: string
+      status: string
+      tags: unknown[]
+      notes: string[]
+      instructions: string[]
+      ingredients: { label: string }[]
+    }[]
+    expect(recipes).toHaveLength(1)
+    const [recipe] = recipes
+    expect(recipe.status).toBe('ready_private')
+    expect(recipe.tags).toHaveLength(2)
+    expect(recipe.ingredients.map((group) => group.label)).toEqual(['Soup', 'To serve'])
+    expect(recipe.instructions.length).toBeGreaterThan(2)
+    expect(recipe.notes).toHaveLength(1)
   })
 })
