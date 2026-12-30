@@ -1,26 +1,26 @@
 import initSqlJs from 'sql.js/dist/sql-wasm-browser.js'
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url'
 import { createStore, get, set } from 'idb-keyval'
+import { acquireBackendLock, backendName, BackendLockedError } from './backend-lock'
 import { createLocalBackend, type BackendStorage } from './local-backend'
 
 const FILE_KEY = 'database'
 
-/**
- * Sites on one origin share IndexedDB, so the database name carries the path the app is served
- * from. A different project on the same host then can't read or overwrite it. The build's base is
- * relative, so the path comes from the page.
- */
-const store = createStore(
-  `konyha-client:${new URL(import.meta.env.BASE_URL, location.href).pathname}`,
-  'files'
-)
+const name = backendName()
+const store = createStore(name, 'files')
 
 const storage: BackendStorage = {
   load: () => get<Uint8Array>(FILE_KEY, store),
   save: (bytes) => set(FILE_KEY, bytes, store),
 }
 
-/** The in-browser backend, started on first use. */
-export const backend = initSqlJs({ locateFile: () => wasmUrl }).then((sql) =>
-  createLocalBackend(sql, storage)
-)
+async function start() {
+  if (!(await acquireBackendLock(name))) throw new BackendLockedError()
+  // Asks the browser not to clear the data when space runs low. It may decline, and Settings says so.
+  void navigator.storage?.persist?.()
+  const sql = await initSqlJs({ locateFile: () => wasmUrl })
+  return createLocalBackend(sql, storage)
+}
+
+/** The in-browser backend, started on first use. Rejects with BackendLockedError when another tab has it. */
+export const backend = start()

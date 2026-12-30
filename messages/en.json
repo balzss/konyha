@@ -453,6 +453,13 @@
     "description": "The page you are looking for does not exist.",
     "home": "Back to recipes"
   },
+  "ClientMode": {
+    "lockedTitle": "Konyha is open in another tab",
+    "lockedBody": "Your recipes are saved in this browser, and only one tab can change them at a time. Close the other tab, then try again.",
+    "failedTitle": "Couldn't open your recipes",
+    "failedBody": "Your browser blocked or couldn't load the storage this app needs: {message}",
+    "tryAgain": "Try again"
+  },
   "ErrorPage": {
     "title": "Something went wrong",
     "retry": "Reload"

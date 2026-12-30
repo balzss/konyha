@@ -12,6 +12,7 @@ import { NavigationGuardProvider } from './NavigationGuardProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { I18nProvider } from './I18nProvider'
 import { CACHE_KEY } from './persisted-cache'
+import { ClientModeGate } from './ClientModeGate'
 import { SessionProvider } from './SessionProvider'
 
 const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 7
@@ -65,20 +66,22 @@ export default function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider>
         <QueryProvider>
           <I18nProvider>
-            <SessionProvider>
-              <ConfirmDialogProvider>
-                <NavigationGuardProvider>
-                  <MotionConfig reducedMotion="user">
-                    <SidebarProvider>{children}</SidebarProvider>
-                  </MotionConfig>
-                  <Toaster
-                    toastOptions={{ style: { padding: '0.5rem 1rem' } }}
-                    // Keep toasts above the bottom nav (4rem, 1px border, safe area) on phones.
-                    mobileOffset={{ bottom: 'calc(5rem + 1px + env(safe-area-inset-bottom))' }}
-                  />
-                </NavigationGuardProvider>
-              </ConfirmDialogProvider>
-            </SessionProvider>
+            <ClientModeGate>
+              <SessionProvider>
+                <ConfirmDialogProvider>
+                  <NavigationGuardProvider>
+                    <MotionConfig reducedMotion="user">
+                      <SidebarProvider>{children}</SidebarProvider>
+                    </MotionConfig>
+                    <Toaster
+                      toastOptions={{ style: { padding: '0.5rem 1rem' } }}
+                      // Keep toasts above the bottom nav (4rem, 1px border, safe area) on phones.
+                      mobileOffset={{ bottom: 'calc(5rem + 1px + env(safe-area-inset-bottom))' }}
+                    />
+                  </NavigationGuardProvider>
+                </ConfirmDialogProvider>
+              </SessionProvider>
+            </ClientModeGate>
           </I18nProvider>
         </QueryProvider>
       </ThemeProvider>

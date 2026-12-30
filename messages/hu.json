@@ -453,6 +453,13 @@
     "description": "A keresett oldal nem létezik.",
     "home": "Vissza a receptekhez"
   },
+  "ClientMode": {
+    "lockedTitle": "A Konyha egy másik lapon is meg van nyitva",
+    "lockedBody": "A receptek ebben a böngészőben vannak elmentve, és egyszerre csak egy lap módosíthatja őket. Zárd be a másik lapot, aztán próbáld újra.",
+    "failedTitle": "Nem sikerült megnyitni a recepteket",
+    "failedBody": "A böngésző letiltotta vagy nem tudta betölteni az alkalmazás tárhelyét: {message}",
+    "tryAgain": "Újra"
+  },
   "ErrorPage": {
     "title": "Valami hiba történt",
     "retry": "Újratöltés"
