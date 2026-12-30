@@ -36,6 +36,15 @@ export function ContributionCard({
     <Card className="flex flex-col gap-3 p-3 sm:p-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold break-words">{title}</h2>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
+          {keepPrivate && (
+            <p className="flex items-center gap-1 text-muted-foreground">
+              <Lock className="size-4" aria-hidden />
+              {t('keepPrivate')}
+            </p>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {contribution.yield && (
             <div className="flex items-center gap-1">
@@ -47,14 +56,7 @@ export function ContributionCard({
               <Timer size="1rem" aria-hidden /> {timeLabel}
             </div>
           )}
-          <RecipeGuestBadge guestName={guestName} />
         </div>
-        {keepPrivate && (
-          <p className="flex items-center gap-1 text-sm text-muted-foreground">
-            <Lock className="size-4" aria-hidden />
-            {t('keepPrivate')}
-          </p>
-        )}
       </div>
 
       <section className="flex flex-col gap-2">
