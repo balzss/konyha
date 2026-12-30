@@ -14,7 +14,7 @@
     "ideas": "Ötletek",
     "knowledge": "Tudástár",
     "contribute": "Recept ajánlása",
-    "contributions": "Ajánlott receptek"
+    "contributions": "Vendégreceptek"
   },
   "TagActions": {
     "renameTag": "Címke átnevezése",
@@ -87,16 +87,16 @@
     "feature_knowledgeDescription": "Privát jegyzetek a nem recept jellegű főzési tudnivalókról, például rizsarányokról vagy pihentetési időkről. Kereshető.",
     "feature_archive": "Archívum",
     "feature_archiveDescription": "Tegyél félre recepteket törlés nélkül. Az archivált receptek nem szerepelnek a listáidban, és az Archívum oldalról hozhatod vissza őket.",
-    "feature_contributions": "Ajánlott receptek",
-    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet ajánljanak neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed az Ajánlott receptek között.",
+    "feature_contributions": "Vendégreceptek",
+    "feature_contributionsDescription": "Engedd, hogy a látogatók receptet ajánljanak neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed a Vendégreceptek között.",
     "featuresSaveFailed": "Nem sikerült menteni a módosítást.",
     "featureWhenOff": "Kikapcsolva: {effect}",
     "feature_shoppingListOff": "a Bevásárlás oldal és a receptek bevásárlólistához adás gombja el van rejtve.",
     "feature_ideasOff": "az Ötletek oldal el van rejtve.",
     "feature_knowledgeOff": "a Tudástár oldal el van rejtve.",
     "feature_archiveOff": "a receptek az Archiválás helyett Törlést kínálnak, az archiváltak pedig nem érhetők el, amíg vissza nem kapcsolod.",
-    "feature_contributionsNote": "Az ajánló neve megjelenik a közzétett recept mellett. Törölheted a nevet, vagy törölheted a receptet.",
-    "feature_contributionsOff": "az űrlap bezárul, az Ajánlott receptek oldal el van rejtve. A már várakozó ajánlások megmaradnak."
+    "feature_contributionsNote": "A vendég neve megjelenik a közzétett recept mellett. Törölheted a nevet, vagy törölheted a receptet.",
+    "feature_contributionsOff": "az űrlap bezárul, a Vendégreceptek oldal el van rejtve. A már várakozó ajánlások megmaradnak."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -161,7 +161,7 @@
     "keepDraftDescription": "Ez a recept még nincs mentve. Megtartod vázlatként ezen az eszközön, hogy később folytathasd?",
     "keepDraft": "Vázlat megtartása",
     "clearRecipe": "Törlés",
-    "addContributor": "Ajánló megadása",
+    "addContributor": "Vendég megadása",
     "resetChanges": "Változtatások visszavonása",
     "back": "Vissza",
     "close": "Bezárás",
@@ -205,7 +205,7 @@
     "status_development": "Vázlat",
     "status_ready_private": "Kész (privát)",
     "status_ready_public": "Kész (nyilvános)",
-    "guestName": "Ajánlotta",
+    "guestName": "Vendég",
     "guestNameHint": "Nem kötelező. Annak a nevét add meg, akitől a receptet kaptad. A név nyilvánosan megjelenik a recept mellett, ezért előbb kérd a beleegyezését."
   },
   "RawView": {
@@ -256,7 +256,7 @@
     "markReady": "Megjelölés késznek",
     "statusChanged": "Recept megjelölve: {status, select, ready_public {kész (nyilvános)} ready_private {kész (privát)} other {vázlat}}",
     "adjustAmounts": "Mennyiségek módosítása",
-    "contributedBy": "Ajánlotta: {name}"
+    "contributedBy": "Vendég: {name}"
   },
   "ScaleDialog": {
     "title": "Mennyiségek módosítása",
@@ -414,7 +414,7 @@
     "status_development": "Vázlat",
     "status_ready_private": "Privát",
     "status_ready_public": "Nyilvános",
-    "status_contributed": "Ajánlott",
+    "status_contributed": "Vendég",
     "searchIgnoresFilters": "A keresés nem veszi figyelembe a szűrőket"
   },
   "ConfirmDialog": {
@@ -532,9 +532,9 @@
     "error_generic": "Nem sikerült elküldeni az ajánlást. Próbáld újra."
   },
   "Contributions": {
-    "title": "Ajánlott receptek",
-    "from": "Ajánlotta: {name}",
-    "keepPrivate": "Az ajánló kérte, hogy ne legyen nyilvános",
+    "title": "Vendégreceptek",
+    "from": "Vendég: {name}",
+    "keepPrivate": "A vendég kérte, hogy ne legyen nyilvános",
     "publish": "Közzététel",
     "saveAsPrivate": "Mentés privátként",
     "openInEditor": "Megnyitás a szerkesztőben",

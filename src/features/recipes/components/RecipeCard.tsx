@@ -66,19 +66,21 @@ export const RecipeCard = memo(function RecipeCard({
             <Highlight text={title} term={highlight} />
           </span>
           <RecipeStatusBadge status={status} variant="icon" className="ml-2" />
-          <RecipeGuestBadge guestName={guestName} className="ml-2" />
         </h3>
       </CardTitle>
-      {totalTimeLabel && (
+      {(totalTimeLabel || guestName) && (
         <CardDescription
           className={cn(
             'flex flex-wrap items-center gap-x-3 gap-y-1 select-none sm:select-text',
             draftDim
           )}
         >
-          <div className="flex gap-1 items-center whitespace-nowrap">
-            <Timer size="1rem" /> {totalTimeLabel}
-          </div>
+          {totalTimeLabel && (
+            <div className="flex gap-1 items-center whitespace-nowrap">
+              <Timer size="1rem" /> {totalTimeLabel}
+            </div>
+          )}
+          <RecipeGuestBadge guestName={guestName} />
         </CardDescription>
       )}
       {contentMatches && contentMatches.length > 0 && (

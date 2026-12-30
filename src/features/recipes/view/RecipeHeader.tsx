@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { Users, Timer } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { RecipeGuestBadge } from '@/features/recipes/components/RecipeGuestBadge'
 import { RecipeStatusBadge } from '@/features/recipes/components/RecipeStatusBadge'
 import { useFormatTotalTime } from '@/features/recipes/hooks/use-format-total-time'
 import { formatAmount, scaleEquation } from '@/features/recipes/lib/scale-quantity'
@@ -56,6 +57,7 @@ export function RecipeHeader({
     <div className="flex flex-col gap-1">
       <h1 ref={titleRef} className="font-bold text-3xl md:text-4xl">
         {recipe.title}
+        <RecipeStatusBadge status={recipe.status} variant="icon" className="ml-3" />
       </h1>
       {showOwner && recipe.owner && !isOwner && (
         <p className="text-muted-foreground">
@@ -65,11 +67,7 @@ export function RecipeHeader({
           </Link>
         </p>
       )}
-      {recipe.guestName && (
-        <p className="text-muted-foreground">{t('contributedBy', { name: recipe.guestName })}</p>
-      )}
       <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
-        <RecipeStatusBadge status={recipe.status} />
         {(recipe.yield || scaled) && (
           <button
             type="button"
@@ -87,6 +85,7 @@ export function RecipeHeader({
             <Timer size="1rem" /> {formatTotalTime(recipe.totalTime)}
           </div>
         )}
+        <RecipeGuestBadge guestName={recipe.guestName} />
       </div>
       <div className="flex gap-3 flex-wrap mt-3">
         {recipe.tags.map(({ id, displayName }) => (

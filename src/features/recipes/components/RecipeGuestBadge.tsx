@@ -1,7 +1,6 @@
 import { useTranslations } from 'use-intl'
-import { UserRound } from 'lucide-react'
+import { ContactRound } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 type RecipeGuestBadgeProps = {
   /** Who contributed the recipe. Nothing shows without a name. */
@@ -9,30 +8,19 @@ type RecipeGuestBadgeProps = {
   className?: string
 }
 
-/** A muted person icon that sits inline after a title, like the status icon. */
+/** A contact icon and the contributor's name, styled like the time badge it sits next to. */
 export function RecipeGuestBadge({ guestName, className }: RecipeGuestBadgeProps) {
   const t = useTranslations('RecipeView')
   if (!guestName) return null
 
-  const label = t('contributedBy', { name: guestName })
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span
-            className={cn(
-              'inline-flex align-middle text-muted-foreground [&_svg]:-mt-0.5',
-              className
-            )}
-          >
-            <UserRound size="1rem" aria-hidden />
-            <span className="sr-only">{label}</span>
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>{label}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <div
+      className={cn('flex min-w-0 items-center gap-1', className)}
+      title={t('contributedBy', { name: guestName })}
+    >
+      <ContactRound size="1rem" className="shrink-0" aria-hidden />
+      <span className="sr-only">{t('contributedBy', { name: '' })}</span>
+      <span className="truncate">{guestName}</span>
+    </div>
   )
 }
