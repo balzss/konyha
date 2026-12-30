@@ -10,6 +10,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:client": "tsc -b && VITE_MODE=client vite build --outDir dist-client --base ./",
+    "build:demo": "VITE_SAMPLE_RECIPE=true npm run build:client",
     "dev:client": "VITE_MODE=client vite",
     "start": "tsx server/index.ts",
     "preview": "vite preview",
