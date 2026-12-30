@@ -63,9 +63,12 @@ export const RecipeCard = memo(function RecipeCard({
       <CardTitle className={cn('leading-snug', onSelect && 'pr-8')}>
         <h3>
           <span className={cn(draftDim)}>
-            <Highlight text={title} term={highlight} />
+            <Highlight
+              text={title}
+              term={highlight}
+              after={<RecipeStatusBadge status={status} variant="icon" className="ml-2" />}
+            />
           </span>
-          <RecipeStatusBadge status={status} variant="icon" className="ml-2" />
         </h3>
       </CardTitle>
       {(totalTimeLabel || guestName) && (

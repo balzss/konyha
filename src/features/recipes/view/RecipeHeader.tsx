@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { Users, Timer } from 'lucide-react'
+import { Highlight } from '@/components/layout/Highlight'
 import { Badge } from '@/components/ui/badge'
 import { RecipeGuestBadge } from '@/features/recipes/components/RecipeGuestBadge'
 import { RecipeStatusBadge } from '@/features/recipes/components/RecipeStatusBadge'
@@ -56,8 +57,10 @@ export function RecipeHeader({
   return (
     <div className="flex flex-col gap-1">
       <h1 ref={titleRef} className="font-bold text-3xl md:text-4xl">
-        {recipe.title}
-        <RecipeStatusBadge status={recipe.status} variant="icon" className="ml-3" />
+        <Highlight
+          text={recipe.title}
+          after={<RecipeStatusBadge status={recipe.status} variant="icon" className="ml-3" />}
+        />
       </h1>
       {showOwner && recipe.owner && !isOwner && (
         <p className="text-muted-foreground">

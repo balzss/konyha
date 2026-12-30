@@ -23,28 +23,24 @@ export function RecipeStatusBadge({ status, variant = 'meta', className }: Recip
 
   if (variant === 'icon') {
     return (
-      <>
-        {/* A word joiner stops the line from breaking before the icon, so it stays with the last word of the title */}
-        {'⁠'}
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className={cn(
-                  'inline-flex align-middle text-muted-foreground [&_svg]:-mt-0.5',
-                  className
-                )}
-              >
-                <Icon size="1rem" aria-hidden />
-                <span className="sr-only">{label}</span>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{label}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span
+              className={cn(
+                'inline-flex align-middle text-muted-foreground [&_svg]:-mt-0.5',
+                className
+              )}
+            >
+              <Icon size="1rem" aria-hidden />
+              <span className="sr-only">{label}</span>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>{label}</p>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     )
   }
 
