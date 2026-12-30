@@ -9,7 +9,6 @@ import { EmptyState } from '@/components/layout/EmptyState'
 import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { TotalTimeDialog } from '@/features/recipes/components/TotalTimeDialog'
@@ -125,6 +124,21 @@ export default function ContributePage() {
     )
   }
 
+  const resetForm = () => {
+    submit.reset()
+    setGuestName('')
+    setTitle('')
+    setIngredients([])
+    setInstructions([])
+    setNotes([])
+    setTotalTime('')
+    setYieldText('')
+    setAllowPublic(false)
+    setWebsite('')
+    setToken(null)
+    setResetKey((key) => key + 1)
+  }
+
   if (submit.isSuccess) {
     return (
       <PageShell owner={handle}>
@@ -134,9 +148,12 @@ export default function ContributePage() {
             title={t('thanksTitle')}
             description={t('thanksDescription', { name })}
             action={
-              <Button asChild variant="outline">
-                <Link to={getUserUrl(handle)}>{t('back')}</Link>
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button onClick={resetForm}>{t('sendAnother')}</Button>
+                <Button asChild variant="outline">
+                  <Link to={getUserUrl(handle)}>{t('back')}</Link>
+                </Button>
+              </div>
             }
           />
         </PageLayout>
@@ -208,21 +225,30 @@ export default function ContributePage() {
             multiLine
           />
 
-          <div className="flex items-start justify-between gap-3">
-            <div className={fieldClass}>
-              <Label htmlFor="contribute-public">{t('allowPublic')}</Label>
-              <p id="contribute-public-hint" className="text-sm text-muted-foreground">
-                {t('allowPublicHint', { name })}
-              </p>
-            </div>
-            <Switch
-              id="contribute-public"
-              aria-describedby="contribute-public-hint"
-              className="mt-1"
-              checked={allowPublic}
-              onCheckedChange={setAllowPublic}
-            />
-          </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">{t('visibilityLabel')}</legend>
+            {[
+              { value: false, label: 'visibilityPrivate', hint: 'visibilityPrivateHint' },
+              { value: true, label: 'visibilityPublic', hint: 'visibilityPublicHint' },
+            ].map((option) => (
+              <label
+                key={option.label}
+                className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring sm:p-4"
+              >
+                <input
+                  type="radio"
+                  name="contribute-visibility"
+                  className="mt-1 size-4 shrink-0 accent-primary"
+                  checked={allowPublic === option.value}
+                  onChange={() => setAllowPublic(option.value)}
+                />
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-medium">{t(option.label, { name })}</span>
+                  <span className="text-sm text-muted-foreground">{t(option.hint, { name })}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
 
           {/* A trap for bots. People never see this field, so only a bot fills it in. */}
           <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -258,6 +284,12 @@ export default function ContributePage() {
             )}
           </div>
 
+          <Button
+            type="submit"
+            disabled={submit.isPending || problem !== null || waitingForCaptcha}
+          >
+            {t('send')}
+          </Button>
           {problem && (guestName || title || ingredients.length > 0) && (
             <p className="text-sm text-muted-foreground">{t(`problem_${problem}`)}</p>
           )}
@@ -266,12 +298,6 @@ export default function ContributePage() {
               {t(`error_${errorKey(submit.error)}`)}
             </p>
           )}
-          <Button
-            type="submit"
-            disabled={submit.isPending || problem !== null || waitingForCaptcha}
-          >
-            {t('send')}
-          </Button>
         </form>
       </PageLayout>
     </PageShell>
