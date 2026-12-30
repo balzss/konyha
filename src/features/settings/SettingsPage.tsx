@@ -15,6 +15,7 @@ import { useConfig } from '@/hooks/use-config'
 import { FeaturesDialog } from './FeaturesDialog'
 import { UsersDialog } from '@/features/admin/UsersDialog'
 import { SignInOutButton } from '@/features/auth/SignInOutButton'
+import { LanguageSelect } from './LanguageSelect'
 import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
 import { useStorageSafety } from './use-storage-safety'
@@ -58,10 +59,17 @@ export default function SettingsPage() {
 
         {signedIn && (
           <>
-            <div className="flex flex-col items-start gap-2 mt-3">
-              <Label>{t('profile')}</Label>
-              <ProfileDialog />
-            </div>
+            {/* One person owns everything in the client build, so the language is the whole profile */}
+            {isClientMode ? (
+              <div className="mt-3">
+                <LanguageSelect />
+              </div>
+            ) : (
+              <div className="flex flex-col items-start gap-2 mt-3">
+                <Label>{t('profile')}</Label>
+                <ProfileDialog />
+              </div>
+            )}
             <div className="flex flex-col items-start gap-2 mt-3">
               <Label>{t('features')}</Label>
               <p className="text-sm text-muted-foreground">{t('featuresIntro')}</p>
@@ -77,22 +85,24 @@ export default function SettingsPage() {
             <div className="flex flex-col items-start gap-2 mt-3">
               <Label>{t('data')}</Label>
 
-              <Button
-                onClick={async () => {
-                  await handleExport()
-                  refresh()
-                }}
-                variant="outline"
-              >
-                <Download />
-                {t('export')}
-              </Button>
-              <Button asChild variant="outline" className="cursor-pointer">
-                <Label htmlFor="import-button">
-                  <FileUp />
-                  {t('import')}
-                </Label>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  onClick={async () => {
+                    await handleExport()
+                    refresh()
+                  }}
+                  variant="outline"
+                >
+                  <Download />
+                  {t('export')}
+                </Button>
+                <Button asChild variant="outline" className="cursor-pointer">
+                  <Label htmlFor="import-button">
+                    <FileUp />
+                    {t('import')}
+                  </Label>
+                </Button>
+              </div>
               <input
                 type="file"
                 id="import-button"
