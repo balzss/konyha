@@ -1,6 +1,6 @@
 # Roadmap
 
-Suggested order: the project site, then the self-hosting item. Client-only mode is built and published as a demo on GitHub Pages, so the site's docs can describe the final architecture.
+Client-only mode and the project site are built. The self-hosting item is next.
 
 ## Client-only mode (done)
 
@@ -29,32 +29,29 @@ CI builds client mode, checks that `dist-client/index.html`, `sw.js` and `manife
 
 Not yet confirmed in a real browser: the unsaved-changes prompt on back navigation when editing an existing recipe, the bulk "mark ready" action and its toast, and the "Last exported" line after an export.
 
-## Project site (landing page, docs and demo on GitHub Pages)
+## Project site (done)
 
-One Pages deployment holds the landing page, the user docs and the demo. They are two builds published as one artifact. `.github/workflows/pages.yml` already publishes the demo at `/demo/` and puts a redirect to it at `/`, which the landing page replaces once `site/` exists. The Pages source must be set to "GitHub Actions" in the repository settings.
+One GitHub Pages deployment holds the landing page, the user docs and the demo. `.github/workflows/pages.yml` builds `site/` and the demo and publishes them as one artifact on every push to `main`. The repository's Pages source has to be "GitHub Actions".
 
 | Path | Content | Built from |
 |---|---|---|
-| `/` | Landing page: hero, feature list, screenshots, links to GitHub and the demo | `site/` |
-| `/docs/...` | Getting started, Docker install, auth modes, static hosting, Cloudflare | `site/` |
-| `/manifesto` | Manifesto (optional) | `site/` |
+| `/` | Landing page: hero, feature cards, links to the demo and the docs | `site/` |
+| `/getting-started/`, `/install/`, `/usage/`, `/reference/` | Which version to run, install guides, usage guides, auth modes, environment variables, privacy | `site/` |
 | `/demo/` | The client-mode app with one sample recipe | the main app, `npm run build:demo` |
 
-**Site.** `site/` is an Astro Starlight project, separate from the app, so marketing and docs routes stay out of `src/` and its layering rules. Starlight gives docs, search, sidebar and dark mode, and the landing page uses its splash template. User docs live in `site/src/content/docs/`. The README deploy section shrinks to a short summary and a link to the docs.
+### How it works
 
-**Demo path.** The client build's base is relative, so it needs no per-repository base. Copy `dist-client/` to `site/dist/demo/`.
+- `site/` is an Astro Starlight project with its own `package.json` and lockfile, separate from the app, so docs routes stay out of `src/` and its layering rules. Starlight gives the sidebar, search, dark mode and the splash landing page.
+- Pages are Markdown in `site/src/content/docs/`. The sidebar is listed in `site/astro.config.mjs`. The base is `/konyha`, so links written by hand start with it.
+- Run `npm run dev` or `npm run build` inside `site/`. The workflow copies `dist-client/` into `site/dist/demo/`, which works from any path because the client build's base is relative.
+- The README keeps the intro, a quick start and the developer sections, and links to the site for everything else.
 
-**Workflow.** A `pages.yml`, separate from `ci.yml`, runs on push to `main` or on release tags:
-1. Build `site/` into `site/dist`.
-2. Run `npm run build:demo`.
-3. Copy `dist-client` into `site/dist/demo`.
-4. Upload with `actions/upload-pages-artifact` and deploy with `actions/deploy-pages`.
+### Left to do
 
-Set the repository's Pages source to "GitHub Actions". The Cloudflare deploy is separate, and this workflow only touches Pages.
-
-**Screenshots.** A Playwright script drives the demo build, imports a small JSON file of synthetic recipes for more variety than the one sample, and writes light and dark PNGs to `site/public/screenshots/`. Commit the output and re-run it on a release, not on every push. The README reuses the same images, plus a link to the live site.
-
-**Open questions.** Starlight or hand-built Astro (Starlight unless the landing page needs a very custom look). Whether the manifesto is part of the first version.
+- Set the Pages source to "GitHub Actions", push, and confirm that `/` and `/demo/` both load.
+- Screenshots: a Playwright script drives the demo build, imports a small JSON file of synthetic recipes, and writes light and dark PNGs to `site/public/screenshots/`. Commit the output and re-run it on a release. The landing page and the README reuse the images.
+- Dependabot for `site/`, monthly and grouped.
+- A manifesto page, if it's wanted.
 
 ## Self-hosting
 
