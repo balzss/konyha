@@ -382,15 +382,15 @@ describe('admin and language', () => {
       asUser(email, '/api/config', { method: 'PATCH', json })
     const features = async (email: string) =>
       (await json<{ features: Record<string, boolean> }>(asUser(email, '/api/config'))).features
-    expect((await patch(BOB, { features: { ideas: false, knowledge: true } })).status).toBe(200)
-    expect((await patch(BOB, { features: { archive: false } })).status).toBe(200)
+    expect((await patch(BOB, { features: { ideas: false, knowledge: false } })).status).toBe(200)
+    expect((await patch(BOB, { features: { archive: true } })).status).toBe(200)
 
-    expect(await features(BOB)).toMatchObject({ ideas: false, knowledge: true, archive: false })
-    expect(await features(CARA)).toMatchObject({ ideas: true, knowledge: false, archive: true })
-    expect(await features(ADMIN)).toMatchObject({ ideas: true, archive: true })
+    expect(await features(BOB)).toMatchObject({ ideas: false, knowledge: false, archive: true })
+    expect(await features(CARA)).toMatchObject({ ideas: true, knowledge: true, archive: false })
+    expect(await features(ADMIN)).toMatchObject({ ideas: true, archive: false })
     expect(
       (await json<{ features: Record<string, boolean> }>(call('/api/config'))).features
-    ).toMatchObject({ ideas: true, knowledge: false })
+    ).toMatchObject({ ideas: true, knowledge: true })
   })
 
   it('keeps language per user', async () => {

@@ -98,8 +98,8 @@ export type Features = Record<FeatureKey, boolean>
 export const DEFAULT_FEATURES: Features = {
   shoppingList: true,
   ideas: true,
-  archive: true,
-  knowledge: false,
+  archive: false,
+  knowledge: true,
   contributions: false,
 }
 

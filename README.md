@@ -6,7 +6,7 @@ You can run it on your own server with Docker, or on Cloudflare.
 
 ## How it works
 
-- **Frontend:** Vite, React and React Router, with Tailwind and shadcn/ui. English and Hungarian via `use-intl`. Installable as a PWA.
+- **Frontend:** Vite, React and React Router, with Tailwind and shadcn/ui. English and Hungarian via `use-intl`. Installable as a PWA, including the in-browser client build.
 - **Backend:** one [Hono](https://hono.dev) app in `worker/`. It serves the API under `/api/*` and the built site. It runs as a Cloudflare Worker, or as a Node server (`server/`) that the Docker image starts.
 - **Data:** SQLite. Cloudflare D1 on Cloudflare, a database file on Docker. Schema in `migrations/`, starter recipes in `db/seed.sql`.
 - **Auth:** built-in accounts, Cloudflare Access, or a reverse proxy that sets a header. The app checks who you are on every write and on the shopping list. Reads are public.
@@ -184,7 +184,7 @@ The contribute form collects one piece of personal data: the name a guest types.
 
 ## Optional features
 
-Everyone chooses their own features under Features on the settings page, so their menus show only what they use. The shopping list, ideas and the archive start on. The knowledge base, a private place for cooking facts that aren't recipes, and contributions, which let visitors send you recipes, start off.
+Everyone chooses their own features under Features on the settings page, so their menus show only what they use. The shopping list, ideas and the knowledge base, a private place for cooking facts that aren't recipes, start on. The archive and contributions, which let visitors send you recipes, start off.
 
 Switching a feature off hides it from the interface and stops its requests. It doesn't delete data, and switching it back on restores everything. The API doesn't change either, with one exception: a user who switches contributions off stops taking submissions, and the ones already waiting stay until it's back on. Export and import carry the data either way. Adding a feature is described in [CLAUDE.md](CLAUDE.md).
 
