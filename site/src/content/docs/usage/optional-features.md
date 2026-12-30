@@ -34,5 +34,5 @@ Submissions wait in your **Contributions** inbox, and nothing is public until yo
 Limits: 5 submissions per hour from one address, and 50 waiting per person. A hidden field and, if you set Turnstile keys, a captcha cut down spam. See the [environment reference](../../reference/environment/). Contributions don't work with `AUTH_MODE=none`.
 
 :::caution[Personal data]
-The form collects a guest's name, which is personal data. Under GDPR, get their OK before you publish it as "Contributed by". Consider a privacy review before you switch this on for a public site.
+The form collects a guest's name, which is personal data. Under GDPR, get their OK before you publish it as "Contributed by". Consider a privacy review before you switch this on for a public site. See [Privacy](../../reference/privacy/).
 :::

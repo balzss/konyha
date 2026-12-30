@@ -33,7 +33,7 @@ export default defineConfig({
         },
         {
           label: 'Reference',
-          items: [{ slug: 'reference/auth-modes' }, { slug: 'reference/environment' }],
+          items: [{ slug: 'reference/auth-modes' }, { slug: 'reference/environment' }, { slug: 'reference/privacy' }],
         },
       ],
     }),
