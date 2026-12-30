@@ -17,6 +17,7 @@ import { UsersDialog } from '@/features/admin/UsersDialog'
 import { SignInOutButton } from '@/features/auth/SignInOutButton'
 import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
+import { useStorageSafety } from './use-storage-safety'
 import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -29,6 +30,7 @@ export default function SettingsPage() {
   const { signedIn, isAdmin } = useSession()
   const { isLoading: configLoading } = useConfig()
   const { handleExport, handleImport } = useImportExport()
+  const { lastExport, persisted, refresh } = useStorageSafety()
 
   return (
     <PageShell
@@ -75,7 +77,13 @@ export default function SettingsPage() {
             <div className="flex flex-col items-start gap-2 mt-3">
               <Label>{t('data')}</Label>
 
-              <Button onClick={handleExport} variant="outline">
+              <Button
+                onClick={async () => {
+                  await handleExport()
+                  refresh()
+                }}
+                variant="outline"
+              >
                 <Download />
                 {t('export')}
               </Button>
@@ -92,6 +100,12 @@ export default function SettingsPage() {
                 onChange={handleImport}
                 accept=".json"
               />
+              {isClientMode && (
+                <div className="flex flex-col gap-1 text-sm text-muted-foreground">
+                  <p>{lastExport ? t('lastExported', { date: lastExport }) : t('neverExported')}</p>
+                  {persisted === false && <p>{t('notPersisted')}</p>}
+                </div>
+              )}
             </div>
           </>
         )}

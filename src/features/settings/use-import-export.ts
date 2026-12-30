@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import type { DatabaseSchema } from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
+import { markExported } from '@/lib/last-export'
 
 type UseImportExportOptions = {
   onConfigImported?: (config: DatabaseSchema['userConfig']) => void
@@ -27,6 +28,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
 
       a.click()
       URL.revokeObjectURL(url)
+      markExported()
     } catch (error) {
       console.error('Failed to export data:', error)
       myToast({
