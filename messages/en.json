@@ -34,7 +34,9 @@
     "findOrCreateTag": "Find or create tag",
     "noTagFound": "No tag found.",
     "createTagOption": "Create tag \"{name}\"",
-    "removeFromRecipe": "Remove tag"
+    "removeFromRecipe": "Remove tag",
+    "addTag": "Add tag",
+    "filterTags": "Tags in the filter"
   },
   "SettingsPage": {
     "profileEdit": "Edit profile",
@@ -131,8 +133,6 @@
     "archive": "Archive",
     "archivedItems": "{count, plural, one {# item archived} other {# items archived}}",
     "undo": "Undo",
-    "filter": "Filter",
-    "selectTag": "Select tag",
     "emptyTitle": "No recipes yet",
     "emptyDescription": "Start by adding your first recipe.",
     "emptyCta": "Add recipe",
@@ -408,10 +408,7 @@
   },
   "RecipeFilters": {
     "show": "Show",
-    "tags": "Tags",
     "moreFilters": "More filters",
-    "clearFilters": "Clear filters",
-    "shownOf": "{shown} of {total} {total, plural, one {recipe} other {recipes}}",
     "statusAll": "All",
     "status_ready": "Ready",
     "status_development": "Drafts",

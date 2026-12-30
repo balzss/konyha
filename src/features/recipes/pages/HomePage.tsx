@@ -257,7 +257,6 @@ export default function HomePage() {
         showTags={Boolean(tagParam)}
         onTagChange={handleTagFilterChange}
         searching={searching}
-        shownCount={filteredRecipes.length}
         layout={layout}
       />
       <OwnerHeading />

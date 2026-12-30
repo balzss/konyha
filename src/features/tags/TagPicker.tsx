@@ -36,8 +36,8 @@ type TagPickerProps = {
   allowCreate: boolean
   /** Render as a full-width ghost row like the add buttons in the recipe form. */
   fullWidth?: boolean
-  /** A shorter button, to sit level with the controls of a filter row. */
-  compact?: boolean
+  /** A button to open the picker with, in place of the default one. It must take a ref and forward props. */
+  trigger?: React.ReactElement
 }
 
 const matchesSearch = (value: string, search: string) =>
@@ -50,7 +50,7 @@ export function TagPicker({
   dialogTitle,
   allowCreate,
   fullWidth = false,
-  compact = false,
+  trigger: customTrigger,
 }: TagPickerProps) {
   const t = useTranslations('TagActions')
   const isMobile = useIsMobile()
@@ -102,29 +102,25 @@ export function TagPicker({
     }
   }
 
-  const trigger = fullWidth ? (
-    <Button
-      type="button"
-      variant="ghost"
-      role="combobox"
-      aria-expanded={open}
-      className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
-    >
-      <Plus size={16} style={{ marginRight: '1px' }} />
-      {buttonLabel}
-    </Button>
-  ) : (
-    <Button
-      type="button"
-      variant="outline"
-      size={compact ? 'sm' : 'default'}
-      role="combobox"
-      aria-expanded={open}
-    >
-      <TagIcon />
-      {buttonLabel}
-    </Button>
-  )
+  const trigger =
+    customTrigger ??
+    (fullWidth ? (
+      <Button
+        type="button"
+        variant="ghost"
+        role="combobox"
+        aria-expanded={open}
+        className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
+      >
+        <Plus size={16} style={{ marginRight: '1px' }} />
+        {buttonLabel}
+      </Button>
+    ) : (
+      <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
+        <TagIcon />
+        {buttonLabel}
+      </Button>
+    ))
 
   const matchGroup = available.length > 0 && (
     <CommandGroup>

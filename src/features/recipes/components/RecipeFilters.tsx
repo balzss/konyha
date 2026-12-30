@@ -1,8 +1,6 @@
 import { useTranslations } from 'use-intl'
 import { MoreHorizontal } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,7 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { IconButton } from '@/components/inputs/IconButton'
-import { TagEditor } from '@/features/tags/TagEditor'
+import { TagFilterChips } from '@/features/tags/TagFilterChips'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { usePageOwner } from '@/hooks/use-page-owner'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
@@ -39,7 +37,7 @@ const STATUS_LABEL_KEYS = {
 } as const satisfies Record<StatusFilter, string>
 
 const STATUS_ITEM_CLASS =
-  'h-auto min-h-8 shrink-0 whitespace-nowrap border px-3 py-1 leading-tight text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-accent/50 data-[state=on]:text-foreground data-[state=on]:hover:bg-accent/50'
+  'h-7 shrink-0 whitespace-nowrap rounded-md border-0 px-3 py-0 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm data-[state=on]:hover:bg-background'
 
 type RecipeFiltersProps = {
   tags: Tag[]
@@ -47,8 +45,6 @@ type RecipeFiltersProps = {
   showTags: boolean
   onTagChange: (tags: Tag[]) => void
   searching: boolean
-  /** How many recipes the list shows with the filters applied. */
-  shownCount: number
   layout: 'list' | 'grid'
 }
 
@@ -58,11 +54,9 @@ export function RecipeFilters({
   showTags,
   onTagChange,
   searching,
-  shownCount,
   layout,
 }: RecipeFiltersProps) {
   const t = useTranslations('RecipeFilters')
-  const tHome = useTranslations('HomePage')
   const { status, update } = useViewPreferences()
   const { isOwn } = usePageOwner()
   const { recipes } = useRecipes({ archived: false })
@@ -81,23 +75,29 @@ export function RecipeFilters({
     ? [...MAIN_STATUS_FILTERS, status]
     : MAIN_STATUS_FILTERS
 
-  const clearFilters = () => {
-    update({ status: 'all' })
-    onTagChange([])
-  }
-
   const dim = searching && 'opacity-60 transition-opacity'
+  // A search looks through every recipe, so it says so while filters are set
+  const searchNote = searching && active && (
+    <span className="ml-auto shrink-0 text-sm text-muted-foreground">
+      {t('searchIgnoresFilters')}
+    </span>
+  )
 
   return (
-    <div className={cn('m-auto w-full p-3 pb-0', layout === 'list' ? 'max-w-2xl' : 'max-w-7xl')}>
-      <Card className="flex flex-wrap items-center gap-2 p-2">
-        {isOwn && (
-          <div className={cn('flex min-w-0 max-w-full items-center gap-2', dim)}>
+    <div
+      className={cn(
+        'm-auto flex w-full flex-col p-3 pb-0',
+        layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'
+      )}
+    >
+      {isOwn && (
+        <div className="flex items-center gap-2">
+          <div className={cn('flex min-w-0 items-center gap-1', dim)}>
             <ToggleGroup
               type="single"
               size="sm"
               aria-label={t('show')}
-              className="min-w-0 justify-start gap-2 overflow-x-auto"
+              className="min-w-0 justify-start gap-0 overflow-x-auto rounded-lg bg-muted p-1"
               value={status}
               onValueChange={(newStatus: StatusFilter | '') => {
                 // Pressing the selected item again clears an extra filter and does nothing on the row
@@ -141,47 +141,26 @@ export function RecipeFilters({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+          {searchNote}
+        </div>
+      )}
+      <AnimatePresence initial={false}>
+        {showTags && (
+          <motion.div
+            key="tags"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="overflow-hidden"
+          >
+            <div className={cn('flex items-center gap-2', isOwn && 'pt-3', dim)}>
+              <TagFilterChips tags={tags} onTagChange={onTagChange} className="min-w-0 flex-1" />
+              {!isOwn && searchNote}
+            </div>
+          </motion.div>
         )}
-        <AnimatePresence initial={false}>
-          {showTags && (
-            <motion.div
-              key="tags"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
-              className={cn('min-w-0 flex-1 basis-56', dim)}
-            >
-              <TagEditor
-                compact
-                label={t('tags')}
-                buttonLabel={tHome('selectTag')}
-                tags={tags}
-                onTagChange={onTagChange}
-              />
-            </motion.div>
-          )}
-          {active && (
-            <motion.div
-              key="summary"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="ml-auto flex shrink-0 items-center gap-1 text-sm text-muted-foreground"
-            >
-              <span>
-                {searching
-                  ? t('searchIgnoresFilters')
-                  : t('shownOf', { shown: shownCount, total: counts.all })}
-              </span>
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
-                {t('clearFilters')}
-              </Button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </Card>
+      </AnimatePresence>
     </div>
   )
 }

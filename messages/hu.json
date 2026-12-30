@@ -34,7 +34,9 @@
     "findOrCreateTag": "Címke keresése vagy létrehozása",
     "noTagFound": "Nincs ilyen címke.",
     "createTagOption": "Címke létrehozása: \"{name}\"",
-    "removeFromRecipe": "Címke eltávolítása"
+    "removeFromRecipe": "Címke eltávolítása",
+    "addTag": "Címke hozzáadása",
+    "filterTags": "A szűrő címkéi"
   },
   "SettingsPage": {
     "profileEdit": "Profil szerkesztése",
@@ -131,8 +133,6 @@
     "archive": "Archiválás",
     "archivedItems": "{count, plural, one {# recept archiválva} other {# receptek archiválva}}",
     "undo": "Visszavonás",
-    "filter": "Szűrő",
-    "selectTag": "Címke kiválasztása",
     "emptyTitle": "Még nincsenek receptek",
     "emptyDescription": "Kezdd az első recept hozzáadásával.",
     "emptyCta": "Új recept",
@@ -408,10 +408,7 @@
   },
   "RecipeFilters": {
     "show": "Mutat",
-    "tags": "Címkék",
     "moreFilters": "További szűrők",
-    "clearFilters": "Szűrők törlése",
-    "shownOf": "{shown} / {total} recept",
     "statusAll": "Mind",
     "status_ready": "Kész",
     "status_development": "Vázlat",
