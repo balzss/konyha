@@ -23,7 +23,7 @@ Suggested order: the project site, then the self-hosting item. Client-only mode 
 
 ### Guards
 
-CI builds client mode, checks `dist-client/index.html` exists and that no `sw.js` is emitted. The shared worker suites also run against `sql.js` (the `worker-sqljs` Vitest project), so the browser database can't drift from the server one.
+CI builds client mode, checks that `dist-client/index.html`, `sw.js` and `manifest.webmanifest` exist. The shared worker suites also run against `sql.js` (the `worker-sqljs` Vitest project), so the browser database can't drift from the server one.
 
 ### Left to check
 
