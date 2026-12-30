@@ -43,7 +43,7 @@ Set these as environment variables, in `docker-compose.yml` or a `.env` file. [.
 | `TEAM_DOMAIN` | unset | Your Access team domain, `<team>.cloudflareaccess.com`. Required for `cloudflare-access`. |
 | `POLICY_AUD` | unset | The Access application's audience tag. Required for `cloudflare-access`. |
 | `TRUSTED_HEADER` | `Remote-User` | `trusted-header` mode: the request header that carries the signed-in email. |
-| `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address, such as `X-Forwarded-For`. Login and guest contribution limits count attempts by address, and without this they use the socket address, which behind a proxy is the proxy's. |
+| `TRUSTED_PROXY_HEADER` | unset | The header your reverse proxy sets to the visitor's address: `X-Forwarded-For` for Caddy, nginx and most proxies, `CF-Connecting-IP` behind Cloudflare. Login and guest contribution limits count attempts by address. Without this they use the socket address, which behind a proxy is the proxy's, so every visitor shares one limit. Name only a header the proxy sets itself and overwrites on every request, or visitors can send their own address and skip the limits. See [Reverse proxy and TLS](#reverse-proxy-and-tls). |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | unset | Cloudflare Turnstile keys. Set both to add a captcha to the form guests use to contribute a recipe. Without them the form relies on a honeypot field and a per-address rate limit. |
 | `ADMIN_IDENTITY` | unset | The admin's email, the one you sign in with. Required for `local`. Their first sign-in claims the recipes that exist before users do, and only they change the site name. |
 
@@ -62,6 +62,8 @@ Whoever can write to the site is decided by this setting and by whatever sits in
 
 Put a proxy in front for HTTPS. The server speaks plain HTTP, so tell it its public address with `PUBLIC_URL`. Without it the server sees `http://` while the browser sends an `https://` origin, so every edit is rejected and the link previews carry `http` links. The proxy has to pass the `Host` header through. Caddy does by default.
 
+Set `TRUSTED_PROXY_HEADER` too, so the login and contribution limits count each visitor's address instead of the proxy's. The server reads the first address in the header. That's safe only when the proxy replaces any value a visitor sends, as Caddy's `reverse_proxy` does for `X-Forwarded-For`. With nginx, use `proxy_set_header X-Forwarded-For $remote_addr;`, not `$proxy_add_x_forwarded_for`, which appends to the visitor's own value.
+
 A compose file with [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy), which gets certificates by itself:
 
 ```yaml
@@ -70,6 +72,7 @@ services:
     build: .
     environment:
       PUBLIC_URL: https://recipes.example.com
+      TRUSTED_PROXY_HEADER: X-Forwarded-For
     volumes:
       - konyha-data:/data
     restart: unless-stopped
