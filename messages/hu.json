@@ -162,7 +162,6 @@
     "keepDraft": "Vázlat megtartása",
     "clearRecipe": "Törlés",
     "addContributor": "Vendég megadása",
-    "removeContributor": "Vendég törlése",
     "resetChanges": "Változtatások visszavonása",
     "back": "Vissza",
     "close": "Bezárás",
@@ -207,6 +206,7 @@
     "status_ready_private": "Kész (privát)",
     "status_ready_public": "Kész (nyilvános)",
     "guestName": "Vendég",
+    "removeContributor": "Vendég törlése",
     "guestNameHint": "Nem kötelező. Annak a nevét add meg, akitől a receptet kaptad. A név nyilvánosan megjelenik a recept mellett, ezért előbb kérd a beleegyezését."
   },
   "RawView": {

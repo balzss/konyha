@@ -162,7 +162,6 @@
     "keepDraft": "Keep draft",
     "clearRecipe": "Clear",
     "addContributor": "Add who contributed it",
-    "removeContributor": "Remove contributor",
     "resetChanges": "Reset changes",
     "back": "Back",
     "close": "Close",
@@ -207,6 +206,7 @@
     "status_ready_private": "Ready (private)",
     "status_ready_public": "Ready (public)",
     "guestName": "Contributed by",
+    "removeContributor": "Remove contributor",
     "guestNameHint": "Optional. Credits someone who gave you this recipe. Their name shows publicly next to it, so get their OK first."
   },
   "RawView": {
