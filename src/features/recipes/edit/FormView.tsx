@@ -40,6 +40,10 @@ import {
 import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import type { DraftGetter } from './use-save-action'
 import { useSaveAction, type SaveAction } from './use-save-action'
+import { isClientMode, READY_STATUS } from '@/lib/client-mode'
+
+// Without a server nothing is public, so the client build has drafts and ready recipes only
+const STATUS_OPTIONS = isClientMode ? (['development', READY_STATUS] as const) : RECIPE_STATUSES
 
 type RecipeForm = Omit<Recipe, 'id' | 'tags'> & {
   tags: Tag[]
@@ -310,14 +314,21 @@ export function FormView({
             control={control}
             name="status"
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={isClientMode && field.value !== 'development' ? READY_STATUS : field.value}
+                onValueChange={field.onChange}
+              >
                 <SelectTrigger id="recipe-status" className="w-[180px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {RECIPE_STATUSES.map((status) => (
+                  {STATUS_OPTIONS.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {t(`status_${status}`)}
+                      {t(
+                        isClientMode && status !== 'development'
+                          ? 'status_ready'
+                          : `status_${status}`
+                      )}
                     </SelectItem>
                   ))}
                 </SelectContent>

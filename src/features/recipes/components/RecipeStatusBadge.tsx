@@ -1,6 +1,7 @@
 import { useTranslations } from 'use-intl'
 import { Hammer, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { isClientMode } from '@/lib/client-mode'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { RecipeStatus } from '@shared/types'
 
@@ -11,10 +12,10 @@ type RecipeStatusBadgeProps = {
   className?: string
 }
 
-/** Marks a recipe that is still being worked on or only its owner can see. Public recipes show nothing. */
+/** Marks a recipe that is still being worked on or only its owner can see. Public recipes show nothing, and neither does any ready recipe in the client build, where everything is private. */
 export function RecipeStatusBadge({ status, variant = 'meta', className }: RecipeStatusBadgeProps) {
   const t = useTranslations('RecipeStatus')
-  if (status === 'ready_public') return null
+  if (status === 'ready_public' || (isClientMode && status !== 'development')) return null
 
   const isDevelopment = status === 'development'
   const Icon = isDevelopment ? Hammer : Lock

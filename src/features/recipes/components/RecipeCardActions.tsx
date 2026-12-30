@@ -32,6 +32,7 @@ import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { swallowNextClick } from '@/lib/swallow-next-click'
 import { getErrorMessage } from '@/lib/utils'
+import { READY_STATUS, statusMessageValue } from '@/lib/client-mode'
 import type { Recipe } from '@shared/types'
 
 type RecipeCardActionsProps = {
@@ -111,13 +112,13 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
 
   const handleToggleStatus = () => {
     const previous = status
-    const next = previous === 'development' ? 'ready_public' : 'development'
+    const next = previous === 'development' ? READY_STATUS : 'development'
     updateRecipes.mutate(
       { ids: [id], data: { status: next } },
       {
         onSuccess: () => {
           myToast({
-            message: t('statusChanged', { status: next }),
+            message: t('statusChanged', { status: statusMessageValue(next) }),
             action: {
               label: t('undo'),
               onClick: () =>

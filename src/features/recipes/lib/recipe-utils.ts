@@ -2,6 +2,7 @@
 import { RECIPE_STATUSES, type GroupData, type RecipeStatus } from '@shared/types'
 import { normalizeIngredients } from '@shared/ingredients'
 import { normalizeTotalTime } from '@shared/time'
+import { READY_STATUS } from '@/lib/client-mode'
 
 type ParsedRecipe = {
   title: string
@@ -81,7 +82,7 @@ export function parseSingleRecipe(md: string): ParsedRecipe | null {
             totalTimeValue = normalizeTotalTime(value)
           else if (key === 'status') {
             // Markdown from before the status split says plain "ready"
-            const status = value.toLowerCase() === 'ready' ? 'ready_public' : value.toLowerCase()
+            const status = value.toLowerCase() === 'ready' ? READY_STATUS : value.toLowerCase()
             statusValue = RECIPE_STATUSES.find((s) => s === status) ?? statusValue
           }
         }

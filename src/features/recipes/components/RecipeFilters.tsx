@@ -21,6 +21,7 @@ import {
   type StatusFilter,
 } from '@/lib/view-preferences'
 import { cn } from '@/lib/utils'
+import { isClientMode } from '@/lib/client-mode'
 import type { Tag } from '@shared/types'
 
 // The filters people use day to day sit on the row. The rest are in the menu beside it.
@@ -103,34 +104,37 @@ export function RecipeFilters({
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <span className="shrink-0">
-                  <IconButton
-                    iconSize="normal"
-                    variant="ghost"
-                    className="h-8 w-8"
-                    icon={<MoreHorizontal />}
-                    tooltip={t('moreFilters')}
-                  />
-                </span>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuRadioGroup
-                  value={status}
-                  onValueChange={(newStatus) => update({ status: newStatus as StatusFilter })}
-                >
-                  {EXTRA_STATUS_FILTERS.map((value) => (
-                    <DropdownMenuRadioItem key={value} value={value} className="gap-2">
-                      {t(STATUS_LABEL_KEYS[value])}
-                      <span className="ml-auto pl-4 text-xs tabular-nums opacity-60">
-                        {counts[value]}
-                      </span>
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Without a server nothing is public, so there are no more statuses to filter by */}
+            {!isClientMode && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <span className="shrink-0">
+                    <IconButton
+                      iconSize="normal"
+                      variant="ghost"
+                      className="h-8 w-8"
+                      icon={<MoreHorizontal />}
+                      tooltip={t('moreFilters')}
+                    />
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuRadioGroup
+                    value={status}
+                    onValueChange={(newStatus) => update({ status: newStatus as StatusFilter })}
+                  >
+                    {EXTRA_STATUS_FILTERS.map((value) => (
+                      <DropdownMenuRadioItem key={value} value={value} className="gap-2">
+                        {t(STATUS_LABEL_KEYS[value])}
+                        <span className="ml-auto pl-4 text-xs tabular-nums opacity-60">
+                          {counts[value]}
+                        </span>
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </div>
       )}

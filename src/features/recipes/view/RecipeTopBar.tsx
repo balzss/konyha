@@ -27,6 +27,7 @@ import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useIsRecipeOwner } from '@/features/recipes/hooks/use-is-recipe-owner'
 import { useFeatures } from '@/hooks/use-features'
 import { getRecipeEditUrl } from '@/lib/urls'
+import { READY_STATUS, statusMessageValue } from '@/lib/client-mode'
 import type { Recipe } from '@shared/types'
 
 type RecipeTopBarProps = {
@@ -77,13 +78,13 @@ export function RecipeTopBar({ recipe, titleOffscreen, onBack, onOpenScale }: Re
   const handleToggleStatus = () => {
     const { id, ...data } = recipe
     const previous = data.status
-    const next = previous === 'development' ? 'ready_public' : 'development'
+    const next = previous === 'development' ? READY_STATUS : 'development'
     updateRecipe.mutate(
       { id, data: { ...data, status: next } },
       {
         onSuccess: () => {
           myToast({
-            message: t('statusChanged', { status: next }),
+            message: t('statusChanged', { status: statusMessageValue(next) }),
             action: {
               label: t('undo'),
               onClick: () => updateRecipe.mutate({ id, data: { ...data, status: previous } }),

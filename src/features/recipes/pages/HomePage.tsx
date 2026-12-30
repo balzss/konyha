@@ -35,6 +35,7 @@ import { getUserUrl } from '@/lib/urls'
 import { ApiError } from '@/lib/api'
 import NotFoundPage from '@/app/NotFoundPage'
 import { OwnerHeading } from '@/features/recipes/components/OwnerHeading'
+import { READY_STATUS, statusMessageValue } from '@/lib/client-mode'
 import type { Recipe, RecipeStatus, Tag } from '@shared/types'
 
 export default function HomePage() {
@@ -186,7 +187,12 @@ export default function HomePage() {
       { ids: selection, data: { status } },
       {
         onSuccess: () => {
-          myToast({ message: t('statusChanged', { count: selection.length, status }) })
+          myToast({
+            message: t('statusChanged', {
+              count: selection.length,
+              status: statusMessageValue(status),
+            }),
+          })
           clear()
         },
       }
@@ -227,7 +233,7 @@ export default function HomePage() {
                 {
                   icon: <CircleCheck />,
                   label: t('markReady'),
-                  onClick: () => handleSetStatusSelectedRecipes('ready_public'),
+                  onClick: () => handleSetStatusSelectedRecipes(READY_STATUS),
                 },
                 archiveEnabled
                   ? {
