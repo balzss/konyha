@@ -24,6 +24,7 @@ import { RecipeImagePreview } from './RecipeImagePreview'
 import { recipeToText } from '@shared/recipe-text'
 import type { Recipe } from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
+import { isClientMode } from '@/lib/client-mode'
 
 type ShareDialogProps = {
   trigger: React.ReactNode
@@ -42,6 +43,11 @@ const FORMATS = [
 ] as const
 
 type FormatId = (typeof FORMATS)[number]['id']
+
+// The links need a server, so the client build offers only what it can make itself.
+const OFFERED_FORMATS = isClientMode
+  ? FORMATS.filter((f) => f.id === 'text' || f.id === 'image')
+  : FORMATS
 
 // The share link is always the /r/<id> page; the other links add a suffix to its path.
 function withSuffix(pageUrl: string, suffix: string) {
@@ -63,7 +69,7 @@ export function ShareDialog({ trigger, recipe, recipeUrl: pageUrl }: ShareDialog
   const tRecipe = useTranslations('RecipeView')
   const formatTotalTime = useFormatTotalTime()
   const [open, setOpen] = useState(false)
-  const [format, setFormat] = useState<FormatId>('page')
+  const [format, setFormat] = useState<FormatId>(isClientMode ? 'text' : 'page')
   const [busy, setBusy] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
   // The rendered PNG. Until it is ready the preview shows the card it is rendered from.
@@ -168,7 +174,7 @@ export function ShareDialog({ trigger, recipe, recipeUrl: pageUrl }: ShareDialog
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {FORMATS.map((f) => (
+          {OFFERED_FORMATS.map((f) => (
             <SelectItem key={f.id} value={f.id}>
               {t(`format_${f.id}`)}
             </SelectItem>
