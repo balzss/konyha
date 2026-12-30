@@ -22,6 +22,16 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Usage',
+          items: [
+            { slug: 'usage/recipes' },
+            { slug: 'usage/tags-and-search' },
+            { slug: 'usage/optional-features' },
+            { slug: 'usage/accounts-and-pages' },
+            { slug: 'usage/settings-and-data' },
+          ],
+        },
+        {
           label: 'Reference',
           items: [{ slug: 'reference/auth-modes' }, { slug: 'reference/environment' }],
         },

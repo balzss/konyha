@@ -14,3 +14,5 @@ Pick one of three ways to run Konyha.
 - [Docker](../install/docker/)
 - [Cloudflare](../install/cloudflare/)
 - [Static build](../install/static/)
+
+Once it runs, see [Recipes](../usage/recipes/) for how to use it.
