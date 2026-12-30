@@ -172,6 +172,9 @@ export type KnowledgeEntry = {
 /** Router state on the editor page of a recipe that was just made from an idea. Lets Close undo it. */
 export type FromIdeaState = { fromIdea: { idea: Idea; index: number } }
 
+/** Router state on the new-recipe page when it opens a guest's submission. Saving deletes the submission. */
+export type FromContributionState = { fromContribution: Contribution }
+
 export type DatabaseSchema = {
   recipes: Recipe[]
   tags: Tag[]

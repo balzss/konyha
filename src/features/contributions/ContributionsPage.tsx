@@ -10,8 +10,7 @@ import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { usePageTitle } from '@/hooks/use-page-title'
-import { getRecipeEditUrl } from '@/lib/urls'
-import type { Contribution, RecipeStatus } from '@shared/types'
+import type { Contribution, FromContributionState, RecipeStatus } from '@shared/types'
 import { ContributionCard } from './ContributionCard'
 import {
   useContributions,
@@ -40,15 +39,11 @@ export default function ContributionsPage() {
       }
     )
 
-  // The recipe starts as a draft, then the normal editor opens for the changes before it goes live
-  const handleOpenInEditor = (contribution: Contribution) =>
-    publish.mutate(
-      { id: contribution.id, status: 'development' },
-      {
-        onSuccess: (recipe) => navigate(getRecipeEditUrl(recipe.id), { viewTransition: true }),
-        onError: () => myToast({ message: t('publishFailed') }),
-      }
-    )
+  // The submission stays in the inbox until the editor saves it as a recipe
+  const handleOpenInEditor = (contribution: Contribution) => {
+    const state: FromContributionState = { fromContribution: contribution }
+    navigate('/r/new', { state, viewTransition: true })
+  }
 
   const handleReject = async (contribution: Contribution) => {
     const confirmed = await confirm({

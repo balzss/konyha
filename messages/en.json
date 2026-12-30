@@ -163,6 +163,7 @@
     "keepDraftTitle": "Keep this draft?",
     "keepDraftDescription": "This recipe isn't saved yet. Keep it as a draft on this device so you can continue later?",
     "keepDraft": "Keep draft",
+    "submissionNotRemoved": "The recipe is saved, but its submission is still in the inbox. Reject it there.",
     "clearRecipe": "Clear form",
     "addContributor": "Add who contributed it",
     "resetChanges": "Reset changes",

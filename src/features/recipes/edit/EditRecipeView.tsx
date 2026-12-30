@@ -26,8 +26,10 @@ import { useGoBack } from '@/hooks/use-go-back'
 import { getRecipeViewUrl } from '@/lib/urls'
 import { useIdeaMutations } from '@/features/ideas/use-ideas'
 import { ApiError } from '@/lib/api'
-import type { FromIdeaState, RecipeDraft } from '@shared/types'
+import { useRejectContribution } from '@/features/contributions/use-contributions'
+import type { FromContributionState, FromIdeaState, RecipeDraft } from '@shared/types'
 import { usePageTitle } from '@/hooks/use-page-title'
+import { contributionToDraft } from '@/features/recipes/lib/contribution-draft'
 import {
   clearRecipeDraft,
   flushRecipeDraft,
@@ -64,11 +66,18 @@ type NewRecipeViewProps = {
 
 export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const [formResetTrigger, setFormResetTrigger] = useState<number>(0)
+  const location = useLocation()
+  // Set when the editor was opened from a guest's submission, which stays in the inbox until saved
+  const fromContribution = recipeId
+    ? undefined
+    : (location.state as FromContributionState | null)?.fromContribution
   // What the user entered, handed from one mode to the other when switching
-  // A new recipe starts from the draft left on this device, if there is one
-  const [draft, setDraft] = useState<RecipeDraft | null>(() =>
-    recipeId ? null : loadRecipeDraft()
-  )
+  // A new recipe starts from the submission it was opened for, else from the draft left on this
+  // device, if there is one
+  const [draft, setDraft] = useState<RecipeDraft | null>(() => {
+    if (recipeId) return null
+    return fromContribution ? contributionToDraft(fromContribution) : loadRecipeDraft()
+  })
   const draftGetter = useRef<DraftGetter | null>(null)
   const [saveAction, setSaveAction] = useState<SaveAction | null>(null)
   const { confirm } = useConfirmDialog()
@@ -78,7 +87,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const [mode, setMode] = useState<'form' | 'raw'>('form')
 
   const navigate = useNavigate()
-  const location = useLocation()
+  const rejectContribution = useRejectContribution()
   const { restoreIdea } = useIdeaMutations()
   // Set when this recipe was just made from an idea
   const fromIdea = (location.state as FromIdeaState | null)?.fromIdea
@@ -89,6 +98,8 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const recipeToEdit = recipeId ? recipes[0] : undefined
   usePageTitle(recipeToEdit ? t('editRecipeTitle', { title: recipeToEdit.title }) : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
+  // The device draft belongs to the owner's own new recipe. A submission has the inbox as its source.
+  const keepsDeviceDraft = inNewRecipeMode && !fromContribution
   // The contributor field is opened from the menu, removed from its label row, and shown on its own when there is a name
   const [guestNameChoice, setGuestNameChoice] = useState<'open' | 'removed' | null>(null)
   const showGuestName =
@@ -100,7 +111,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   // by the empty form it is applied to, so nothing empty is stored until it has shown up.
   const awaitingRestore = useRef(draft !== null)
   const handleContentChange = useCallback(() => {
-    if (!inNewRecipeMode) return
+    if (!keepsDeviceDraft) return
     const current = draftGetter.current?.()
     // Markdown that isn't a single recipe yet can't be kept. The last draft stays.
     if (current === undefined) return
@@ -108,11 +119,11 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
     if (draftToKeep) awaitingRestore.current = false
     else if (awaitingRestore.current) return
     scheduleRecipeDraft(draftToKeep)
-  }, [inNewRecipeMode])
+  }, [keepsDeviceDraft])
 
   // Writes a draft that is still waiting when the page is hidden or the editor closes
   useEffect(() => {
-    if (!inNewRecipeMode) return
+    if (!keepsDeviceDraft) return
     const flushWhenHidden = () => {
       if (document.visibilityState === 'hidden') flushRecipeDraft()
     }
@@ -123,7 +134,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
       window.removeEventListener('pagehide', flushRecipeDraft)
       flushRecipeDraft()
     }
-  }, [inNewRecipeMode])
+  }, [keepsDeviceDraft])
 
   const handleSwitchMode = async (target: 'form' | 'raw') => {
     if (target === mode) return
@@ -144,6 +155,14 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
     setMode(target)
   }
 
+  // A saved submission leaves the inbox. The recipe is already saved, so a failed delete only warns.
+  const handleCreated = () => {
+    if (!fromContribution) return clearRecipeDraft()
+    rejectContribution.mutate(fromContribution.id, {
+      onError: () => myToast({ message: t('submissionNotRemoved') }),
+    })
+  }
+
   const goBack = useGoBack()
   // An existing recipe closes to its view page. When a list or the view page opened the editor,
   // that page is still the previous entry, so go back to it (search and scroll included) and the
@@ -160,7 +179,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const handleClosePage = async () => {
     // The draft is already kept as it is edited, so closing only asks about throwing it away.
     // Dismissing the dialog counts as Keep, so nothing is lost by accident.
-    if (inNewRecipeMode) {
+    if (keepsDeviceDraft) {
       const current = draftGetter.current?.()
       if (current === undefined || (current && hasContent(current))) {
         const discard = await confirm({
@@ -177,6 +196,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
       }
       return leavePage()
     }
+    if (fromContribution) return leavePage()
     if (!fromIdea || !recipeId) return leavePage()
     if (restoreIdea.isPending) return
     restoreIdea.mutate(
@@ -253,7 +273,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               <DropdownMenuItem
                 className="gap-2"
                 onClick={() => {
-                  if (inNewRecipeMode) {
+                  if (keepsDeviceDraft) {
                     awaitingRestore.current = false
                     clearRecipeDraft()
                   }
@@ -277,6 +297,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               draftGetter={draftGetter}
               onContentChange={handleContentChange}
               onSaveActionChange={setSaveAction}
+              onCreated={handleCreated}
             />
           ) : (
             <FormView
@@ -288,6 +309,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               draftGetter={draftGetter}
               onContentChange={handleContentChange}
               onSaveActionChange={setSaveAction}
+              onCreated={handleCreated}
             />
           )}
         </>

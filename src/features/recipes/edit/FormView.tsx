@@ -37,7 +37,6 @@ import {
   type Recipe,
   type RecipeDraft,
 } from '@shared/types'
-import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import type { DraftGetter } from './use-save-action'
 import { useSaveAction, type SaveAction } from './use-save-action'
 import { isClientMode, READY_STATUS } from '@/lib/client-mode'
@@ -62,6 +61,8 @@ type FormViewProps = {
   /** Called after the form changed, once `draftGetter` reflects it */
   onContentChange?: () => void
   onSaveActionChange?: (action: SaveAction | null) => void
+  /** Called after a new recipe was saved */
+  onCreated: () => void
 }
 
 export function FormView({
@@ -73,6 +74,7 @@ export function FormView({
   draftGetter,
   onContentChange,
   onSaveActionChange,
+  onCreated,
 }: FormViewProps) {
   const t = useTranslations('FormView')
   const navigate = useNavigate()
@@ -187,7 +189,7 @@ export function FormView({
       createRecipe.mutate(submitData, {
         onError: showSaveError,
         onSuccess: (newlyCreatedRecipes) => {
-          clearRecipeDraft()
+          onCreated()
           navigate(getRecipeEditUrl(newlyCreatedRecipes[0].id), { replace: true })
           myToast({
             message: t('recipeCreated'),

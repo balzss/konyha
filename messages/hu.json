@@ -163,6 +163,7 @@
     "keepDraftTitle": "Megtartod a vázlatot?",
     "keepDraftDescription": "Ez a recept még nincs mentve. Megtartod vázlatként ezen az eszközön, hogy később folytathasd?",
     "keepDraft": "Vázlat megtartása",
+    "submissionNotRemoved": "A recept elmentve, de a beküldés még a beérkezők között van. Utasítsd el ott.",
     "clearRecipe": "Űrlap kiürítése",
     "addContributor": "Vendég megadása",
     "resetChanges": "Változtatások visszavonása",

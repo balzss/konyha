@@ -17,7 +17,6 @@ import { getRecipeEditUrl } from '@/lib/urls'
 import type { Recipe, RecipeDraft } from '@shared/types'
 import { parseMarkdown } from '@/features/recipes/lib/recipe-utils'
 import { recipeToMarkdown } from '@shared/recipe-markdown'
-import { clearRecipeDraft } from '@/features/recipes/lib/recipe-draft-cache'
 import type { DraftGetter } from './use-save-action'
 import { useSaveAction, type SaveAction } from './use-save-action'
 
@@ -34,6 +33,8 @@ type RawViewProps = {
   /** Called after the markdown changed, once `draftGetter` reflects it */
   onContentChange?: () => void
   onSaveActionChange?: (action: SaveAction | null) => void
+  /** Called after a new recipe was saved */
+  onCreated: () => void
 }
 
 export function RawView({
@@ -42,6 +43,7 @@ export function RawView({
   draftGetter,
   onContentChange,
   onSaveActionChange,
+  onCreated,
 }: RawViewProps) {
   const t = useTranslations('RawView')
   const tForm = useTranslations('FormView') // reuse success messages
@@ -113,7 +115,7 @@ export function RawView({
       createRecipe.mutate(payloads, {
         onError: showSaveError,
         onSuccess: (created) => {
-          clearRecipeDraft()
+          onCreated()
           navigate('/', { replace: true })
           myToast({
             message:
@@ -155,7 +157,7 @@ export function RawView({
         createRecipe.mutate(payload, {
           onError: showSaveError,
           onSuccess: (created) => {
-            clearRecipeDraft()
+            onCreated()
             navigate(getRecipeEditUrl(created[0].id), { replace: true })
             myToast({ message: tForm('recipeCreated') })
           },
