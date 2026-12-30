@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import { Plus, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button } from '@/components/ui/button'
+import { QuietButton } from '@/components/inputs/QuietButton'
 import { cn } from '@/lib/utils'
 import { sortTags, type Tag } from '@shared/types'
 import { TagPicker } from './TagPicker'
@@ -57,16 +57,10 @@ export function TagFilterChips({ tags, onTagChange, className }: TagFilterChipsP
         buttonLabel={t('addTag')}
         allowCreate={false}
         trigger={
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            role="combobox"
-            className="h-7 gap-1 px-2 font-normal text-muted-foreground hover:bg-transparent hover:text-foreground"
-          >
+          <QuietButton size="sm" role="combobox" className="h-7 gap-1 px-2">
             <Plus />
             {t('addTag')}
-          </Button>
+          </QuietButton>
         }
       />
     </div>

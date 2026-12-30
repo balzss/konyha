@@ -3,7 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { nanoid } from 'nanoid'
 import { Plus } from 'lucide-react'
 import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
+import { QuietButton } from '@/components/inputs/QuietButton'
 import { cn } from '@/lib/utils'
 import {
   DndContext,
@@ -271,18 +271,13 @@ export function SortableList({
           </SortableContext>
         </ul>
       </DndContext>
-      <Button
-        type="button"
-        variant="ghost"
-        className={cn(
-          'font-normal text-muted-foreground justify-start hover:bg-transparent',
-          flushWhenEmpty && internalItems.length === 0 && 'px-0'
-        )}
+      <QuietButton
+        className={cn('justify-start', flushWhenEmpty && internalItems.length === 0 && 'px-0')}
         onClick={handleAddItem}
       >
         <Plus size={16} style={{ marginRight: '1px' }} />
         {addItemLabel}
-      </Button>
+      </QuietButton>
     </div>
   )
 }

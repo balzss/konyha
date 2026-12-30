@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { TagIcon, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { QuietButton } from '@/components/inputs/QuietButton'
 import {
   Command,
   CommandEmpty,
@@ -105,16 +106,10 @@ export function TagPicker({
   const trigger =
     customTrigger ??
     (fullWidth ? (
-      <Button
-        type="button"
-        variant="ghost"
-        role="combobox"
-        aria-expanded={open}
-        className="w-full font-normal text-muted-foreground justify-start hover:bg-transparent"
-      >
+      <QuietButton role="combobox" aria-expanded={open} className="w-full justify-start">
         <Plus size={16} style={{ marginRight: '1px' }} />
         {buttonLabel}
-      </Button>
+      </QuietButton>
     ) : (
       <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
         <TagIcon />

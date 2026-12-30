@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { X, ChevronDown, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { QuietButton } from '@/components/inputs/QuietButton'
 import { IconButton } from '@/components/inputs/IconButton'
 
 type CheckedItemsListProps = {
@@ -61,26 +61,15 @@ export function CheckedItemsList({
   return (
     <div className={`grid w-full items-center ${className}`}>
       <div className="flex items-center justify-between max-w-2xl">
-        <Button
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 p-3 text-sm text-muted-foreground hover:text-foreground transition-colors font-normal justify-start hover:bg-transparent"
-          type="button"
-          variant="ghost"
-        >
+        <QuietButton onClick={() => setIsOpen(!isOpen)} className="justify-start p-3">
           {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           <span>
             {checkedItemsLabel} ({items.length})
           </span>
-        </Button>
-        <Button
-          onClick={onClearAll}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors font-normal hover:bg-transparent"
-          type="button"
-          variant="ghost"
-          size="sm"
-        >
+        </QuietButton>
+        <QuietButton onClick={onClearAll} size="sm">
           {clearAllLabel}
-        </Button>
+        </QuietButton>
       </div>
 
       <AnimatePresence initial={false}>
