@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { AnimatePresence, motion } from 'motion/react'
-import { LayoutGrid, LayoutList, SlidersHorizontal, Search, X, MoreVertical } from 'lucide-react'
+import { SlidersHorizontal, Search, X, MoreVertical } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +17,6 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Label } from '@/components/ui/label'
 import { TextInput } from '@/components/inputs/TextInput'
 import { IconButton } from '@/components/inputs/IconButton'
@@ -76,24 +75,19 @@ function DisplayOptionsMenu({ sections = ALL_DISPLAY_OPTION_SECTIONS }: DisplayO
           </div>
         )}
         <div className="flex items-center justify-between">
-          <Label id="layoutLabel">{t('layout')}</Label>
-          <ToggleGroup
-            type="single"
-            size="sm"
-            variant="outline"
-            aria-labelledby="layoutLabel"
+          <Label htmlFor="layoutSelect">{t('layout')}</Label>
+          <Select
+            onValueChange={(newLayout: 'list' | 'grid') => update({ layout: newLayout })}
             value={layout}
-            onValueChange={(newLayout: 'list' | 'grid' | '') => {
-              if (newLayout) update({ layout: newLayout })
-            }}
           >
-            <ToggleGroupItem value="list" aria-label={t('list')} title={t('list')}>
-              <LayoutList />
-            </ToggleGroupItem>
-            <ToggleGroupItem value="grid" aria-label={t('grid')} title={t('grid')}>
-              <LayoutGrid />
-            </ToggleGroupItem>
-          </ToggleGroup>
+            <SelectTrigger className="w-[180px]" id="layoutSelect">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="list">{t('list')}</SelectItem>
+              <SelectItem value="grid">{t('grid')}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <AnimatePresence initial={false}>
           {layout === 'grid' && (
