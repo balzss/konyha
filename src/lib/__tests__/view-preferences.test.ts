@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   DEFAULT_VIEW_PREFERENCES,
+  filtersActive,
+  isExtraStatusFilter,
   matchesStatusFilter,
   parseViewPreferences,
 } from '@/lib/view-preferences'
@@ -90,5 +92,30 @@ describe('matchesStatusFilter', () => {
     expect(matchesStatusFilter({ status: 'ready_public', guestName: '' }, 'contributed')).toBe(
       false
     )
+  })
+})
+
+describe('isExtraStatusFilter', () => {
+  it('is true for the filters kept in the menu', () => {
+    expect(isExtraStatusFilter('ready_public')).toBe(true)
+    expect(isExtraStatusFilter('ready_private')).toBe(true)
+    expect(isExtraStatusFilter('contributed')).toBe(true)
+  })
+
+  it('is false for the filters on the row', () => {
+    expect(isExtraStatusFilter('all')).toBe(false)
+    expect(isExtraStatusFilter('ready')).toBe(false)
+    expect(isExtraStatusFilter('development')).toBe(false)
+  })
+})
+
+describe('filtersActive', () => {
+  it('is false for all recipes without tags', () => {
+    expect(filtersActive('all', false)).toBe(false)
+  })
+
+  it('is true for a status other than all, or for tags', () => {
+    expect(filtersActive('development', false)).toBe(true)
+    expect(filtersActive('all', true)).toBe(true)
   })
 })

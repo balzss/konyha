@@ -31,6 +31,15 @@ export const DEFAULT_VIEW_PREFERENCES: ViewPreferences = {
 
 export const GRID_COLS_RANGE = { min: 2, max: 5 } as const
 
+/** Status filters asked for less often. The filters card keeps them in a menu instead of on the row. */
+export const EXTRA_STATUS_FILTERS: StatusFilter[] = ['ready_public', 'ready_private', 'contributed']
+
+export const isExtraStatusFilter = (status: StatusFilter) => EXTRA_STATUS_FILTERS.includes(status)
+
+/** Whether the list is narrowed by a status or by tags. */
+export const filtersActive = (status: StatusFilter, hasTags: boolean) =>
+  hasTags || status !== DEFAULT_VIEW_PREFERENCES.status
+
 const SORT_OPTIONS: SortOption[] = [
   'random',
   'title-asc',
