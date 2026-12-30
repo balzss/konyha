@@ -18,11 +18,17 @@ export async function api<T>(
   path: string,
   { json, headers, ...init }: ApiOptions = {}
 ): Promise<T> {
-  const response = await fetch(path, {
+  const request = {
     ...init,
     headers: { ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
     body: json !== undefined ? JSON.stringify(json) : undefined,
-  })
+  }
+  // The client build has no server, so the app answers from the database in this browser. The
+  // build-time check keeps that code out of the other builds.
+  const response =
+    import.meta.env.VITE_MODE === 'client'
+      ? await (await (await import('./browser-backend')).backend).request(path, request)
+      : await fetch(path, request)
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
