@@ -23,6 +23,7 @@ import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
 import HomeRedirect from './HomeRedirect'
+import { isClientMode } from '@/lib/client-mode'
 import ContributionsPage from '@/features/contributions/ContributionsPage'
 import ContributePage from '@/features/contributions/ContributePage'
 import ResetPage from '@/features/auth/ResetPage'
@@ -153,7 +154,7 @@ export const router = createRouter([
       {
         errorElement: <ErrorPage />,
         children: [
-          { path: '/', element: <HomeRedirect /> },
+          { path: '/', element: isClientMode ? <HomePage /> : <HomeRedirect /> },
           { path: '/u/:handle', element: <HomePage /> },
           { path: '/u/:handle/contribute', element: <ContributePage /> },
           { path: '/login', element: <LoginPage /> },

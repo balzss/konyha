@@ -1,5 +1,11 @@
-/** The page of the user with this handle, or the front door when there is none. */
-export const getUserUrl = (handle: string | null): string => (handle ? `/u/${handle}` : '/')
+import { isClientMode } from './client-mode'
+
+/**
+ * The page of the user with this handle, or the front door when there is none. The client build has
+ * one user, so its front door is that user's page.
+ */
+export const getUserUrl = (handle: string | null): string =>
+  handle && !isClientMode ? `/u/${handle}` : '/'
 
 /** Where a guest sends a recipe to this user. */
 export const getContributeUrl = (handle: string): string => `/u/${handle}/contribute`
