@@ -208,8 +208,8 @@ export type ContributionDraft = {
   notes: string[]
   totalTime: string | null
   yield: string | null
-  /** The guest asked the owner not to publish it. The owner still decides. */
-  keepPrivate: boolean
+  /** The guest agreed to have it published. The owner still decides. */
+  allowPublic: boolean
 }
 
 /** A submission waiting in the owner's inbox */

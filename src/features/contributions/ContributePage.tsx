@@ -62,7 +62,7 @@ export default function ContributePage() {
   const [notes, setNotes] = useState<string[]>([])
   const [totalTime, setTotalTime] = useState('')
   const [yieldText, setYieldText] = useState('')
-  const [keepPrivate, setKeepPrivate] = useState(false)
+  const [allowPublic, setAllowPublic] = useState(false)
   const [website, setWebsite] = useState('')
   const [token, setToken] = useState<string | null>(null)
   const [resetKey, setResetKey] = useState(0)
@@ -82,7 +82,7 @@ export default function ContributePage() {
         notes,
         totalTime: totalTime || null,
         yield: yieldText || null,
-        keepPrivate,
+        allowPublic,
         website,
         captchaToken: token ?? undefined,
       },
@@ -210,17 +210,17 @@ export default function ContributePage() {
 
           <div className="flex items-start justify-between gap-3">
             <div className={fieldClass}>
-              <Label htmlFor="contribute-private">{t('keepPrivate')}</Label>
-              <p id="contribute-private-hint" className="text-sm text-muted-foreground">
-                {t('keepPrivateHint', { name })}
+              <Label htmlFor="contribute-public">{t('allowPublic')}</Label>
+              <p id="contribute-public-hint" className="text-sm text-muted-foreground">
+                {t('allowPublicHint', { name })}
               </p>
             </div>
             <Switch
-              id="contribute-private"
-              aria-describedby="contribute-private-hint"
+              id="contribute-public"
+              aria-describedby="contribute-public-hint"
               className="mt-1"
-              checked={keepPrivate}
-              onCheckedChange={setKeepPrivate}
+              checked={allowPublic}
+              onCheckedChange={setAllowPublic}
             />
           </div>
 

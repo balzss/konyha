@@ -92,7 +92,7 @@ export default function ContributionsPage() {
                         onPublish={() =>
                           handlePublish(
                             contribution,
-                            contribution.keepPrivate ? 'ready_private' : 'ready_public'
+                            contribution.allowPublic ? 'ready_public' : 'ready_private'
                           )
                         }
                         onOpenInEditor={() => handleOpenInEditor(contribution)}

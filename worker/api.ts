@@ -80,7 +80,7 @@ const contributionSchema = z.object({
   notes: lines(CONTRIBUTION_LIMITS.noteLength, CONTRIBUTION_LIMITS.notes).default([]),
   totalTime: optionalText(CONTRIBUTION_LIMITS.timeLength),
   yield: optionalText(CONTRIBUTION_LIMITS.yieldLength),
-  keepPrivate: z.boolean().default(false),
+  allowPublic: z.boolean().default(false),
   website: z.string().optional(),
   captchaToken: z.string().max(4096).optional(),
 })

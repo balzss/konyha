@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { Check, Lock, Pencil, Timer, Trash2, Users } from 'lucide-react'
+import { Check, Globe, Lock, Pencil, Timer, Trash2, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { RecipeGuestBadge } from '@/features/recipes/components/RecipeGuestBadge'
@@ -28,7 +28,7 @@ export function ContributionCard({
   const t = useTranslations('Contributions')
   const tForm = useTranslations('FormView')
   const formatTotalTime = useFormatTotalTime()
-  const { title, guestName, ingredients, instructions, notes, totalTime, keepPrivate } =
+  const { title, guestName, ingredients, instructions, notes, totalTime, allowPublic } =
     contribution
   const timeLabel = formatTotalTime(totalTime)
 
@@ -38,10 +38,10 @@ export function ContributionCard({
         <h2 className="text-lg font-semibold break-words">{title}</h2>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
-          {keepPrivate && (
+          {allowPublic && (
             <p className="flex items-center gap-1 text-muted-foreground">
-              <Lock className="size-4" aria-hidden />
-              {t('keepPrivate')}
+              <Globe className="size-4" aria-hidden />
+              {t('allowPublic')}
             </p>
           )}
         </div>
@@ -103,8 +103,8 @@ export function ContributionCard({
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={onPublish} disabled={busy}>
-          {keepPrivate ? <Lock /> : <Check />}
-          {keepPrivate ? t('saveAsPrivate') : t('publish')}
+          {allowPublic ? <Check /> : <Lock />}
+          {allowPublic ? t('publish') : t('saveAsPrivate')}
         </Button>
         <Button variant="outline" onClick={onOpenInEditor} disabled={busy}>
           <Pencil />

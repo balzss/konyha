@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { asUser, call, resetData, siteverify, withEnv } from './helpers'
+import { asUser, call, resetData, siteverify, testEnv, withEnv } from './helpers'
 
 beforeEach(resetData)
 
@@ -13,7 +13,7 @@ const CAPTCHA = withEnv({
 })
 
 type Me = { id: string; handle: string }
-type Contribution = { id: string; guestName: string; title: string; keepPrivate: boolean }
+type Contribution = { id: string; guestName: string; title: string; allowPublic: boolean }
 type Recipe = { id: string; title: string; status: string; guestName: string | null }
 
 const submission = (overrides: Record<string, unknown> = {}) => ({
@@ -54,7 +54,7 @@ describe('submitting a contribution', () => {
 
     const inbox = (await (await asUser(BOB, '/api/contributions')).json()) as Contribution[]
     expect(inbox).toHaveLength(1)
-    expect(inbox[0]).toMatchObject({ guestName: 'Anna', title: 'Gran’s soup', keepPrivate: false })
+    expect(inbox[0]).toMatchObject({ guestName: 'Anna', title: 'Gran’s soup', allowPublic: false })
     const count = (await (await asUser(BOB, '/api/contributions/count')).json()) as {
       count: number
     }
@@ -64,6 +64,31 @@ describe('submitting a contribution', () => {
     expect(recipes).toEqual([])
     const exported = (await (await asUser(BOB, '/api/export')).json()) as { recipes: unknown[] }
     expect(exported.recipes).toEqual([])
+  })
+
+  it('reads a submission stored with keepPrivate as its opposite', async () => {
+    const bob = await openForm()
+    const store = (id: string, data: Record<string, unknown>) =>
+      testEnv.DB.prepare(
+        'INSERT INTO contributions (id, owner_id, guest_name, data, created_at) VALUES (?, ?, ?, ?, ?)'
+      )
+        .bind(
+          id,
+          bob.id,
+          'Anna',
+          JSON.stringify({ title: id, ...data }),
+          `2026-01-01T00:00:0${id}Z`
+        )
+        .run()
+    await store('1', { keepPrivate: true })
+    await store('2', { keepPrivate: false })
+
+    const inbox = (await (await asUser(BOB, '/api/contributions')).json()) as Contribution[]
+    expect(inbox.map(({ title, allowPublic }) => ({ title, allowPublic }))).toEqual([
+      { title: '1', allowPublic: false },
+      { title: '2', allowPublic: true },
+    ])
+    expect(inbox[0]).not.toHaveProperty('keepPrivate')
   })
 
   it('is closed until the user turns it on', async () => {

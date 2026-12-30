@@ -12,7 +12,7 @@ const contribution: Contribution = {
   notes: ['Better the next day'],
   totalTime: '2 h',
   yield: '4',
-  keepPrivate: false,
+  allowPublic: true,
 }
 
 describe('contributionToDraft', () => {
@@ -30,8 +30,10 @@ describe('contributionToDraft', () => {
     })
   })
 
-  it('starts as a development recipe, or private when the guest asked for it', () => {
+  it('starts as a development recipe, or private unless the guest agreed to publish', () => {
     expect(contributionToDraft(contribution).status).toBe('development')
-    expect(contributionToDraft({ ...contribution, keepPrivate: true }).status).toBe('ready_private')
+    expect(contributionToDraft({ ...contribution, allowPublic: false }).status).toBe(
+      'ready_private'
+    )
   })
 })

@@ -10,7 +10,7 @@ export function contributionToDraft(contribution: Contribution): RecipeDraft {
     tags: [],
     totalTime: contribution.totalTime,
     yield: contribution.yield,
-    status: contribution.keepPrivate ? 'ready_private' : 'development',
+    status: contribution.allowPublic ? 'development' : 'ready_private',
     guestName: contribution.guestName,
   }
 }

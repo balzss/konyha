@@ -16,12 +16,23 @@ type ContributionRow = {
   created_at: string
 }
 
-const toContribution = (row: ContributionRow): Contribution => ({
-  ...(JSON.parse(row.data) as ContributionDraft),
-  id: row.id,
-  guestName: row.guest_name,
-  createdAt: row.created_at,
-})
+// Rows stored with `keepPrivate` read as its opposite, so a guest's choice carries over
+const toContribution = (row: ContributionRow): Contribution => {
+  const { keepPrivate, ...draft } = JSON.parse(row.data) as Omit<
+    ContributionDraft,
+    'allowPublic'
+  > & {
+    allowPublic?: boolean
+    keepPrivate?: boolean
+  }
+  return {
+    ...draft,
+    allowPublic: draft.allowPublic ?? keepPrivate === false,
+    id: row.id,
+    guestName: row.guest_name,
+    createdAt: row.created_at,
+  }
+}
 
 export async function countContributions(db: Db, ownerId: string): Promise<number> {
   const row = await db
