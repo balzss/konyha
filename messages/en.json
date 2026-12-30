@@ -415,8 +415,7 @@
     "status_development": "Drafts",
     "status_ready_private": "Private",
     "status_ready_public": "Public",
-    "status_contributed": "Contributed",
-    "searchIgnoresFilters": "Search ignores filters"
+    "status_contributed": "Contributed"
   },
   "ConfirmDialog": {
     "deleteTitle": "Delete \"{name}\"",

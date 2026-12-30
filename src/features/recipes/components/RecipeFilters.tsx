@@ -16,7 +16,6 @@ import { usePageOwner } from '@/hooks/use-page-owner'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import {
   EXTRA_STATUS_FILTERS,
-  filtersActive,
   isExtraStatusFilter,
   matchesStatusFilter,
   type StatusFilter,
@@ -61,7 +60,8 @@ export function RecipeFilters({
   const { isOwn } = usePageOwner()
   const { recipes } = useRecipes({ archived: false })
 
-  if (!isOwn && !showTags) return null
+  // A search ignores every filter, so the card steps aside while one is running
+  if (searching || (!isOwn && !showTags)) return null
 
   const counts = Object.fromEntries(
     Object.keys(STATUS_LABEL_KEYS).map((filter) => [
@@ -69,19 +69,10 @@ export function RecipeFilters({
       recipes.filter((recipe) => matchesStatusFilter(recipe, filter as StatusFilter)).length,
     ])
   ) as Record<StatusFilter, number>
-  const active = filtersActive(isOwn ? status : 'all', showTags)
   // An extra status gets its own selected item on the row, so the current filter is never hidden in the menu
   const rowFilters = isExtraStatusFilter(status)
     ? [...MAIN_STATUS_FILTERS, status]
     : MAIN_STATUS_FILTERS
-
-  const dim = searching && 'opacity-60 transition-opacity'
-  // A search looks through every recipe, so it says so while filters are set
-  const searchNote = searching && active && (
-    <span className="ml-auto shrink-0 text-sm text-muted-foreground">
-      {t('searchIgnoresFilters')}
-    </span>
-  )
 
   return (
     <div
@@ -92,7 +83,7 @@ export function RecipeFilters({
     >
       {isOwn && (
         <div className="flex items-center gap-2">
-          <div className={cn('flex min-w-0 items-center gap-1', dim)}>
+          <div className={'flex min-w-0 items-center gap-1'}>
             <ToggleGroup
               type="single"
               size="sm"
@@ -141,7 +132,6 @@ export function RecipeFilters({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          {searchNote}
         </div>
       )}
       <AnimatePresence initial={false}>
@@ -154,9 +144,8 @@ export function RecipeFilters({
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className="overflow-hidden"
           >
-            <div className={cn('flex items-center gap-2', isOwn && 'pt-3', dim)}>
+            <div className={cn('flex items-center gap-2', isOwn && 'pt-3')}>
               <TagFilterChips tags={tags} onTagChange={onTagChange} className="min-w-0 flex-1" />
-              {!isOwn && searchNote}
             </div>
           </motion.div>
         )}

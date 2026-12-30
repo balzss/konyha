@@ -415,8 +415,7 @@
     "status_development": "Vázlat",
     "status_ready_private": "Privát",
     "status_ready_public": "Nyilvános",
-    "status_contributed": "Vendég",
-    "searchIgnoresFilters": "A keresés nem veszi figyelembe a szűrőket"
+    "status_contributed": "Vendég"
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",
