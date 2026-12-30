@@ -1,7 +1,15 @@
 import { useNavigate } from 'react-router-dom'
 import { useEffect, type MutableRefObject } from 'react'
 import { useTranslations } from 'use-intl'
+import { Ellipsis, Trash2 } from 'lucide-react'
 import { useForm, useWatch, Controller, type SubmitHandler } from 'react-hook-form'
+import { IconButton } from '@/components/inputs/IconButton'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import {
@@ -42,6 +50,8 @@ type FormViewProps = {
   resetTrigger?: number
   /** The contributor field is hidden until asked for, since few recipes have one */
   showGuestName?: boolean
+  /** Hides the contributor field again */
+  onRemoveGuestName?: () => void
   /** Content carried over from markdown mode */
   draft?: RecipeDraft | null
   draftGetter?: MutableRefObject<DraftGetter | null>
@@ -54,6 +64,7 @@ export function FormView({
   initialRecipe,
   resetTrigger,
   showGuestName,
+  onRemoveGuestName,
   draft,
   draftGetter,
   onContentChange,
@@ -69,6 +80,7 @@ export function FormView({
     handleSubmit,
     reset,
     getValues,
+    setValue,
     formState: { isDirty, isValid, errors },
   } = useForm<RecipeForm>({
     defaultValues: {
@@ -85,6 +97,13 @@ export function FormView({
   useEffect(() => {
     reset()
   }, [resetTrigger, reset])
+
+  // Removing the contributor clears the name, so saving drops it from the recipe
+  useEffect(() => {
+    if (!showGuestName && getValues('guestName')) {
+      setValue('guestName', null, { shouldDirty: true, shouldValidate: true })
+    }
+  }, [showGuestName, getValues, setValue])
 
   // Apply what was entered in markdown mode. Keeping the original defaults makes the form dirty,
   // so it still counts as unsaved and the save button follows the usual rules.
@@ -309,7 +328,26 @@ export function FormView({
 
         {showGuestName && (
           <div className="grid w-full items-center gap-2">
-            <Label htmlFor="recipe-guest-name">{t('guestName')}</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="recipe-guest-name">{t('guestName')}</Label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton
+                    icon={<Ellipsis />}
+                    tooltip={t('moreOptions')}
+                    variant="ghost"
+                    iconSize="small"
+                    className="-my-1"
+                  />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem className="gap-2" onSelect={onRemoveGuestName}>
+                    <Trash2 className="h-4 w-4" />
+                    {t('removeContributor')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <Input
               id="recipe-guest-name"
               autoFocus

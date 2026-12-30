@@ -89,10 +89,11 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
   const recipeToEdit = recipeId ? recipes[0] : undefined
   usePageTitle(recipeToEdit ? t('editRecipeTitle', { title: recipeToEdit.title }) : t('newRecipe'))
   const inNewRecipeMode = !recipeId // if there is no recipe id, this is a new recipe
-  // The contributor field is opened from the menu, except when there is a name to show
-  const [guestNameRequested, setGuestNameRequested] = useState(false)
+  // The contributor field is opened from the menu, removed from its label row, and shown on its own when there is a name
+  const [guestNameChoice, setGuestNameChoice] = useState<'open' | 'removed' | null>(null)
   const showGuestName =
-    guestNameRequested || Boolean(recipeToEdit?.guestName) || Boolean(draft?.guestName)
+    guestNameChoice === 'open' ||
+    (guestNameChoice === null && Boolean(recipeToEdit?.guestName || draft?.guestName))
 
   // A new recipe is kept as a draft on this device while it is edited, so closing the page, going
   // back or the browser killing the tab never loses it. The draft opened with is not overwritten
@@ -253,7 +254,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
                 {t(inNewRecipeMode ? 'clearRecipe' : 'resetChanges')}
               </DropdownMenuItem>
               {mode === 'form' && !showGuestName && (
-                <DropdownMenuItem onClick={() => setGuestNameRequested(true)}>
+                <DropdownMenuItem onClick={() => setGuestNameChoice('open')}>
                   {t('addContributor')}
                 </DropdownMenuItem>
               )}
@@ -277,6 +278,7 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
               initialRecipe={recipeToEdit}
               resetTrigger={formResetTrigger}
               showGuestName={showGuestName}
+              onRemoveGuestName={() => setGuestNameChoice('removed')}
               draft={draft}
               draftGetter={draftGetter}
               onContentChange={handleContentChange}

@@ -162,6 +162,7 @@
     "keepDraft": "Keep draft",
     "clearRecipe": "Clear",
     "addContributor": "Add who contributed it",
+    "removeContributor": "Remove contributor",
     "resetChanges": "Reset changes",
     "back": "Back",
     "close": "Close",
