@@ -43,6 +43,23 @@ export default defineConfig({
         },
       },
       {
+        // The same suites again, on the sql.js adapter the browser build uses.
+        resolve: {
+          alias: {
+            '@shared': alias['@shared'],
+            'cloudflare:workers': fileURLToPath(
+              new URL('./test/node/cloudflare-workers.ts', import.meta.url)
+            ),
+          },
+        },
+        test: {
+          name: 'worker-sqljs',
+          environment: 'node',
+          include: ['test/worker/**/*.test.ts'],
+          setupFiles: ['./test/node/setup-sqljs.ts'],
+        },
+      },
+      {
         plugins: [
           cloudflareTest(async () => ({
             wrangler: { configPath: './wrangler.jsonc' },
