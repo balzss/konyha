@@ -36,6 +36,8 @@ type TagPickerProps = {
   allowCreate: boolean
   /** Render as a full-width ghost row like the add buttons in the recipe form. */
   fullWidth?: boolean
+  /** A shorter button, to sit level with the controls of a filter row. */
+  compact?: boolean
 }
 
 const matchesSearch = (value: string, search: string) =>
@@ -48,6 +50,7 @@ export function TagPicker({
   dialogTitle,
   allowCreate,
   fullWidth = false,
+  compact = false,
 }: TagPickerProps) {
   const t = useTranslations('TagActions')
   const isMobile = useIsMobile()
@@ -111,7 +114,13 @@ export function TagPicker({
       {buttonLabel}
     </Button>
   ) : (
-    <Button type="button" variant="outline" role="combobox" aria-expanded={open}>
+    <Button
+      type="button"
+      variant="outline"
+      size={compact ? 'sm' : 'default'}
+      role="combobox"
+      aria-expanded={open}
+    >
       <TagIcon />
       {buttonLabel}
     </Button>

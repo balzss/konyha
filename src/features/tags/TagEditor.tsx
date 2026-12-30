@@ -21,6 +21,8 @@ type TagEditorProps = {
   allowCreate?: boolean
   /** Show the add button as a full-width ghost row, matching the other form sections. */
   fullWidthButton?: boolean
+  /** Smaller chips and button, with the label read out but not shown, for a filter row. */
+  compact?: boolean
 }
 
 export function TagEditor({
@@ -32,6 +34,7 @@ export function TagEditor({
   className,
   allowCreate = false,
   fullWidthButton = false,
+  compact = false,
 }: TagEditorProps) {
   const t = useTranslations('TagActions')
 
@@ -43,7 +46,7 @@ export function TagEditor({
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <Label>{label}</Label>
+      <Label className={cn(compact && 'sr-only')}>{label}</Label>
       <div className="flex flex-wrap gap-2">
         <AnimatePresence initial={false}>
           {tags.map((tag) => (
@@ -55,7 +58,13 @@ export function TagEditor({
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
             >
-              <Badge className="flex pl-5 pr-2 rounded-3xl gap-1 text-sm h-9" variant="outline">
+              <Badge
+                className={cn(
+                  'flex rounded-3xl gap-1 text-sm',
+                  compact ? 'pl-3 pr-1 h-8' : 'pl-5 pr-2 h-9'
+                )}
+                variant="outline"
+              >
                 {tag.displayName}
                 <IconButton
                   icon={<X />}
@@ -74,6 +83,7 @@ export function TagEditor({
           dialogTitle={dialogTitle}
           allowCreate={allowCreate}
           fullWidth={fullWidthButton}
+          compact={compact}
         />
       </div>
     </div>

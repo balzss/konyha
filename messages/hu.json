@@ -123,7 +123,6 @@
   },
   "HomePage": {
     "taggedTitle": "{tags} címkéjű receptek",
-    "searchingAll": "Keresés az összes receptben, a címke- és állapotszűrőt figyelmen kívül hagyva.",
     "noSearchResults": "Nincs a keresésnek megfelelő recept",
     "noSearchResultsDescription": "Próbálj másik szót.",
     "markDevelopment": "Megjelölés vázlatként",
@@ -418,7 +417,8 @@
     "status_development": "Vázlat",
     "status_ready_private": "Privát",
     "status_ready_public": "Nyilvános",
-    "status_contributed": "Ajánlott"
+    "status_contributed": "Ajánlott",
+    "searchIgnoresFilters": "A keresés nem veszi figyelembe a szűrőket"
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",

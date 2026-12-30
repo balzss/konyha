@@ -123,7 +123,6 @@
   },
   "HomePage": {
     "taggedTitle": "Recipes tagged {tags}",
-    "searchingAll": "Searching all recipes, ignoring the tag and status filters.",
     "noSearchResults": "No recipes match your search",
     "noSearchResultsDescription": "Try a different word.",
     "markDevelopment": "Mark as draft",
@@ -418,7 +417,8 @@
     "status_development": "Drafts",
     "status_ready_private": "Private",
     "status_ready_public": "Public",
-    "status_contributed": "Contributed"
+    "status_contributed": "Contributed",
+    "searchIgnoresFilters": "Search ignores filters"
   },
   "ConfirmDialog": {
     "deleteTitle": "Delete \"{name}\"",
