@@ -12,7 +12,7 @@ Suggested order: the project site, then the self-hosting item. Client-only mode 
 - The database is SQLite on `sql.js` behind the `Db` interface (`shared/sqljs-db.ts`). The file is saved to IndexedDB shortly after each change and when the page is hidden. Migrations run when it opens, so an app update migrates an older file.
 - One implicit user owns everything (`FIXED_IDENTITY` in `worker/auth.ts`). It is never set by a server config.
 - The router is a hash router and the base is relative (`--base ./`), so deep links survive a refresh and the build works from any path. IndexedDB, the Web Lock and the "last exported" key are named after the path the app is served from, so sites on one origin don't collide.
-- `cloudflare()` and `VitePWA` are left out of this build, so no service worker can take over a shared origin. The TanStack persisted cache is off, since the data already lives in IndexedDB.
+- `cloudflare()` is left out of this build. `VitePWA` stays, with a relative manifest and scope, so the demo installs as a PWA and its service worker only controls its own folder. The TanStack persisted cache is off, since the data already lives in IndexedDB.
 
 ### What differs from the server modes
 

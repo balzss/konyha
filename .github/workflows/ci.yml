@@ -34,8 +34,9 @@ jobs:
         run: |
           npm run build:client
           test -f dist-client/index.html
-          # Static hosting shares an origin, so the build must not register a service worker
-          test ! -e dist-client/sw.js
+          # The demo installs as a PWA, so the build needs its manifest and service worker
+          test -f dist-client/sw.js
+          test -f dist-client/manifest.webmanifest
 
   docker:
     runs-on: ubuntu-latest
