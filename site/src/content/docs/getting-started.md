@@ -11,4 +11,6 @@ Pick one of three ways to run Konyha.
 | Cloudflare | D1 | Cloudflare Access | Hosting with no server to manage |
 | Static (client-only) | One browser | None | Trying it out, or a personal copy on any static host |
 
-Install guides are coming in the next pages.
+- [Docker](../install/docker/)
+- [Cloudflare](../install/cloudflare/)
+- [Static build](../install/static/)

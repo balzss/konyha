@@ -11,7 +11,21 @@ export default defineConfig({
       favicon: '/cooking-pot.png',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/balzss/konyha' }],
       editLink: { baseUrl: 'https://github.com/balzss/konyha/edit/main/site/' },
-      sidebar: [{ label: 'Getting started', slug: 'getting-started' }],
+      sidebar: [
+        { label: 'Getting started', slug: 'getting-started' },
+        {
+          label: 'Install',
+          items: [
+            { slug: 'install/docker' },
+            { slug: 'install/cloudflare' },
+            { slug: 'install/static' },
+          ],
+        },
+        {
+          label: 'Reference',
+          items: [{ slug: 'reference/auth-modes' }, { slug: 'reference/environment' }],
+        },
+      ],
     }),
   ],
 })
