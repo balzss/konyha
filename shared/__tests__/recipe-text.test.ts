@@ -21,17 +21,22 @@ describe('recipeToText', () => {
     expect(text).toBe(
       [
         '# Pancakes',
+        '',
         '4 servings · 30 mins',
         '',
         '## Ingredients',
+        '',
         '### Dough',
         '- flour',
         '- eggs',
+        '',
         '### Sauce',
         '- tomato',
         '',
         '## Instructions',
+        '',
         '1. Mix.',
+        '',
         '2. Fry.',
       ].join('\n')
     )
@@ -43,6 +48,6 @@ describe('recipeToText', () => {
       labels,
       ''
     )
-    expect(text).toBe('# Toast\n\n## Instructions\n1. Toast it.')
+    expect(text).toBe('# Toast\n\n## Instructions\n\n1. Toast it.')
   })
 })

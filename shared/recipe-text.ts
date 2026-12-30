@@ -14,13 +14,16 @@ export function recipeToText(
   totalTime: string
 ): string {
   const details = [recipe.yield, totalTime].filter(Boolean).join(' · ')
-  const ingredients = ingredientsToMarkdownLines(recipe.ingredients)
+  // Blank lines keep headings, group names and steps apart when the text is pasted into a chat or note
+  const ingredients = ingredientsToMarkdownLines(recipe.ingredients).flatMap((line, idx) =>
+    idx > 0 && line.startsWith('### ') ? ['', line] : [line]
+  )
   const instructions = recipe.instructions.map((step, idx) => `${idx + 1}. ${step}`)
 
   const sections = [
-    [`# ${recipe.title}`, ...(details ? [details] : [])],
-    ingredients.length ? [`## ${labels.ingredients}`, ...ingredients] : [],
-    instructions.length ? [`## ${labels.instructions}`, ...instructions] : [],
+    [`# ${recipe.title}`, ...(details ? ['', details] : [])],
+    ingredients.length ? [`## ${labels.ingredients}`, '', ...ingredients] : [],
+    instructions.length ? [`## ${labels.instructions}`, '', instructions.join('\n\n')] : [],
   ]
   return sections
     .filter((lines) => lines.length)

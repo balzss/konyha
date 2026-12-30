@@ -403,21 +403,21 @@ describe('config', () => {
     expect(response.status).toBe(400)
   })
 
-  it('starts with every feature on and keeps the ones a patch leaves out', async () => {
+  it('starts with the default features and keeps the ones a patch leaves out', async () => {
     const before = (await (await call('/api/config')).json()) as { features: Features }
     expect(before.features).toEqual(DEFAULT_FEATURES)
 
     const patched = (await asEditor('/api/config', {
       method: 'PATCH',
-      json: { features: { ideas: false, archive: false } },
+      json: { features: { ideas: false, archive: true } },
     }).then((r) => r.json())) as { features: Features }
-    expect(patched.features).toEqual({ ...DEFAULT_FEATURES, ideas: false, archive: false })
+    expect(patched.features).toEqual({ ...DEFAULT_FEATURES, ideas: false, archive: true })
 
     const after = (await asEditor('/api/config', {
       method: 'PATCH',
       json: { features: { ideas: true } },
     }).then((r) => r.json())) as { features: Features }
-    expect(after.features).toEqual({ ...DEFAULT_FEATURES, archive: false })
+    expect(after.features).toEqual({ ...DEFAULT_FEATURES, archive: true })
   })
 
   it('rejects unknown or non-boolean feature values', async () => {
@@ -431,19 +431,19 @@ describe('config', () => {
   it('round trips the features through export and import, and leaves them alone for old files', async () => {
     const read = async () =>
       ((await (await asEditor('/api/config')).json()) as { features: Features }).features
-    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: false } } })
+    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: true } } })
     const exported = (await (await asEditor('/api/export')).json()) as {
       userConfig: { features: Features }
     }
-    expect(exported.userConfig.features.archive).toBe(false)
+    expect(exported.userConfig.features.archive).toBe(true)
 
-    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: true } } })
+    await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: false } } })
     const oldFile = { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } }
     expect((await asEditor('/api/import', { method: 'POST', json: oldFile })).status).toBe(200)
-    expect((await read()).archive).toBe(true)
+    expect((await read()).archive).toBe(false)
 
     expect((await asEditor('/api/import', { method: 'POST', json: exported })).status).toBe(200)
-    expect((await read()).archive).toBe(false)
+    expect((await read()).archive).toBe(true)
   })
 
   it('never lets an imported file turn contributions on', async () => {
@@ -717,7 +717,7 @@ describe('single recipe', () => {
       const response = await asEditor(path)
       expect(response.headers.get('Content-Type')).toContain('text/plain')
       const text = await response.text()
-      expect(text).toContain('# Pancakes\n4 servings · 30 mins')
+      expect(text).toContain('# Pancakes\n\n4 servings · 30 mins')
       expect(text).toContain('## Ingredients')
       expect(text).not.toContain('---')
       expect(text).not.toContain('secret')
