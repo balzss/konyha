@@ -88,8 +88,8 @@ export type SortOption =
 export const FEATURE_KEYS = [
   'shoppingList',
   'ideas',
-  'archive',
   'knowledge',
+  'archive',
   'contributions',
 ] as const
 export type FeatureKey = (typeof FEATURE_KEYS)[number]
