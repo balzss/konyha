@@ -1,38 +1,33 @@
 # Roadmap
 
-Suggested order: client-only mode, then the project site, then the self-hosting item. The site comes after client mode because its docs and demo describe the final architecture.
+Suggested order: the project site, then the self-hosting item. Client-only mode is built, so the site's docs and demo can describe the final architecture.
 
-## Client-only mode (also the GitHub Pages demo)
+## Client-only mode (done)
 
-A mode with no backend. The whole app runs in the browser and the data stays in that browser. The same build serves a hosted demo on GitHub Pages and anyone who wants to host it as plain static files.
+`npm run build:client` produces a static site in `dist-client/` with no backend. The whole app runs in the browser and the data stays in that browser. Any static host serves it, from the root or from a subpath. It is also the demo: a plain build that opens empty, with no seed data.
 
-Until it ships, add README screenshots or a short GIF plus a link to the live site.
+### How it works
 
-### Approach
+- `api()` in `src/lib/api.ts` calls the Hono app in-process through `app.request()` when `VITE_MODE=client`, so the build uses the same routes, SQL and migrations as the server. `src/lib/local-backend.ts` builds the app, and `src/lib/browser-backend.ts` supplies the WASM and storage.
+- The database is SQLite on `sql.js` behind the `Db` interface (`shared/sqljs-db.ts`). The file is saved to IndexedDB shortly after each change and when the page is hidden. Migrations run when it opens, so an app update migrates an older file.
+- One implicit user owns everything (`FIXED_IDENTITY` in `worker/auth.ts`). It is never set by a server config.
+- The router is a hash router and the base is relative (`--base ./`), so deep links survive a refresh and the build works from any path. IndexedDB, the Web Lock and the "last exported" key are named after the path the app is served from, so sites on one origin don't collide.
+- `cloudflare()` and `VitePWA` are left out of this build, so no service worker can take over a shared origin. The TanStack persisted cache is off, since the data already lives in IndexedDB.
 
-Every frontend request goes through `api()` in `src/lib/api.ts`. In client mode, `api()` calls the Hono app directly through `app.request()` instead of `fetch`. The app runs on `sql.js` (SQLite compiled to WASM) behind the `Db` interface, so this mode uses the same routes, SQL and migrations as the real app. Without that, it would mean reimplementing the API and DB logic on `localStorage`, which would drift from the real app.
+### What differs from the server modes
 
-**Storage.** `localStorage` caps at about 5 MB and stores strings only, and a base64 SQLite file hits that quickly. Persist the exported DB to IndexedDB. `idb-keyval` is already a dependency.
-
-### Differences from the server modes
-
-- **Fixed identity.** One implicit user is owner and admin. There's no sign-in, handle or signup link. The private and public split means nothing here, so show a single "ready" status. Decide which stored value it maps to when someone exports and imports into a server instance. `ready_private` is the safer default.
-- **Routing past the multi-user frontend.** The client build needs a constant session with `signedIn` and `isAdmin` true, and a `/` that goes straight to the single user's page. Check `getUserUrl` and every `/u/:handle` link assumption (`usePageOwner`, `useSession`, `EditorOnly`).
-- **No sharing.** Hide the share option. `/r/:id` link previews and `og.png` need the server. Guest contributions don't exist.
-- **Data lives in one browser.** No sync across devices, and browsers can evict storage, including Safari for sites that go unused for a while. Recommend installing the app to the home screen. Make export the backup path: put it prominently in settings, call `navigator.storage.persist()`, and show a "last exported" hint.
-- **Multiple tabs.** Each tab holds its own in-memory database and writes it back to IndexedDB, so the last tab to write overwrites the others. Use a Web Lock or a `BroadcastChannel` reload to prevent that.
-- **Routing on static hosting.** There's no SPA fallback, so the client build uses `createHashRouter` and deep links survive a refresh. GitHub Pages serves under `/<repo>/`, so set Vite's `base`. The server build keeps `createBrowserRouter`, with `basename` set from `import.meta.env.BASE_URL`.
-- **Shared origin.** Every site under `user.github.io` shares one origin, so another project on the same account could read the IndexedDB data. Namespace the database name, and note in the docs that a custom domain avoids the overlap.
-- **Build flag.** A compile-time `VITE_MODE=client`, not an `AUTH_MODE` env var, because there's no server to read one. Turn off `VitePWA` and the `cloudflare()` plugin in this build, so a cached shell can't take over a shared origin (`start_url: '/'` and `navigateFallback` would otherwise cover the whole site scope).
-- **Hosting.** Any static host works. The Pages workflow is under the project site below.
-
-### Demo variant
-
-The same build with seed data from `db/seed.sql` on first load, a banner saying changes stay in the visitor's browser, and a "reset demo" button. Seed it with synthetic recipes only. Confirm `db/seed-data.json` has only recipes you're happy to make public before publishing.
+- No sign-in, handle, users, contributions or share links. Share offers text and image only.
+- One "ready" status, stored as `ready_private`, so an export imports into a server instance as private.
+- The data lives in one browser. There is no sync, and a browser may clear storage. The app asks the browser to keep it (`navigator.storage.persist()`), and Settings shows when the data was last exported, which is the backup path.
+- Only one tab writes at a time (a Web Lock). A second tab shows a notice and a Try again button.
 
 ### Guards
 
-Run the shared worker suites against `sql.js` as well as `better-sqlite3`, and build client mode in CI, so the browser database can't drift from the server one.
+CI builds client mode, checks `dist-client/index.html` exists and that no `sw.js` is emitted. The shared worker suites also run against `sql.js` (the `worker-sqljs` Vitest project), so the browser database can't drift from the server one.
+
+### Left to check
+
+Not yet confirmed in a real browser: the unsaved-changes prompt on back navigation when editing an existing recipe, the bulk "mark ready" action and its toast, and the "Last exported" line after an export.
 
 ## Project site (landing page, docs and demo on GitHub Pages)
 
@@ -43,23 +38,21 @@ One Pages deployment holds the landing page, the user docs and the demo. They ar
 | `/` | Landing page: hero, feature list, screenshots, links to GitHub and the demo | `site/` |
 | `/docs/...` | Getting started, Docker install, auth modes, static hosting, Cloudflare | `site/` |
 | `/manifesto` | Manifesto (optional) | `site/` |
-| `/demo/` | Client-mode demo app | the main app, `VITE_MODE=client` |
+| `/demo/` | The client-mode app, plain, with no seed data | the main app, `npm run build:client` |
 
 **Site.** `site/` is an Astro Starlight project, separate from the app, so marketing and docs routes stay out of `src/` and its layering rules. Starlight gives docs, search, sidebar and dark mode, and the landing page uses its splash template. User docs live in `site/src/content/docs/`. The README deploy section shrinks to a short summary and a link to the docs.
 
-**Demo base path.** Build the demo with `--base /<repo>/demo/`. The router changes are in the client-only section.
+**Demo path.** The client build's base is relative, so it needs no per-repository base. Copy `dist-client/` to `site/dist/demo/`.
 
 **Workflow.** A `pages.yml`, separate from `ci.yml`, runs on push to `main` or on release tags:
 1. Build `site/` into `site/dist`.
-2. Build the demo with `VITE_MODE=client` and `--base /<repo>/demo/`.
-3. Copy the demo output into `site/dist/demo`.
+2. Run `npm run build:client`.
+3. Copy `dist-client` into `site/dist/demo`.
 4. Upload with `actions/upload-pages-artifact` and deploy with `actions/deploy-pages`.
 
-Set the repository's Pages source to "GitHub Actions". The base path comes from the repository name, so a fork only needs Pages enabled. The Cloudflare deploy is separate, and this workflow only touches Pages. With a custom domain, the base paths become `/` and `/demo/` and nothing else changes.
+Set the repository's Pages source to "GitHub Actions". The Cloudflare deploy is separate, and this workflow only touches Pages.
 
-**Screenshots.** A Playwright script drives the demo build with the seed data and writes light and dark PNGs to `site/public/screenshots/`. Commit the output and re-run it on a release, not on every push. The README reuses the same images.
-
-**Order.** Start after client mode, so the docs and screenshots don't need rewriting. The landing page and docs don't technically depend on it, so if that changes, they can ship first with the demo link marked "coming soon".
+**Screenshots.** The demo opens empty, so a Playwright script drives the client build, imports a small JSON file of synthetic recipes, and writes light and dark PNGs to `site/public/screenshots/`. Commit the output and re-run it on a release, not on every push. The README reuses the same images, plus a link to the live site.
 
 **Open questions.** Starlight or hand-built Astro (Starlight unless the landing page needs a very custom look). Whether the manifesto is part of the first version.
 
