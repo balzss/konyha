@@ -16,10 +16,10 @@ import { PageShell } from '@/app/layout/PageShell'
 import { RecipeCard } from '@/features/recipes/components/RecipeCard'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { myToast } from '@/components/feedback/toast'
-import { TagEditor } from '@/features/tags/TagEditor'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { ContributeButton } from '@/features/recipes/components/ContributeButton'
 import { NewRecipeButton } from '@/features/recipes/components/NewRecipeButton'
+import { RecipeFilters } from '@/features/recipes/components/RecipeFilters'
 import { TopBarSearchSelect } from '@/features/recipes/components/TopBarSearchSelect'
 import { useRecipes } from '@/features/recipes/hooks/use-recipes'
 import { useRecipeSelection } from '@/features/recipes/hooks/use-recipe-selection'
@@ -89,7 +89,6 @@ export default function HomePage() {
   })
   // Search results read best as a single column, whatever layout the visitor picked for browsing
   const layout = searching ? 'list' : selectedLayout
-  const filtersActive = Boolean(tagParam) || (isOwn && statusFilter !== 'all')
   usePageTitle(
     tagParam && filterTags?.length
       ? t('taggedTitle', { tags: filterTags.map((tag) => tag.displayName).join(', ') })
@@ -253,38 +252,14 @@ export default function HomePage() {
         </div>
       }
     >
-      <AnimatePresence initial={false}>
-        {tagParam && (
-          <motion.div
-            key="tag-filter"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="overflow-hidden"
-          >
-            <TagEditor
-              label={t('filter')}
-              buttonLabel={t('selectTag')}
-              tags={filterTags}
-              onTagChange={handleTagFilterChange}
-              className={`m-auto p-3 pb-0 w-full ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
-            />
-          </motion.div>
-        )}
-        {searching && filtersActive && (
-          <motion.p
-            key="searching-all"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            className={`m-auto px-3 pt-3 w-full overflow-hidden text-sm text-muted-foreground ${layout === 'list' ? 'max-w-2xl' : 'max-w-7xl'}`}
-          >
-            {t('searchingAll')}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      <RecipeFilters
+        tags={filterTags}
+        showTags={Boolean(tagParam)}
+        onTagChange={handleTagFilterChange}
+        searching={searching}
+        shownCount={filteredRecipes.length}
+        layout={layout}
+      />
       <OwnerHeading />
       <PageLayout variant={layout} maxCols={layoutGridCols} loading={recipesLoading}>
         {filteredRecipes.length > 0 ? (
