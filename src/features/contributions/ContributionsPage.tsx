@@ -12,6 +12,7 @@ import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { usePageTitle } from '@/hooks/use-page-title'
 import type { Contribution, FromContributionState, RecipeStatus } from '@shared/types'
 import { ContributionCard } from './ContributionCard'
+import { ShareContributeLinkButton } from './ShareContributeLinkButton'
 import {
   useContributions,
   usePublishContribution,
@@ -62,10 +63,13 @@ export default function ContributionsPage() {
       <PageShell
         sidebarPath="/contributions"
         topBarContent={
-          <span className="mr-4 font-bold">
-            {t('title')}
-            {contributions.length > 0 && ` (${contributions.length})`}
-          </span>
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-bold">
+              {t('title')}
+              {contributions.length > 0 && ` (${contributions.length})`}
+            </span>
+            <ShareContributeLinkButton />
+          </div>
         }
       >
         <PageLayout className="gap-3">
