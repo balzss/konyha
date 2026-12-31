@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+  --sl-font: 'Noto Sans', sans-serif;
+  --sl-font-mono: 'Noto Sans Mono', monospace;
+  --sl-content-width: 44rem;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: hsl(229 100% 94%);
+  --sl-color-accent: hsl(229 100% 62%);
+  --sl-color-accent-high: hsl(229 70% 32%);
+  --sl-color-white: hsl(229 63% 4%);
+  --sl-color-gray-1: hsl(229 30% 15%);
+  --sl-color-gray-2: hsl(229 15% 28%);
+  --sl-color-gray-3: hsl(229 10% 37%);
+  --sl-color-gray-4: hsl(229 8% 55%);
+  --sl-color-gray-5: hsl(220 13% 88%);
+  --sl-color-gray-6: hsl(229 20% 95%);
+  --sl-color-gray-7: hsl(229 30% 98%);
+  --sl-color-black: hsl(0 0% 100%);
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: hsl(27 30% 16%);
+  --sl-color-accent: hsl(27 100% 80%);
+  --sl-color-accent-high: hsl(27 100% 85%);
+  --sl-color-white: hsl(252 37% 98%);
+  --sl-color-gray-1: hsl(0 0% 85%);
+  --sl-color-gray-2: hsl(0 0% 72%);
+  --sl-color-gray-3: hsl(0 0% 62%);
+  --sl-color-gray-4: hsl(0 0% 40%);
+  --sl-color-gray-5: hsl(0 0% 20%);
+  --sl-color-gray-6: hsl(0 0% 11%);
+  --sl-color-gray-7: hsl(0 0% 8%);
+  --sl-color-black: hsl(0 0% 6.3%);
+}
+
+.sl-markdown-content :not(a, strong, em, del, span, input, code, br) + :not(a, strong, em, del, span, input, code, br, :where(.not-content *)) {
+  margin-top: 1rem;
+}
+
+.sl-markdown-content h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.sl-markdown-content :not(pre) > code {
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+}
+
+.sl-markdown-content pre,
+.expressive-code .frame {
+  border-radius: 0.5rem;
+}
+
+header.header {
+  border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+.hero h1 {
+  font-weight: 700;
+}

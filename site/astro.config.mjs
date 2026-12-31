@@ -11,6 +11,9 @@ export default defineConfig({
       favicon: '/cooking-pot.png',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/balzss/konyha' }],
       editLink: { baseUrl: 'https://github.com/balzss/konyha/edit/main/site/' },
+      customCss: ['./src/styles/custom.css'],
+      pagination: false,
+      lastUpdated: false,
       sidebar: [
         { label: 'Getting started', slug: 'getting-started' },
         {
