@@ -4,6 +4,7 @@ import { api } from '@/lib/api'
 import type { DatabaseSchema } from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
 import { markExported } from '@/lib/last-export'
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 
 type UseImportExportOptions = {
   onConfigImported?: (config: DatabaseSchema['userConfig']) => void
@@ -12,6 +13,7 @@ type UseImportExportOptions = {
 export function useImportExport(options: UseImportExportOptions = {}) {
   const t = useTranslations('SettingsPage')
   const queryClient = useQueryClient()
+  const { confirm } = useConfirmDialog()
 
   const handleExport = async () => {
     try {
@@ -29,6 +31,7 @@ export function useImportExport(options: UseImportExportOptions = {}) {
       a.click()
       URL.revokeObjectURL(url)
       markExported()
+      myToast({ message: t('exportComplete') })
     } catch (error) {
       console.error('Failed to export data:', error)
       myToast({
@@ -58,24 +61,35 @@ export function useImportExport(options: UseImportExportOptions = {}) {
     },
   })
 
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = async (e) => {
-        try {
-          const text = e.target?.result
-          if (typeof text === 'string') {
-            const data = JSON.parse(text)
-            importMutation.mutate(data)
-          }
-        } catch (error) {
-          console.error('Failed to parse JSON:', error)
-          myToast({ message: t('invalidFile') })
+  /** Importing replaces the user's recipes and tags, so it asks first. Clearing the input lets the same file be picked again. */
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.target
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+
+    const confirmed = await confirm({
+      title: t('importConfirmTitle'),
+      description: t('importConfirmDescription'),
+      confirmText: t('importConfirmButton'),
+      destructive: true,
+    })
+    if (!confirmed) return
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      try {
+        const text = e.target?.result
+        if (typeof text === 'string') {
+          const data = JSON.parse(text)
+          importMutation.mutate(data)
         }
+      } catch (error) {
+        console.error('Failed to parse JSON:', error)
+        myToast({ message: t('invalidFile') })
       }
-      reader.readAsText(file)
     }
+    reader.readAsText(file)
   }
 
   return { handleExport, handleImport, importing: importMutation.isPending }

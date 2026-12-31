@@ -1,4 +1,4 @@
-import { useTranslations } from 'use-intl'
+import { useFormatter, useTranslations } from 'use-intl'
 import { Archive, BookOpen, Inbox, Lightbulb, ShoppingCart, SlidersHorizontal } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { FEATURE_KEYS, type FeatureKey } from '@shared/types'
@@ -18,6 +18,7 @@ import {
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
 import { getErrorMessage } from '@/lib/utils'
+import { SettingsRow } from './SettingsRow'
 import { useUpdateConfig } from './use-update-config'
 
 // Typed by key, so a new feature fails to compile until it has an icon. They match the menus.
@@ -58,9 +59,7 @@ function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
         {isPublic && (
           <p className="text-sm text-muted-foreground">{t('feature_contributionsNote')}</p>
         )}
-        <p className="text-sm text-muted-foreground/80">
-          {t('featureWhenOff', { effect: t(`feature_${feature}Off`) })}
-        </p>
+        <p className="text-sm text-muted-foreground/80">{t(`feature_${feature}Off`)}</p>
       </div>
       <Switch
         id={id}
@@ -74,13 +73,15 @@ function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
   )
 }
 
-type FeaturesDialogProps = {
+type FeaturesRowProps = {
   /** The config is still loading, so the saved switches aren't known yet */
   disabled: boolean
 }
 
-export function FeaturesDialog({ disabled }: FeaturesDialogProps) {
+/** Which features are on and which are off, with a button that opens the switches. */
+export function FeaturesRow({ disabled }: FeaturesRowProps) {
   const t = useTranslations('SettingsPage')
+  const format = useFormatter()
   const features = useFeatures()
   const { authMode } = useSession()
   const updateConfig = useUpdateConfig()
@@ -88,9 +89,16 @@ export function FeaturesDialog({ disabled }: FeaturesDialogProps) {
     ? Object.keys(updateConfig.variables?.features ?? {})[0]
     : undefined
 
-  const handleChange = (key: FeatureKey, enabled: boolean) => {
+  // With no accounts there is nobody to review a submission
+  const keys = FEATURE_KEYS.filter((key) => key !== 'contributions' || authMode !== 'none')
+  const names = (on: boolean) =>
+    format.list(keys.filter((key) => features[key] === on).map((key) => t(`feature_${key}`)))
+  const enabled = keys.some((key) => features[key])
+  const disabledAny = keys.some((key) => !features[key])
+
+  const handleChange = (key: FeatureKey, value: boolean) => {
     updateConfig.mutate(
-      { features: { [key]: enabled } },
+      { features: { [key]: value } },
       {
         onError: (error) =>
           myToast({ message: `${t('featuresSaveFailed')} ${getErrorMessage(error)}` }),
@@ -99,33 +107,40 @@ export function FeaturesDialog({ disabled }: FeaturesDialogProps) {
   }
 
   return (
-    <ResponsiveDialog>
-      <ResponsiveDialogTrigger asChild>
-        <Button variant="outline" disabled={disabled}>
-          <SlidersHorizontal />
-          {t('featuresConfigure')}
-        </Button>
-      </ResponsiveDialogTrigger>
-      <ResponsiveDialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-        <ResponsiveDialogHeader>
-          <ResponsiveDialogTitle>{t('features')}</ResponsiveDialogTitle>
-          <ResponsiveDialogDescription>{t('featuresNote')}</ResponsiveDialogDescription>
-        </ResponsiveDialogHeader>
-        <ResponsiveDialogBody className="flex flex-col gap-3">
-          {FEATURE_KEYS
-            // With no accounts there is nobody to review a submission
-            .filter((key) => key !== 'contributions' || authMode !== 'none')
-            .map((key) => (
+    <SettingsRow
+      label={t('features')}
+      description={
+        <>
+          <p>{enabled ? t('featuresOn', { names: names(true) }) : t('featuresNoneOn')}</p>
+          {disabledAny && <p>{t('featuresOff', { names: names(false) })}</p>}
+        </>
+      }
+    >
+      <ResponsiveDialog>
+        <ResponsiveDialogTrigger asChild>
+          <Button variant="outline" disabled={disabled}>
+            <SlidersHorizontal />
+            {t('featuresConfigure')}
+          </Button>
+        </ResponsiveDialogTrigger>
+        <ResponsiveDialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+          <ResponsiveDialogHeader>
+            <ResponsiveDialogTitle>{t('features')}</ResponsiveDialogTitle>
+            <ResponsiveDialogDescription>{t('featuresDescription')}</ResponsiveDialogDescription>
+          </ResponsiveDialogHeader>
+          <ResponsiveDialogBody className="flex flex-col gap-3">
+            {keys.map((key) => (
               <FeatureRow
                 key={key}
                 feature={key}
                 enabled={features[key]}
                 saving={savingKey === key}
-                onChange={(enabled) => handleChange(key, enabled)}
+                onChange={(value) => handleChange(key, value)}
               />
             ))}
-        </ResponsiveDialogBody>
-      </ResponsiveDialogContent>
-    </ResponsiveDialog>
+          </ResponsiveDialogBody>
+        </ResponsiveDialogContent>
+      </ResponsiveDialog>
+    </SettingsRow>
   )
 }

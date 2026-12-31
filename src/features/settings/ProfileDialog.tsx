@@ -14,16 +14,15 @@ import {
 } from '@/components/layout/ResponsiveDialog'
 import { myToast } from '@/components/feedback/toast'
 import { useSession } from '@/app/providers/SessionProvider'
-import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { getErrorMessage } from '@/lib/utils'
+import { SettingsRow } from './SettingsRow'
 import { useHandleAvailability } from './use-handle-availability'
 import { useUpdateProfile } from './use-update-profile'
-import { LanguageSelect } from './LanguageSelect'
 
 /** The fields of the signed-in user's profile. Mounted when the dialog opens, so it starts from what is saved. */
 function ProfileForm({ onSaved }: { onSaved: () => void }) {
   const t = useTranslations('SettingsPage')
-  const { user, authMode } = useSession()
+  const { user } = useSession()
   const updateProfile = useUpdateProfile()
   const [handle, setHandle] = useState(user?.handle ?? '')
   const [displayName, setDisplayName] = useState(user?.displayName ?? '')
@@ -96,13 +95,11 @@ function ProfileForm({ onSaved }: { onSaved: () => void }) {
       >
         {t('saveProfile')}
       </Button>
-      <LanguageSelect labelClassName="text-sm text-muted-foreground" />
-      {authMode === 'local' && <ChangePasswordForm />}
     </div>
   )
 }
 
-/** A summary of the profile with a button that opens the form. */
+/** The profile's current values with a button that opens the form. */
 export function ProfileDialog() {
   const t = useTranslations('SettingsPage')
   const { user } = useSession()
@@ -110,10 +107,17 @@ export function ProfileDialog() {
   if (!user) return null
 
   return (
-    <>
-      <p className="text-sm text-muted-foreground">
-        {user.displayName ? `${user.displayName} (@${user.handle})` : `@${user.handle}`}
-      </p>
+    <SettingsRow
+      label={t('profile')}
+      description={
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dt>{t('displayName')}</dt>
+          <dd className="text-foreground">{user.displayName || t('notSet')}</dd>
+          <dt>{t('handle')}</dt>
+          <dd className="text-foreground">@{user.handle}</dd>
+        </dl>
+      }
+    >
       <ResponsiveDialog open={open} onOpenChange={setOpen}>
         <ResponsiveDialogTrigger asChild>
           <Button variant="outline">
@@ -130,6 +134,6 @@ export function ProfileDialog() {
           </ResponsiveDialogBody>
         </ResponsiveDialogContent>
       </ResponsiveDialog>
-    </>
+    </SettingsRow>
   )
 }
