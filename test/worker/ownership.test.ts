@@ -182,8 +182,9 @@ describe('isolation', () => {
     expect(bobTag.id).not.toBe(caraTag.id)
     await createRecipe(BOB, { status: 'ready_public', tags: [{ id: bobTag.id }] })
     await createRecipe(BOB, { status: 'ready_private', tags: [{ id: bobTag.id }] })
+    await createRecipe(BOB, { status: 'development', tags: [{ id: bobTag.id }] })
     const bobTags = await json<Tag[]>(asUser(BOB, '/api/tags'))
-    expect(bobTags).toEqual([{ ...bobTag, recipeCount: 2 }])
+    expect(bobTags).toEqual([{ ...bobTag, recipeCount: 3 }])
     const caraTags = await json<Tag[]>(asUser(CARA, '/api/tags'))
     expect(caraTags).toEqual([{ ...caraTag, recipeCount: 0 }])
     expect(

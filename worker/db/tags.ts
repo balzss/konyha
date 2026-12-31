@@ -3,7 +3,7 @@ import { generateId } from '../../shared/id'
 import type { Db } from './types'
 
 /**
- * A user's tags, each with the number of their live ready recipes. `publicOnly` is for pages that
+ * A user's tags, each with the number of their live recipes, whatever their status. `publicOnly` is for pages that
  * aren't the viewer's own: it counts public recipes only and leaves out tags with none, so a
  * private tag name never shows.
  */
@@ -12,13 +12,13 @@ export async function listTags(
   ownerId: string,
   { publicOnly = false }: { publicOnly?: boolean } = {}
 ): Promise<TagWithCount[]> {
-  const statuses = publicOnly ? "'ready_public'" : "'ready_private', 'ready_public'"
+  const statusFilter = publicOnly ? "AND r.status = 'ready_public'" : ''
   const { results } = await db
     .prepare(
       `SELECT t.id, t.display_name, COUNT(r.id) AS recipe_count
        FROM tags t
        LEFT JOIN recipe_tags rt ON rt.tag_id = t.id
-       LEFT JOIN recipes r ON r.id = rt.recipe_id AND r.archived = 0 AND r.status IN (${statuses})
+       LEFT JOIN recipes r ON r.id = rt.recipe_id AND r.archived = 0 ${statusFilter}
        WHERE t.owner_id = ?
        GROUP BY t.id
        ${publicOnly ? 'HAVING COUNT(r.id) > 0' : ''}

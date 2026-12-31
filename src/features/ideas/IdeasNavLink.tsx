@@ -12,7 +12,7 @@ export function IdeasNavLink({ isActive }: { isActive: boolean }) {
       href="/ideas"
       icon={<Lightbulb />}
       label={t('ideas')}
-      badge={String(ideas.length)}
+      badge={ideas.length > 0 ? String(ideas.length) : undefined}
       isActive={isActive}
     />
   )

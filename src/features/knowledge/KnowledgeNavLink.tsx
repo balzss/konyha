@@ -12,7 +12,7 @@ export function KnowledgeNavLink({ isActive }: { isActive: boolean }) {
       href="/knowledge"
       icon={<BookOpen />}
       label={t('knowledge')}
-      badge={String(entries.length)}
+      badge={entries.length > 0 ? String(entries.length) : undefined}
       isActive={isActive}
     />
   )

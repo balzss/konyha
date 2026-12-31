@@ -13,7 +13,7 @@ export function ShoppingListNavLink({ isActive }: { isActive: boolean }) {
       href="/shopping-list"
       icon={<ShoppingCart />}
       label={t('shopping-list')}
-      badge={String(toBuyCount)}
+      badge={toBuyCount > 0 ? String(toBuyCount) : undefined}
       isActive={isActive}
     />
   )
