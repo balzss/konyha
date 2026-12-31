@@ -14,7 +14,21 @@ hero:
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components'
+import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+## What it is
+
+Konyha (Hungarian for "kitchen") is a recipe site you run yourself. Anyone can browse the recipes. The people who own them sign in to add and change them.
+
+Each user keeps their own recipes, tags, ideas, notes and shopping list. A recipe can be a draft, private, or public, and visitors only see the public ones. The interface is in English and Hungarian, and the site installs as an app on your phone.
+
+## Why it exists
+
+<Aside type="caution" title="To write">
+  Add a few sentences here on why you built Konyha.
+</Aside>
+
+## What you get
 
 <CardGrid>
   <Card title="Recipes" icon="open-book">
@@ -30,3 +44,22 @@ import { Card, CardGrid } from '@astrojs/starlight/components'
     Each person owns their recipes and lists. Sign in with built-in accounts, Cloudflare Access or a proxy header.
   </Card>
 </CardGrid>
+
+## Who it's for
+
+- A household or a few people who want a shared recipe site on their own server.
+- Anyone who wants it hosted on Cloudflare with no server to manage.
+- Anyone who wants to try it first, or keep a personal copy in one browser with no account.
+
+## How to run it
+
+Pick one of three ways. The [getting started page](/konyha/getting-started/) compares them.
+
+<CardGrid>
+  <LinkCard title="Docker" description="A SQLite file on your server." href="/konyha/install/docker/" />
+  <LinkCard title="Cloudflare" description="Hosted on Workers, data in D1." href="/konyha/install/cloudflare/" />
+  <LinkCard title="Static build" description="Runs in the browser, data stays there." href="/konyha/install/static/" />
+  <LinkCard title="Usage guides" description="Recipes, tags, accounts and settings." href="/konyha/usage/recipes/" />
+</CardGrid>
+
+Settings, sign-in modes and privacy are in the [reference](/konyha/reference/auth-modes/).
