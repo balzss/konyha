@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { Send, Lock, PartyPopper } from 'lucide-react'
+import { Lock, PartyPopper } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { SortableGroups } from '@/components/inputs/SortableGroups'
 import { SortableList } from '@/components/inputs/SortableList'
@@ -164,13 +164,14 @@ export default function ContributePage() {
   const fieldClass = 'grid w-full items-center gap-2'
 
   return (
-    <PageShell owner={handle} sidebarPath="/contribute">
-      <PageLayout title={t('title')} variant="list" className="pb-8">
+    <PageShell
+      owner={handle}
+      sidebarPath="/contribute"
+      topBarContent={<span className="mr-4 font-bold">{t('title')}</span>}
+    >
+      <PageLayout variant="list" className="pb-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-left">
-          <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <Send className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>{t('description', { name })}</span>
-          </p>
+          <p className="text-sm text-muted-foreground">{t('description', { name })}</p>
 
           <div className={fieldClass}>
             <Label htmlFor="contribute-name">{t('yourName')}</Label>
