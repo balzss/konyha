@@ -267,8 +267,9 @@ export default function ContributePage() {
           {siteKey && <CaptchaWidget siteKey={siteKey} onToken={setToken} resetKey={resetKey} />}
 
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-            <p>{t('nameNotice')}</p>
-            <p>{t('reviewNotice', { name })}</p>
+            <p>
+              {t('nameNotice')} {t('reviewNotice', { name })}
+            </p>
             {siteKey && (
               <p>
                 {t('captchaNotice')}{' '}
