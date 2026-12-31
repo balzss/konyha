@@ -85,8 +85,8 @@ describe('submitting a contribution', () => {
 
     const inbox = (await (await asUser(BOB, '/api/contributions')).json()) as Contribution[]
     expect(inbox.map(({ title, allowPublic }) => ({ title, allowPublic }))).toEqual([
-      { title: '1', allowPublic: false },
       { title: '2', allowPublic: true },
+      { title: '1', allowPublic: false },
     ])
     expect(inbox[0]).not.toHaveProperty('keepPrivate')
   })

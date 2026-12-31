@@ -44,7 +44,7 @@ export async function countContributions(db: Db, ownerId: string): Promise<numbe
 
 export async function listContributions(db: Db, ownerId: string): Promise<Contribution[]> {
   const { results } = await db
-    .prepare('SELECT * FROM contributions WHERE owner_id = ? ORDER BY created_at, id')
+    .prepare('SELECT * FROM contributions WHERE owner_id = ? ORDER BY created_at DESC, id DESC')
     .bind(ownerId)
     .all<ContributionRow>()
   return results.map(toContribution)

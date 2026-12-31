@@ -17,7 +17,6 @@ import { RecipeCard } from '@/features/recipes/components/RecipeCard'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { myToast } from '@/components/feedback/toast'
 import { EmptyState } from '@/components/layout/EmptyState'
-import { ContributeButton } from '@/features/recipes/components/ContributeButton'
 import { NewRecipeButton } from '@/features/recipes/components/NewRecipeButton'
 import { RecipeFilters } from '@/features/recipes/components/RecipeFilters'
 import { TopBarSearchSelect } from '@/features/recipes/components/TopBarSearchSelect'
@@ -249,12 +248,7 @@ export default function HomePage() {
               ]}
             />
           </div>
-          {topBarMode === 'search' && (
-            <>
-              <ContributeButton />
-              <NewRecipeButton />
-            </>
-          )}
+          {topBarMode === 'search' && <NewRecipeButton />}
         </div>
       }
     >

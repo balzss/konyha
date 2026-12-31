@@ -1,7 +1,7 @@
 import { useTranslations } from 'use-intl'
-import { Check, Globe, Lock, Pencil, Timer, Trash2, Users } from 'lucide-react'
+import { BookPlus, Globe, Pencil, Timer, Trash2, Users } from 'lucide-react'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
-import { Button } from '@/components/ui/button'
+import { IconButton } from '@/components/inputs/IconButton'
 import { Card } from '@/components/ui/card'
 import { RecipeGuestBadge } from '@/features/recipes/components/RecipeGuestBadge'
 import { useFormatTotalTime } from '@/features/recipes/hooks/use-format-total-time'
@@ -36,12 +36,14 @@ export function ContributionCard({
   return (
     <Card className="flex flex-col gap-3 p-3 sm:p-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg font-semibold break-words">{title}</h2>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
-          <span className="text-muted-foreground">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-semibold break-words">{title}</h2>
+          <span className="shrink-0 pt-1 text-sm whitespace-nowrap text-muted-foreground">
             <RelativeTime date={contribution.createdAt} />
           </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
           {allowPublic && (
             <p className="flex items-center gap-1 text-muted-foreground">
               <Globe className="size-4" aria-hidden />
@@ -105,19 +107,22 @@ export function ContributionCard({
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onPublish} disabled={busy}>
-          {allowPublic ? <Check /> : <Lock />}
-          {allowPublic ? t('publish') : t('saveAsPrivate')}
-        </Button>
-        <Button variant="outline" onClick={onOpenInEditor} disabled={busy}>
-          <Pencil />
-          {t('openInEditor')}
-        </Button>
-        <Button variant="ghost" onClick={onReject} disabled={busy}>
-          <Trash2 />
-          {t('reject')}
-        </Button>
+      <div className="flex justify-end gap-2">
+        <IconButton
+          variant="default"
+          icon={<BookPlus />}
+          tooltip={allowPublic ? t('publish') : t('saveAsPrivate')}
+          onClick={onPublish}
+          disabled={busy}
+        />
+        <IconButton
+          variant="outline"
+          icon={<Pencil />}
+          tooltip={t('openInEditor')}
+          onClick={onOpenInEditor}
+          disabled={busy}
+        />
+        <IconButton icon={<Trash2 />} tooltip={t('reject')} onClick={onReject} disabled={busy} />
       </div>
     </Card>
   )

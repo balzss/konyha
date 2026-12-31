@@ -14,7 +14,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { IconButton } from '@/components/inputs/IconButton'
-import { X, Settings, ExternalLink, ArrowLeft, HandHeart } from 'lucide-react'
+import { X, Settings, ExternalLink, ArrowLeft, Send } from 'lucide-react'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useFeatures } from '@/hooks/use-features'
@@ -85,7 +85,7 @@ export function AppSidebar({ path }: AppSidebarProps) {
               }) === 'show' && (
                 <SidebarNavLink
                   href={getContributeUrl(handle!)}
-                  icon={<HandHeart />}
+                  icon={<Send />}
                   label={t('contribute')}
                   isActive={path === '/contribute'}
                 />

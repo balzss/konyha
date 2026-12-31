@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { HandHeart, Lock, PartyPopper } from 'lucide-react'
+import { Send, Lock, PartyPopper } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { SortableGroups } from '@/components/inputs/SortableGroups'
 import { SortableList } from '@/components/inputs/SortableList'
@@ -149,10 +149,10 @@ export default function ContributePage() {
             description={t('thanksDescription', { name })}
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Button onClick={resetForm}>{t('sendAnother')}</Button>
                 <Button asChild variant="outline">
                   <Link to={getUserUrl(handle)}>{t('back')}</Link>
                 </Button>
+                <Button onClick={resetForm}>{t('sendAnother')}</Button>
               </div>
             }
           />
@@ -168,7 +168,7 @@ export default function ContributePage() {
       <PageLayout title={t('title')} variant="list" className="pb-8">
         <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-left">
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
-            <HandHeart className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <Send className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>{t('description', { name })}</span>
           </p>
 
@@ -284,15 +284,17 @@ export default function ContributePage() {
             )}
           </div>
 
-          <Button
-            type="submit"
-            disabled={submit.isPending || problem !== null || waitingForCaptcha}
-          >
-            {t('send')}
-          </Button>
-          {problem && (guestName || title || ingredients.length > 0) && (
-            <p className="text-sm text-muted-foreground">{t(`problem_${problem}`)}</p>
-          )}
+          <div className="flex flex-col gap-2">
+            <Button
+              type="submit"
+              disabled={submit.isPending || problem !== null || waitingForCaptcha}
+            >
+              {t('send')}
+            </Button>
+            {problem && (guestName || title || ingredients.length > 0) && (
+              <p className="text-sm text-muted-foreground">{t(`problem_${problem}`)}</p>
+            )}
+          </div>
           {submit.isError && (
             <p className="text-sm text-destructive" role="alert">
               {t(`error_${errorKey(submit.error)}`)}
