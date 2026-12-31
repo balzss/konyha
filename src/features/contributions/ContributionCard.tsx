@@ -44,12 +44,6 @@ export function ContributionCard({
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <RecipeGuestBadge guestName={guestName} className="font-medium text-primary" />
-          {allowPublic && (
-            <p className="flex items-center gap-1 text-muted-foreground">
-              <Globe className="size-4" aria-hidden />
-              {t('allowPublic')}
-            </p>
-          )}
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {contribution.yield && (
@@ -60,6 +54,11 @@ export function ContributionCard({
           {timeLabel && (
             <div className="flex items-center gap-1 whitespace-nowrap">
               <Timer size="1rem" aria-hidden /> {timeLabel}
+            </div>
+          )}
+          {allowPublic && (
+            <div className="flex items-center gap-1 whitespace-nowrap">
+              <Globe size="1rem" aria-hidden /> {t('allowPublic')}
             </div>
           )}
         </div>
@@ -108,21 +107,19 @@ export function ContributionCard({
       )}
 
       <div className="flex justify-end gap-2">
+        <IconButton icon={<Trash2 />} tooltip={t('reject')} onClick={onReject} disabled={busy} />
         <IconButton
-          variant="default"
-          icon={<BookPlus />}
-          tooltip={allowPublic ? t('publish') : t('saveAsPrivate')}
-          onClick={onPublish}
-          disabled={busy}
-        />
-        <IconButton
-          variant="outline"
           icon={<Pencil />}
           tooltip={t('openInEditor')}
           onClick={onOpenInEditor}
           disabled={busy}
         />
-        <IconButton icon={<Trash2 />} tooltip={t('reject')} onClick={onReject} disabled={busy} />
+        <IconButton
+          icon={<BookPlus />}
+          tooltip={allowPublic ? t('publish') : t('saveAsPrivate')}
+          onClick={onPublish}
+          disabled={busy}
+        />
       </div>
     </Card>
   )
