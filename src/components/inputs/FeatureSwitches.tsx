@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { useFeatures } from '@/hooks/use-features'
 import { useUpdateConfig } from '@/hooks/use-update-config'
-import { getErrorMessage } from '@/lib/utils'
+import { cn, getErrorMessage } from '@/lib/utils'
 
 // Typed by key, so a new feature fails to compile until it has an icon. They match the menus.
 const FEATURE_ICONS: Record<FeatureKey, LucideIcon> = {
@@ -27,17 +27,24 @@ type FeatureRowProps = {
   enabled: boolean
   saving: boolean
   onChange: (enabled: boolean) => void
+  /** One row in a list, without the box and the note on what turning it off hides */
+  compact: boolean
 }
 
 /** One feature: what it is, what turning it off hides, and its switch. */
-function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
+function FeatureRow({ feature, enabled, saving, onChange, compact }: FeatureRowProps) {
   const t = useTranslations('SettingsPage')
   const Icon = FEATURE_ICONS[feature]
   const id = `feature-${feature}`
   const isPublic = feature === 'contributions'
 
   return (
-    <div className="flex items-start gap-3 rounded-lg border p-3 sm:p-4">
+    <div
+      className={cn(
+        'flex items-start gap-3 p-3 sm:p-4',
+        compact ? 'border-b last:border-b-0' : 'rounded-lg border'
+      )}
+    >
       <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Icon className="size-5" aria-hidden />
       </div>
@@ -48,10 +55,12 @@ function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
         <p id={`${id}-description`} className="text-sm text-muted-foreground">
           {t(`feature_${feature}Description`)}
         </p>
-        {isPublic && (
+        {isPublic && !compact && (
           <p className="text-sm text-muted-foreground">{t('feature_contributionsNote')}</p>
         )}
-        <p className="text-sm text-muted-foreground/80">{t(`feature_${feature}Off`)}</p>
+        {!compact && (
+          <p className="text-sm text-muted-foreground/80">{t(`feature_${feature}Off`)}</p>
+        )}
       </div>
       <Switch
         id={id}
@@ -67,10 +76,11 @@ function FeatureRow({ feature, enabled, saving, onChange }: FeatureRowProps) {
 
 type FeatureSwitchesProps = {
   authMode: string | undefined
+  compact?: boolean
 }
 
 /** A switch for each feature the user can turn on or off. Each saves as soon as it changes. */
-export function FeatureSwitches({ authMode }: FeatureSwitchesProps) {
+export function FeatureSwitches({ authMode, compact = false }: FeatureSwitchesProps) {
   const t = useTranslations('SettingsPage')
   const features = useFeatures()
   const updateConfig = useUpdateConfig()
@@ -97,6 +107,7 @@ export function FeatureSwitches({ authMode }: FeatureSwitchesProps) {
           enabled={features[key]}
           saving={savingKey === key}
           onChange={(value) => handleChange(key, value)}
+          compact={compact}
         />
       ))}
     </>

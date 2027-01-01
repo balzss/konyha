@@ -604,6 +604,7 @@
     "profileTitle": "Ki vagy te?",
     "profileDescription": "A neved és a receptoldalad címe. Egyiket sem kötelező módosítani.",
     "featuresTitle": "Válaszd ki a funkciókat",
-    "featuresDescription": "Kapcsold be azokat a részeket, amelyeket látni szeretnél a menüben. Bármikor módosíthatod őket a Beállításokban."
+    "featuresDescription": "Kapcsold be azokat a részeket, amelyeket látni szeretnél a menüben. Bármikor módosíthatod őket a Beállításokban.",
+    "languageGroup": "Nyelv"
   }
 }

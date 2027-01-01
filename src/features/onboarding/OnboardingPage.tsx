@@ -1,23 +1,22 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
-import { Languages, SlidersHorizontal, UserPen } from 'lucide-react'
 import { useSession } from '@/app/providers/SessionProvider'
 import { Loader } from '@/components/layout/Loader'
 import { myToast } from '@/components/feedback/toast'
-import { AuthLayout } from '@/features/auth/AuthLayout'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { isClientMode } from '@/lib/client-mode'
 import { getErrorMessage } from '@/lib/utils'
 import { FeaturesStep } from './FeaturesStep'
 import { LanguageStep } from './LanguageStep'
+import { OnboardingLayout } from './OnboardingLayout'
 import { ProfileStep } from './ProfileStep'
 import { useCompleteOnboarding } from './use-complete-onboarding'
 
 const STEPS = [
-  { key: 'language', icon: Languages, Step: LanguageStep },
-  { key: 'profile', icon: UserPen, Step: ProfileStep },
-  { key: 'features', icon: SlidersHorizontal, Step: FeaturesStep },
+  { key: 'language', Step: LanguageStep },
+  { key: 'profile', Step: ProfileStep },
+  { key: 'features', Step: FeaturesStep },
 ] as const
 
 /** The first-run setup: language, name and handle, then features. Every step can be skipped. */
@@ -32,7 +31,7 @@ export default function OnboardingPage() {
   if (loading) return <Loader />
   if (!user || user.onboardedAt !== null || isClientMode) return <Navigate to="/" replace />
 
-  const { key, icon, Step } = STEPS[index]
+  const { key, Step } = STEPS[index]
   const total = STEPS.length
 
   const finish = () =>
@@ -42,7 +41,12 @@ export default function OnboardingPage() {
     })
 
   return (
-    <AuthLayout icon={icon} title={t(`${key}Title`)} description={t(`${key}Description`)} wide>
+    <OnboardingLayout
+      step={index + 1}
+      total={total}
+      title={t(`${key}Title`)}
+      description={t(`${key}Description`)}
+    >
       <Step
         actions={{
           step: index + 1,
@@ -53,6 +57,6 @@ export default function OnboardingPage() {
           onSkip: finish,
         }}
       />
-    </AuthLayout>
+    </OnboardingLayout>
   )
 }

@@ -11,7 +11,7 @@ type StepActionsProps = {
   onSkip: () => void
 }
 
-/** The step counter and the buttons under every step. The last step's Next is Finish. */
+/** The row under every step: Skip on the left, Back and Next on the right. The last step's Next is Finish. */
 export function StepActions({
   step,
   total,
@@ -22,24 +22,22 @@ export function StepActions({
   onSkip,
 }: StepActionsProps) {
   const t = useTranslations('Onboarding')
-  const last = step === total
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
-      <p className="text-center text-sm text-muted-foreground">{t('stepOf', { step, total })}</p>
-      <div className="flex justify-center gap-2">
+    <div className="flex items-center justify-between gap-2">
+      <Button variant="ghost" onClick={onSkip} disabled={busy}>
+        {t('skip')}
+      </Button>
+      <div className="flex gap-2">
         {step > 1 && (
           <Button variant="outline" onClick={onBack} disabled={busy}>
             {t('back')}
           </Button>
         )}
         <Button onClick={onNext} disabled={nextDisabled || busy}>
-          {last ? t('finish') : t('next')}
+          {step === total ? t('finish') : t('next')}
         </Button>
       </div>
-      <Button variant="ghost" className="self-center" onClick={onSkip} disabled={busy}>
-        {t('skip')}
-      </Button>
     </div>
   )
 }

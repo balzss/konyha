@@ -7,12 +7,10 @@ type AuthLayoutProps = {
   title: string
   description?: string
   children?: ReactNode
-  /** Room for content that needs more than a form's width */
-  wide?: boolean
 }
 
 /** A signed-out visitor's page: the name, a heading and the form, with no sidebar or top bar. */
-export function AuthLayout({ icon: Icon, title, description, children, wide }: AuthLayoutProps) {
+export function AuthLayout({ icon: Icon, title, description, children }: AuthLayoutProps) {
   return (
     <main className="flex min-h-dvh w-full flex-col items-center justify-center gap-6 p-4">
       <Link
@@ -21,9 +19,7 @@ export function AuthLayout({ icon: Icon, title, description, children, wide }: A
       >
         Konyha
       </Link>
-      <div
-        className={`flex w-full ${wide ? 'max-w-xl' : 'max-w-sm'} flex-col items-center gap-3 text-center`}
-      >
+      <div className="flex w-full max-w-sm flex-col items-center gap-3 text-center">
         <div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Icon className="size-6" />
         </div>

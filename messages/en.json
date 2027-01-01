@@ -604,6 +604,7 @@
     "profileTitle": "Who are you?",
     "profileDescription": "Your name and the address of your recipe page. Both are optional to change.",
     "featuresTitle": "Choose your features",
-    "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings."
+    "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings.",
+    "languageGroup": "Language"
   }
 }

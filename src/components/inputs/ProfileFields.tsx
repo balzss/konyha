@@ -1,6 +1,7 @@
 import { useTranslations } from 'use-intl'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import type { HandleStatus } from '@/hooks/use-handle-availability'
 
 type ProfileFieldsProps = {
@@ -13,6 +14,10 @@ type ProfileFieldsProps = {
   onDisplayNameChange: (displayName: string) => void
   /** For a new account, which has no links to break */
   hideChangeNote?: boolean
+  /** Inputs as wide as their container, for a page rather than a dialog */
+  fullWidth?: boolean
+  /** Shows `/u/` before the handle, so it reads as the address of the page */
+  handlePrefix?: boolean
 }
 
 /** The handle and display name inputs, with the handle's availability. The caller holds the values. */
@@ -24,8 +29,11 @@ export function ProfileFields({
   onHandleChange,
   onDisplayNameChange,
   hideChangeNote = false,
+  fullWidth = false,
+  handlePrefix = false,
 }: ProfileFieldsProps) {
   const t = useTranslations('SettingsPage')
+  const width = fullWidth ? undefined : 'max-w-xs'
 
   return (
     <>
@@ -33,17 +41,27 @@ export function ProfileFields({
         <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
           {t('handle')}
         </Label>
-        <Input
-          id="profile-handle"
-          value={handle}
-          onChange={(event) => onHandleChange(event.target.value.toLowerCase())}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={30}
-          aria-describedby="profile-handle-hint"
-          className="max-w-xs"
-        />
+        <div className={cn('relative', width)}>
+          {handlePrefix && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+            >
+              /u/
+            </span>
+          )}
+          <Input
+            id="profile-handle"
+            value={handle}
+            onChange={(event) => onHandleChange(event.target.value.toLowerCase())}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={30}
+            aria-describedby="profile-handle-hint"
+            className={handlePrefix ? 'pl-9' : undefined}
+          />
+        </div>
         <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
           {t(`handle_${status}`, { handle: savedHandle })}
         </p>
@@ -60,7 +78,7 @@ export function ProfileFields({
           value={displayName}
           onChange={(event) => onDisplayNameChange(event.target.value)}
           maxLength={100}
-          className="max-w-xs"
+          className={width}
         />
         <p className="text-sm text-muted-foreground">{t('displayNameHint')}</p>
       </div>

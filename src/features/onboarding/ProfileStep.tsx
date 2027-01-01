@@ -6,6 +6,7 @@ import { useSession } from '@/app/providers/SessionProvider'
 import { useHandleAvailability } from '@/hooks/use-handle-availability'
 import { useUpdateProfile } from '@/hooks/use-update-profile'
 import { getErrorMessage } from '@/lib/utils'
+import { StepCard } from './OnboardingLayout'
 import { StepActions } from './StepActions'
 import type { StepProps } from './step-props'
 
@@ -39,22 +40,26 @@ export function ProfileStep({ actions }: StepProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3 text-left">
-      <ProfileFields
-        handle={handle}
-        displayName={displayName}
-        savedHandle={user.handle}
-        hideChangeNote
-        status={status}
-        onHandleChange={setHandle}
-        onDisplayNameChange={setDisplayName}
-      />
+    <>
+      <StepCard>
+        <ProfileFields
+          handle={handle}
+          displayName={displayName}
+          savedHandle={user.handle}
+          hideChangeNote
+          status={status}
+          onHandleChange={setHandle}
+          onDisplayNameChange={setDisplayName}
+          fullWidth
+          handlePrefix
+        />
+      </StepCard>
       <StepActions
         {...actions}
         onNext={handleNext}
         nextDisabled={handleChanged && status !== 'available'}
         busy={actions.busy || updateProfile.isPending}
       />
-    </div>
+    </>
   )
 }

@@ -140,7 +140,8 @@ function Root() {
         <OnboardingGate>
           <Outlet />
         </OnboardingGate>
-        <BottomNav />
+        {/* The setup is the only way on until it's done, so it has no menu */}
+        {pathname !== '/welcome' && <BottomNav />}
       </div>
       <ScrollRestoration />
     </Providers>
