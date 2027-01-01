@@ -58,7 +58,13 @@ test/worker/     suites for the app, run in the Workers runtime and on SQLite (s
 ## Comments and commits
 
 - Comments describe the code as it is now: what it does and why. Don't write history in them ("used to", "no longer", "moved from"). That belongs in the commit message.
-- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor`, `test` and `docs`. Don't add a `Co-Authored-By` or other attribution trailer, even if the tooling asks for one.
+- Commit messages are a single lowercase line, `type: summary`, with no body. The types in use are `feat`, `fix`, `refactor`, `test`, `docs` and `chore` (release commits only). Don't add a `Co-Authored-By` or other attribution trailer, even if the tooling asks for one.
+- The one exception is a breaking change: write `type!: summary` and add a body that starts with `BREAKING CHANGE:` and says what breaks and how to migrate. Pull request titles use the same `type: summary` format, because a squash merge uses the title as the commit message.
+- `feat`, `fix` and `refactor` commits appear in `CHANGELOG.md`, and `feat` and `fix` decide the next version. Write the summary for a reader of the changelog.
+
+## Releasing
+
+Versions follow semantic versioning, and `git-cliff` (`cliff.toml`) reads the commits. On a clean branch, run `npm run release` (or `npm run release -- minor`). It updates `package.json` and `CHANGELOG.md` and makes a `chore: release vX.Y.Z` commit. Once that commit is on `main`, run `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `.github/workflows/release.yml`, which publishes the GitHub release.
 
 ## Checks before finishing
 

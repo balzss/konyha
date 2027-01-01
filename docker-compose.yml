@@ -1,6 +1,6 @@
 services:
   konyha:
-    build: .
+    image: ghcr.io/balzss/konyha:latest
     ports:
       - '8080:8080'
     volumes:

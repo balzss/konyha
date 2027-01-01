@@ -21,9 +21,8 @@ You host it yourself: on your own server with Docker, on Cloudflare, or as a sta
 Docker quick start:
 
 ```sh
-git clone https://github.com/balzss/konyha.git
-cd konyha
-ADMIN_IDENTITY=you@example.com docker compose up --build
+curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
+ADMIN_IDENTITY=you@example.com docker compose up
 docker compose logs konyha | grep "Create the admin"
 ```
 

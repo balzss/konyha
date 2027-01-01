@@ -8,10 +8,11 @@ This runs the Node server with a SQLite file on a volume. It suits a home server
 ## Start it
 
 ```sh
-git clone https://github.com/balzss/konyha.git
-cd konyha
-ADMIN_IDENTITY=you@example.com docker compose up --build
+curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
+ADMIN_IDENTITY=you@example.com docker compose up
 ```
+
+This pulls the latest release from `ghcr.io/balzss/konyha`. The image is built for amd64 and arm64. To pin a version, replace `latest` in the compose file with a tag like `0.2.0`.
 
 The site is on http://localhost:8080. The database lives in the `konyha-data` volume (`/data/konyha.db`). The app applies any new migrations when it starts.
 
@@ -38,7 +39,7 @@ A compose file with [Caddy](https://caddyserver.com/docs/caddyfile/directives/re
 ```yaml
 services:
   konyha:
-    build: .
+    image: ghcr.io/balzss/konyha:latest
     environment:
       PUBLIC_URL: https://recipes.example.com
       TRUSTED_PROXY_HEADER: X-Forwarded-For
@@ -83,11 +84,23 @@ The volume name starts with your compose project name. `docker volume ls` shows 
 ## Updating
 
 ```sh
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-Back up first. New migrations run when the container starts.
+Back up first. New migrations run when the container starts. The [changelog](https://github.com/balzss/konyha/releases) lists what changed in each release.
+
+## Build from source
+
+To run unreleased changes, build the image yourself:
+
+```sh
+git clone https://github.com/balzss/konyha.git
+cd konyha
+docker build -t konyha .
+```
+
+Then set `image: konyha` in the compose file.
 
 ## Starter recipes
 

@@ -25,6 +25,7 @@
     "db:seed:local": "wrangler d1 execute konyha --local --file=db/seed.sql",
     "db:seed:remote": "wrangler d1 execute konyha --remote --file=db/seed.sql",
     "db:gen-seed": "tsx scripts/gen-seed.ts",
+    "release": "tsx scripts/release.ts",
     "prepare": "husky"
   },
   "dependencies": {
@@ -75,6 +76,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "git-cliff": "^2.14.2",
     "html-to-image": "^1.11.13",
     "husky": "^9.1.7",
     "idb-keyval": "^6.3.0",
