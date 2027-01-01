@@ -2,6 +2,30 @@
 
 All notable changes to Konyha. Versions follow [semantic versioning](https://semver.org).
 
+## 0.1.1 - 2027-01-01
+
+### Features
+
+- Show only the form on the sign-in, signup and reset pages
+- Show the version in the sidebar and link it to its release
+- Track whether a user finished onboarding
+- Add a first-run onboarding for language, name, handle and features
+- Leave the handle empty in onboarding and generate plain handles without the u- prefix
+- Require a handle in onboarding and trim the handle hints
+
+### Fixes
+
+- Lower the minimum password length to 8
+- Show the full page address in the handle hint and use a dropdown for the language
+- Space out the sign-in and password fields and keep the button still when an error shows
+- Skip the language saved toast in onboarding
+- Choose a or az before names in Hungarian messages
+
+### Refactors
+
+- Remove the unused site name
+- Share the language, feature and profile fields between settings and onboarding
+- Redesign the onboarding layout
 ## 0.1.0 - 2027-01-01
 
 ### Features
