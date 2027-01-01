@@ -48,9 +48,9 @@
     "displayName": "Display name",
     "displayNameHint": "Shown on your page and on your recipes. Leave it empty to use your handle.",
     "handle_unchanged": "Your page is at {url}.",
-    "handle_invalid": "Use 3 to 30 lowercase letters, digits or hyphens. Some words are reserved.",
+    "handle_invalid": "Use 3 to 30 lowercase letters, digits or hyphens.",
     "handle_checking": "Checking...",
-    "handle_available": "Available. Your page will be at {url}.",
+    "handle_available": "Your page will be at {url}.",
     "handle_taken": "Already taken",
     "handleChangeNote": "Changing your handle breaks old links to your page. Links to single recipes keep working.",
     "saveProfile": "Save profile",
@@ -115,8 +115,7 @@
     "signedInLabel": "Signed in",
     "signedOutLabel": "Not signed in",
     "languageDescription": "The site's display language. Visitors to your profile and recipes see it in this language too.",
-    "customize": "Customize",
-    "handle_empty": "Leave it empty to keep a generated address: {url}."
+    "customize": "Customize"
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",
@@ -603,7 +602,7 @@
     "languageTitle": "Welcome to Konyha",
     "languageDescription": "Pick the language you want to use. You can change it later in Settings.",
     "profileTitle": "Who are you?",
-    "profileDescription": "Your name and the address of your recipe page. Both are optional to change.",
+    "profileDescription": "Your name and the address of your recipe page.",
     "featuresTitle": "Choose your features",
     "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings.",
     "languageGroup": "Language",

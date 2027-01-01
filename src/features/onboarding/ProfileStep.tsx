@@ -16,15 +16,15 @@ export function ProfileStep({ actions }: StepProps) {
   const tOnboarding = useTranslations('Onboarding')
   const { user } = useSession()
   const updateProfile = useUpdateProfile()
-  // Starts empty: the generated handle is what an empty field keeps, not something to edit
+  // Starts empty, so the generated handle isn't offered as if it were a choice
   const [handle, setHandle] = useState('')
   const [displayName, setDisplayName] = useState(user?.displayName ?? '')
-  const status = useHandleAvailability(handle || (user?.handle ?? ''), user?.handle ?? '')
+  const status = useHandleAvailability(handle, user?.handle ?? '')
 
   if (!user) return null
 
   const nameChanged = displayName.trim() !== (user.displayName ?? '')
-  const handleChanged = handle !== '' && handle !== user.handle
+  const handleChanged = handle !== user.handle
 
   const handleNext = () => {
     if (!nameChanged && !handleChanged) return actions.onNext()
@@ -59,7 +59,7 @@ export function ProfileStep({ actions }: StepProps) {
       <StepActions
         {...actions}
         onNext={handleNext}
-        nextDisabled={handleChanged && status !== 'available'}
+        nextDisabled={handle === '' || (handleChanged && status !== 'available')}
         busy={actions.busy || updateProfile.isPending}
       />
     </>

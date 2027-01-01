@@ -16,7 +16,7 @@ type ProfileFieldsProps = {
   hideChangeNote?: boolean
   /** Inputs as wide as their container, for a page rather than a dialog */
   fullWidth?: boolean
-  /** For a handle that can stay empty: the hint then says the generated one is kept */
+  /** For a handle that starts empty and must be filled in: nothing is said about it until then */
   handlePlaceholder?: string
 }
 
@@ -56,9 +56,13 @@ export function ProfileFields({
             aria-describedby="profile-handle-hint"
           />
         </div>
-        <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
+        <p
+          id="profile-handle-hint"
+          className="min-h-5 text-sm text-muted-foreground"
+          aria-live="polite"
+        >
           {handle === '' && handlePlaceholder !== undefined
-            ? t('handle_empty', { url: pageUrl })
+            ? null
             : t(`handle_${status}`, { url: pageUrl })}
         </p>
         {!hideChangeNote && handle !== savedHandle && (

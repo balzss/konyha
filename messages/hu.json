@@ -48,9 +48,9 @@
     "displayName": "Megjelenített név",
     "displayNameHint": "Az oldaladon és a receptjeidnél jelenik meg. Ha üresen hagyod, az azonosítód látszik.",
     "handle_unchanged": "Az oldalad címe: {url}.",
-    "handle_invalid": "3-30 kisbetű, számjegy vagy kötőjel. Néhány szó le van foglalva.",
+    "handle_invalid": "3-30 kisbetű, számjegy vagy kötőjel.",
     "handle_checking": "Ellenőrzés...",
-    "handle_available": "Szabad. Az oldalad címe ez lesz: {url}.",
+    "handle_available": "Az oldalad címe ez lesz: {url}.",
     "handle_taken": "Már foglalt",
     "handleChangeNote": "Az azonosító megváltoztatásával a régi oldallinkek megszűnnek. Az egyes receptek linkjei tovább működnek.",
     "saveProfile": "Profil mentése",
@@ -115,8 +115,7 @@
     "signedInLabel": "Bejelentkezve",
     "signedOutLabel": "Nincs bejelentkezve",
     "languageDescription": "Az oldal megjelenítési nyelve. A profilodat és a receptjeidet a látogatók is ezen a nyelven látják.",
-    "customize": "Testreszabás",
-    "handle_empty": "Hagyd üresen, és egy generált cím marad: {url}."
+    "customize": "Testreszabás"
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -603,7 +602,7 @@
     "languageTitle": "Üdvözlünk a Konyhában",
     "languageDescription": "Válaszd ki a használni kívánt nyelvet. Később a Beállításokban módosíthatod.",
     "profileTitle": "Ki vagy te?",
-    "profileDescription": "A neved és a receptoldalad címe. Egyiket sem kötelező módosítani.",
+    "profileDescription": "A neved és a receptoldalad címe.",
     "featuresTitle": "Válaszd ki a funkciókat",
     "featuresDescription": "Kapcsold be azokat a részeket, amelyeket látni szeretnél a menüben. Bármikor módosíthatod őket a Beállításokban.",
     "languageGroup": "Nyelv",

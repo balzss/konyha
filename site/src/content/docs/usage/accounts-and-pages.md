@@ -21,7 +21,7 @@ The first time someone signs in, Konyha shows a setup with three steps:
 2. Display name and handle.
 3. Which features to show.
 
-Each choice saves as you go, and every step has a **Skip setup** button. Skipping keeps a generated handle and the default features, and so does leaving the handle empty. The setup shows once per account. Accounts that existed before it was added don't see it. Everything in it is also in **Settings**. With `AUTH_MODE=none` nobody signs in, so there is no setup.
+Each choice saves as you go. The handle is required to move on from step 2. Every step also has a **Skip setup** button, which keeps a generated handle and the default features. The setup shows once per account. Accounts that existed before it was added don't see it. Everything in it is also in **Settings**. With `AUTH_MODE=none` nobody signs in, so there is no setup.
 
 ## The admin
 
