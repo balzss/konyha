@@ -1,11 +1,14 @@
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { cloudflare } from '@cloudflare/vite-plugin'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Shown in the sidebar footer, so a stale installed app is easy to spot.
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
+
+// Shown in the sidebar footer popover, and busts the cached queries when the build changes.
 function gitSha() {
   try {
     return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
@@ -22,6 +25,7 @@ const client = process.env.VITE_MODE === 'client'
 export default defineConfig({
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __APP_VERSION__: JSON.stringify(version),
     __BUILD_SHA__: JSON.stringify(gitSha()),
   },
   plugins: [
