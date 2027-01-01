@@ -42,7 +42,6 @@ export function NewPasswordFields({
           onChange={(event) => onPasswordChange(event.target.value)}
           maxLength={MAX_PASSWORD_LENGTH}
           aria-describedby={`${idPrefix}-password-hint`}
-          className="max-w-xs"
         />
         <p id={`${idPrefix}-password-hint`} className="text-sm text-muted-foreground">
           {t('passwordHint', { min: MIN_PASSWORD_LENGTH })}
@@ -59,7 +58,6 @@ export function NewPasswordFields({
           value={confirm}
           onChange={(event) => onConfirmChange(event.target.value)}
           maxLength={MAX_PASSWORD_LENGTH}
-          className="max-w-xs"
         />
         {problem === 'passwordMismatch' && confirm && (
           <p className="text-sm text-destructive" role="alert">

@@ -19,7 +19,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-xs flex-col gap-3 text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
       <div className="flex flex-col gap-1">
         <Label htmlFor="login-email" className="text-sm text-muted-foreground">
           {t('email')}

@@ -3,17 +3,15 @@ import { Navigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'use-intl'
 import { LinkIcon, UserPlus } from 'lucide-react'
-import { PageShell } from '@/app/layout/PageShell'
 import { useSession } from '@/app/providers/SessionProvider'
-import { EmptyState } from '@/components/layout/EmptyState'
 import { Loader } from '@/components/layout/Loader'
-import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { api } from '@/lib/api'
 import { getErrorMessage } from '@/lib/utils'
+import { AuthLayout } from './AuthLayout'
 import { NewPasswordFields, newPasswordProblem } from './NewPasswordFields'
 import { useSignup } from './use-auth'
 
@@ -30,7 +28,7 @@ function SignupForm({ token, fixedEmail }: { token: string; fixedEmail: string |
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-xs flex-col gap-3 text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
       <div className="flex flex-col gap-1">
         <Label htmlFor="signup-email" className="text-sm text-muted-foreground">
           {t('email')}
@@ -86,26 +84,23 @@ export default function SignupPage() {
 
   if (signedIn) return <Navigate to="/" replace />
 
-  return (
-    <PageShell>
-      <PageLayout>
-        {isPending ? (
-          <Loader />
-        ) : data ? (
-          <EmptyState
-            icon={UserPlus}
-            title={t('signupTitle')}
-            description={t('signupDescription')}
-            action={<SignupForm token={token} fixedEmail={data.identity} />}
-          />
-        ) : (
-          <EmptyState
-            icon={LinkIcon}
-            title={t('linkInvalidTitle')}
-            description={t('linkInvalidDescription')}
-          />
-        )}
-      </PageLayout>
-    </PageShell>
+  if (isPending) {
+    return (
+      <AuthLayout icon={UserPlus} title={t('signupTitle')}>
+        <Loader />
+      </AuthLayout>
+    )
+  }
+
+  return data ? (
+    <AuthLayout icon={UserPlus} title={t('signupTitle')} description={t('signupDescription')}>
+      <SignupForm token={token} fixedEmail={data.identity} />
+    </AuthLayout>
+  ) : (
+    <AuthLayout
+      icon={LinkIcon}
+      title={t('linkInvalidTitle')}
+      description={t('linkInvalidDescription')}
+    />
   )
 }

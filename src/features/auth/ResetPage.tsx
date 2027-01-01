@@ -2,13 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { KeyRound } from 'lucide-react'
-import { PageShell } from '@/app/layout/PageShell'
 import { useSession } from '@/app/providers/SessionProvider'
-import { EmptyState } from '@/components/layout/EmptyState'
-import { PageLayout } from '@/components/layout/PageLayout'
 import { Button } from '@/components/ui/button'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { getErrorMessage } from '@/lib/utils'
+import { AuthLayout } from './AuthLayout'
 import { NewPasswordFields, newPasswordProblem } from './NewPasswordFields'
 import { useResetPassword } from './use-auth'
 
@@ -24,7 +22,7 @@ function ResetForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-xs flex-col gap-3 text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
       <NewPasswordFields
         idPrefix="reset"
         password={password}
@@ -57,15 +55,8 @@ export default function ResetPage() {
   if (signedIn) return <Navigate to="/" replace />
 
   return (
-    <PageShell>
-      <PageLayout>
-        <EmptyState
-          icon={KeyRound}
-          title={t('resetTitle')}
-          description={t('resetDescription')}
-          action={<ResetForm token={token} />}
-        />
-      </PageLayout>
-    </PageShell>
+    <AuthLayout icon={KeyRound} title={t('resetTitle')} description={t('resetDescription')}>
+      <ResetForm token={token} />
+    </AuthLayout>
   )
 }

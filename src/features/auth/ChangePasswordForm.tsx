@@ -33,7 +33,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-3">
       <Label>{t('changePassword')}</Label>
       <div className="flex flex-col gap-1">
         <Label htmlFor="change-current" className="text-sm text-muted-foreground">
@@ -46,7 +46,6 @@ export function ChangePasswordForm() {
           value={current}
           onChange={(event) => setCurrent(event.target.value)}
           maxLength={MAX_PASSWORD_LENGTH}
-          className="max-w-xs"
         />
       </div>
       <NewPasswordFields
