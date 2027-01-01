@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import app from '../../worker'
 import * as db from '../../worker/db'
 import type { Env } from '../../worker/env'
+import { MIN_PASSWORD_LENGTH } from '../../shared/auth'
 import { hashToken, newToken } from '../../worker/tokens'
 import { resetData, testEnv, withEnv } from './helpers'
 
@@ -172,6 +173,14 @@ describe('local accounts', () => {
         (await post('/api/auth/signup', { token, email: 'a@example.com', password: PASSWORD }))
           .status
       ).toBe(201)
+    })
+
+    it('takes a password of the minimum length and refuses one character less', async () => {
+      const token = await makeLink()
+      const signup = (password: string) =>
+        post('/api/auth/signup', { token, email: 'a@example.com', password })
+      expect((await signup('a'.repeat(MIN_PASSWORD_LENGTH - 1))).status).toBe(400)
+      expect((await signup('a'.repeat(MIN_PASSWORD_LENGTH))).status).toBe(201)
     })
 
     it('lets the admin keep rows from before accounts, and nobody else claim them', async () => {
