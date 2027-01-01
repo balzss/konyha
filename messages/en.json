@@ -590,5 +590,20 @@
     "rejectFailed": "Could not delete the submission. Try again.",
     "emptyTitle": "Nothing waiting",
     "emptyDescription": "Recipes that guests send you show up here. Nothing is public until you publish it."
+  },
+  "Onboarding": {
+    "title": "Welcome",
+    "failed": "Couldn't finish the setup.",
+    "stepOf": "Step {step} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip setup",
+    "languageTitle": "Welcome to Konyha",
+    "languageDescription": "Pick the language you want to use. You can change it later in Settings.",
+    "profileTitle": "Who are you?",
+    "profileDescription": "Your name and the address of your recipe page. Both are optional to change.",
+    "featuresTitle": "Choose your features",
+    "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings."
   }
 }

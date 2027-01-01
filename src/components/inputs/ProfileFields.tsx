@@ -11,6 +11,8 @@ type ProfileFieldsProps = {
   status: HandleStatus
   onHandleChange: (handle: string) => void
   onDisplayNameChange: (displayName: string) => void
+  /** For a new account, which has no links to break */
+  hideChangeNote?: boolean
 }
 
 /** The handle and display name inputs, with the handle's availability. The caller holds the values. */
@@ -21,6 +23,7 @@ export function ProfileFields({
   status,
   onHandleChange,
   onDisplayNameChange,
+  hideChangeNote = false,
 }: ProfileFieldsProps) {
   const t = useTranslations('SettingsPage')
 
@@ -44,7 +47,7 @@ export function ProfileFields({
         <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
           {t(`handle_${status}`, { handle: savedHandle })}
         </p>
-        {handle !== savedHandle && (
+        {!hideChangeNote && handle !== savedHandle && (
           <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>
         )}
       </div>

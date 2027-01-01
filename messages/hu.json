@@ -590,5 +590,20 @@
     "rejectFailed": "Nem sikerült törölni az ajánlást. Próbáld újra.",
     "emptyTitle": "Nincs függőben lévő recept",
     "emptyDescription": "Itt jelennek meg a vendégek által ajánlott receptek. Semmi sem nyilvános, amíg nem teszed közzé."
+  },
+  "Onboarding": {
+    "title": "Üdvözlünk",
+    "failed": "Nem sikerült befejezni a beállítást.",
+    "stepOf": "{step}. lépés a(z) {total} közül",
+    "back": "Vissza",
+    "next": "Tovább",
+    "finish": "Kész",
+    "skip": "Beállítás kihagyása",
+    "languageTitle": "Üdvözlünk a Konyhában",
+    "languageDescription": "Válaszd ki a használni kívánt nyelvet. Később a Beállításokban módosíthatod.",
+    "profileTitle": "Ki vagy te?",
+    "profileDescription": "A neved és a receptoldalad címe. Egyiket sem kötelező módosítani.",
+    "featuresTitle": "Válaszd ki a funkciókat",
+    "featuresDescription": "Kapcsold be azokat a részeket, amelyeket látni szeretnél a menüben. Bármikor módosíthatod őket a Beállításokban."
   }
 }

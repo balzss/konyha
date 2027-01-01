@@ -1,0 +1,60 @@
+import { useState } from 'react'
+import { useTranslations } from 'use-intl'
+import { ProfileFields } from '@/components/inputs/ProfileFields'
+import { myToast } from '@/components/feedback/toast'
+import { useSession } from '@/app/providers/SessionProvider'
+import { useHandleAvailability } from '@/hooks/use-handle-availability'
+import { useUpdateProfile } from '@/hooks/use-update-profile'
+import { getErrorMessage } from '@/lib/utils'
+import { StepActions } from './StepActions'
+import type { StepProps } from './step-props'
+
+/** The display name and handle. Next saves what changed, and a taken handle blocks it. */
+export function ProfileStep({ actions }: StepProps) {
+  const t = useTranslations('SettingsPage')
+  const { user } = useSession()
+  const updateProfile = useUpdateProfile()
+  const [handle, setHandle] = useState(user?.handle ?? '')
+  const [displayName, setDisplayName] = useState(user?.displayName ?? '')
+  const status = useHandleAvailability(handle, user?.handle ?? '')
+
+  if (!user) return null
+
+  const nameChanged = displayName.trim() !== (user.displayName ?? '')
+  const handleChanged = handle !== user.handle
+
+  const handleNext = () => {
+    if (!nameChanged && !handleChanged) return actions.onNext()
+    updateProfile.mutate(
+      {
+        ...(handleChanged && { handle }),
+        ...(nameChanged && { displayName: displayName.trim() }),
+      },
+      {
+        onSuccess: actions.onNext,
+        onError: (error) =>
+          myToast({ message: t('profileFailed', { message: getErrorMessage(error) }) }),
+      }
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-3 text-left">
+      <ProfileFields
+        handle={handle}
+        displayName={displayName}
+        savedHandle={user.handle}
+        hideChangeNote
+        status={status}
+        onHandleChange={setHandle}
+        onDisplayNameChange={setDisplayName}
+      />
+      <StepActions
+        {...actions}
+        onNext={handleNext}
+        nextDisabled={handleChanged && status !== 'available'}
+        busy={actions.busy || updateProfile.isPending}
+      />
+    </div>
+  )
+}

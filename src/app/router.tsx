@@ -13,6 +13,7 @@ import HomePage from '@/features/recipes/pages/HomePage'
 import IdeasPage from '@/features/ideas/IdeasPage'
 import KnowledgeEntryPage from '@/features/knowledge/KnowledgeEntryPage'
 import KnowledgePage from '@/features/knowledge/KnowledgePage'
+import OnboardingPage from '@/features/onboarding/OnboardingPage'
 import SettingsPage from '@/features/settings/SettingsPage'
 import ShoppingListPage from '@/features/shopping-list/ShoppingListPage'
 import { BottomNav } from '@/app/layout/BottomNav'
@@ -23,6 +24,7 @@ import { RecipeRoute } from '@/features/recipes/routes'
 import NotFoundPage from './NotFoundPage'
 import ErrorPage from './ErrorPage'
 import HomeRedirect from './HomeRedirect'
+import { OnboardingGate } from './OnboardingGate'
 import { isClientMode } from '@/lib/client-mode'
 import ContributionsPage from '@/features/contributions/ContributionsPage'
 import ContributePage from '@/features/contributions/ContributePage'
@@ -135,7 +137,9 @@ function Root() {
     <Providers>
       {/* SidebarProvider is a flex row; stack the page above the BottomNav spacer */}
       <div data-page={pageKind(pathname)} className="flex w-full min-w-0 flex-col">
-        <Outlet />
+        <OnboardingGate>
+          <Outlet />
+        </OnboardingGate>
         <BottomNav />
       </div>
       <ScrollRestoration />
@@ -160,6 +164,7 @@ export const router = createRouter([
           { path: '/login', element: <LoginPage /> },
           { path: '/signup/:token', element: <SignupPage /> },
           { path: '/reset/:token', element: <ResetPage /> },
+          { path: '/welcome', element: <OnboardingPage /> },
           { path: '/settings', element: <SettingsPage /> },
           ...Object.values(featureRoutes),
           {
