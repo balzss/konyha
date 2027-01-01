@@ -1,7 +1,6 @@
 import { useTranslations } from 'use-intl'
-import { Download, FileUp } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfig } from '@/hooks/use-config'
@@ -12,9 +11,10 @@ import { UsersDialog } from '@/features/admin/UsersDialog'
 import { SignInOutButton } from '@/features/auth/SignInOutButton'
 import { LanguageSelect } from '@/components/inputs/LanguageSelect'
 import { ThemeSelect } from '@/components/inputs/ThemeSelect'
+import { ImportButton } from '@/components/inputs/ImportButton'
+import { useImportExport } from '@/hooks/use-import-export'
 import { PasswordRow } from './PasswordRow'
 import { ProfileDialog } from './ProfileDialog'
-import { useImportExport } from './use-import-export'
 import { useStorageSafety } from './use-storage-safety'
 import { useSession } from '@/app/providers/SessionProvider'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -88,25 +88,7 @@ export default function SettingsPage() {
                     <Download />
                     {t('export')}
                   </Button>
-                  <Button
-                    asChild
-                    variant="outline"
-                    className="cursor-pointer"
-                    aria-disabled={importing}
-                  >
-                    <Label htmlFor="import-button">
-                      <FileUp />
-                      {importing ? t('importing') : t('import')}
-                    </Label>
-                  </Button>
-                  <input
-                    type="file"
-                    id="import-button"
-                    className="hidden"
-                    onChange={handleImport}
-                    disabled={importing}
-                    accept=".json"
-                  />
+                  <ImportButton id="import-button" onImport={handleImport} importing={importing} />
                 </div>
               </SettingsRow>
               {isClientMode && (

@@ -17,6 +17,7 @@ import { RecipeCard } from '@/features/recipes/components/RecipeCard'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { myToast } from '@/components/feedback/toast'
 import { EmptyState } from '@/components/layout/EmptyState'
+import { ImportButton } from '@/components/inputs/ImportButton'
 import { NewRecipeButton } from '@/features/recipes/components/NewRecipeButton'
 import { RecipeFilters } from '@/features/recipes/components/RecipeFilters'
 import { TopBarSearchSelect } from '@/features/recipes/components/TopBarSearchSelect'
@@ -26,6 +27,7 @@ import { useRecipeMutations } from '@/features/recipes/hooks/use-recipe-mutation
 import { useTags } from '@/features/tags/use-tags'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { useFeatures } from '@/hooks/use-features'
+import { useImportExport } from '@/hooks/use-import-export'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { useViewPreferences } from '@/hooks/use-view-preferences'
 import { searchRecipes, type ContentMatch } from '@/features/recipes/lib/search'
@@ -44,6 +46,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const { handle, isOwn } = usePageOwner()
   const { archive: archiveEnabled } = useFeatures()
+  const { handleImport, importing } = useImportExport()
 
   const {
     sort: sortOption,
@@ -288,11 +291,21 @@ export default function HomePage() {
             action={
               isOwn &&
               !searching && (
-                <Button asChild>
-                  <Link to="/r/new" viewTransition className="inline-flex items-center gap-2">
-                    <FilePlus /> {tNav('new-recipe-button')}
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button asChild>
+                    <Link to="/r/new" viewTransition className="inline-flex items-center gap-2">
+                      <FilePlus /> {tNav('new-recipe-button')}
+                    </Link>
+                  </Button>
+                  {/* Importing replaces the whole library, so only an empty one offers it */}
+                  {statusFilter === 'all' && !activeTagIds?.length && (
+                    <ImportButton
+                      id="import-button"
+                      onImport={handleImport}
+                      importing={importing}
+                    />
+                  )}
+                </div>
               )
             }
           />
