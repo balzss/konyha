@@ -2,7 +2,6 @@
 
 ## Before 1.0
 
-- Add undo and redo wherever they help, for example on the shopping list.
 - Improve the README and the docs site.
 - Rethink the branding, logo and icons.
 
