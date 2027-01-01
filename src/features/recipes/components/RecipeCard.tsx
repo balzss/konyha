@@ -182,14 +182,14 @@ export const RecipeCard = memo(function RecipeCard({
       )}
       <CardFooter className="mt-auto flex-col items-stretch gap-3 p-0 sm:flex-row sm:flex-wrap sm:items-end">
         {/* Tags and actions share a row from sm up and stack on phones. Each tag line is as tall
-            as an action button (28 px, so 3 px above and below the 22 px tag), which keeps their
+            as an action button (36 px, so 7 px above and below the 22 px tag), which keeps their
             centres on one line even when the tags wrap. */}
         {tags.length > 0 && (
           <div className={cn('flex flex-wrap gap-x-2 gap-y-0.5', draftDim)}>
             {tags.map((tag) => (
               <Badge
                 key={tag.id}
-                className={cn('my-[3px]', !archivedMode && !selectionMode && 'cursor-pointer')}
+                className={cn('my-[7px]', !archivedMode && !selectionMode && 'cursor-pointer')}
                 variant={archivedMode ? 'outline' : 'default'}
               >
                 {archivedMode || selectionMode ? (
@@ -203,7 +203,7 @@ export const RecipeCard = memo(function RecipeCard({
         )}
         <div
           className={cn(
-            'ml-auto flex gap-2 [&_a]:h-7 [&_a]:w-7 [&_button]:h-7 [&_button]:w-7 transition-all duration-100 ease-in-out',
+            'ml-auto flex gap-2 transition-all duration-100 ease-in-out',
             // Hidden until hover or keyboard focus on devices that can hover. Touch devices always show them.
             '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none',
             'group-hover/card:opacity-100 group-hover/card:pointer-events-auto',

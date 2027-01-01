@@ -142,7 +142,6 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         <IconButton
           icon={<ArchiveRestore />}
           tooltip={t('restore')}
-          iconSize="small"
           onClick={() => handleArchiveRecipe(false)}
         />
       )
@@ -155,7 +154,6 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
         <IconButton
           icon={<Pencil />}
           tooltip={t('edit')}
-          iconSize="small"
           href={getRecipeEditUrl(id)}
           state={{ backOnClose: true }}
           viewTransition
@@ -163,13 +161,13 @@ export function RecipeCardActions({ recipeData, archivedMode, onSelect }: Recipe
       )}
       <ShareDialog
         recipe={recipeData}
-        trigger={<IconButton icon={<Share2 />} tooltip={t('share')} iconSize="small" />}
+        trigger={<IconButton icon={<Share2 />} tooltip={t('share')} />}
         recipeUrl={recipeUrl}
       />
       {isOwner && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} iconSize="small" />
+            <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} />
           </DropdownMenuTrigger>
           {/* The menu is portaled, but React clicks still bubble to the card, which would toggle the selection back off */}
           <DropdownMenuContent
