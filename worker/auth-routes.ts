@@ -239,6 +239,11 @@ adminLinkRoutes.post('/signup-links', async (c) => {
 adminLinkRoutes.post('/users/:id/reset-link', async (c) => {
   const user = await db.getUserById(c.env.DB, c.req.param('id'))
   if (!user) return c.json({ message: 'User not found' }, 404)
+  // Your own password changes in settings. A link for yourself can't recover anything, because
+  // making it needs a session.
+  if (user.id === c.var.user!.id) {
+    return c.json({ message: 'Change your own password in settings' }, 400)
+  }
   const secret = newToken()
   const { expiresAt } = await db.createAuthToken(c.env.DB, {
     tokenHash: await hashToken(secret),

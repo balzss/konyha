@@ -187,7 +187,7 @@ function UserList() {
                 <dd>{new Date(user.createdAt).toLocaleDateString(locale)}</dd>
               </dl>
               <div className="flex flex-wrap gap-2">
-                {isLocal && (
+                {isLocal && user.id !== me?.id && (
                   <Button
                     variant="outline"
                     size="sm"

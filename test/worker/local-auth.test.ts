@@ -524,6 +524,13 @@ describe('local accounts', () => {
       expect((await post('/api/admin/users/nobody/reset-link', {}, admin)).status).toBe(404)
     })
 
+    it("doesn't make a reset link for the signed-in admin", async () => {
+      const admin = await signUp(ADMIN, PASSWORD, ADMIN)
+      const adminId = ((await (await call('/api/me', { cookie: admin })).json()) as { id: string })
+        .id
+      expect((await post(`/api/admin/users/${adminId}/reset-link`, {}, admin)).status).toBe(400)
+    })
+
     it('removes a user, ending their session and ruling out their login and reset link', async () => {
       const admin = await signUp(ADMIN, PASSWORD, ADMIN)
       const cara = await signUp('cara@example.com')
