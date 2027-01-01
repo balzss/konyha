@@ -115,7 +115,8 @@
     "signedInLabel": "Signed in",
     "signedOutLabel": "Not signed in",
     "languageDescription": "The site's display language. Visitors to your profile and recipes see it in this language too.",
-    "customize": "Customize"
+    "customize": "Customize",
+    "handle_empty": "Leave it empty to keep a generated address: {url}."
   },
   "RecipeCard": {
     "match_ingredient": "Ingredient",
@@ -605,6 +606,7 @@
     "profileDescription": "Your name and the address of your recipe page. Both are optional to change.",
     "featuresTitle": "Choose your features",
     "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings.",
-    "languageGroup": "Language"
+    "languageGroup": "Language",
+    "handlePlaceholder": "e.g. anna"
   }
 }

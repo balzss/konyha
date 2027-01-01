@@ -16,9 +16,9 @@ export function isValidHandle(handle: string): boolean {
   )
 }
 
-/** A short, unguessable handle for a new user. */
+/** A short, unguessable handle for a new user who hasn't picked one. */
 export function randomHandle(): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
   const bytes = crypto.getRandomValues(new Uint8Array(10))
-  return `u-${Array.from(bytes, (byte) => chars[byte % chars.length]).join('')}`
+  return Array.from(bytes, (byte) => chars[byte % chars.length]).join('')
 }

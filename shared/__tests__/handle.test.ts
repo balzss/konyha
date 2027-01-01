@@ -30,4 +30,8 @@ describe('randomHandle', () => {
     expect(handles.size).toBe(20)
     for (const handle of handles) expect(isValidHandle(handle)).toBe(true)
   })
+
+  it('is plain, so the page address reads /u/<handle> and not /u/u-<handle>', () => {
+    expect(randomHandle()).toMatch(/^[a-z0-9]{10}$/)
+  })
 })

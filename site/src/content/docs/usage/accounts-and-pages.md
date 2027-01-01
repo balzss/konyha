@@ -7,7 +7,7 @@ Every user has their own recipes, tags, ideas, knowledge entries and shopping li
 
 ## Personal pages
 
-Each user's recipes live at `/u/<handle>`. A handle is 3 to 30 characters: lowercase letters, digits and hyphens. A few words are reserved, such as `api`, `login` and `settings`. New accounts start with a random handle. Change it in the [first sign-in setup](#first-sign-in) or later in **Settings, Profile**, where the app tells you whether a handle is free. Old `/u/` links stop working after a change, but links to single recipes (`/r/<id>`) keep working.
+Each user's recipes live at `/u/<handle>`. A handle is 3 to 30 characters: lowercase letters, digits and hyphens. A few words are reserved, such as `api`, `login` and `settings`. New accounts start with a generated handle, a string of ten letters and digits. Change it in the [first sign-in setup](#first-sign-in) or later in **Settings, Profile**, where the app tells you whether a handle is free. Old `/u/` links stop working after a change, but links to single recipes (`/r/<id>`) keep working.
 
 A display name is optional. It appears on the page and on recipes, and falls back to the handle.
 
@@ -21,7 +21,7 @@ The first time someone signs in, Konyha shows a setup with three steps:
 2. Display name and handle.
 3. Which features to show.
 
-Each choice saves as you go, and every step has a **Skip setup** button. Skipping keeps the random handle and the default features. The setup shows once per account. Accounts that existed before it was added don't see it. Everything in it is also in **Settings**. With `AUTH_MODE=none` nobody signs in, so there is no setup.
+Each choice saves as you go, and every step has a **Skip setup** button. Skipping keeps a generated handle and the default features, and so does leaving the handle empty. The setup shows once per account. Accounts that existed before it was added don't see it. Everything in it is also in **Settings**. With `AUTH_MODE=none` nobody signs in, so there is no setup.
 
 ## The admin
 

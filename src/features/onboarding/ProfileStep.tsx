@@ -13,16 +13,18 @@ import type { StepProps } from './step-props'
 /** The display name and handle. Next saves what changed, and a taken handle blocks it. */
 export function ProfileStep({ actions }: StepProps) {
   const t = useTranslations('SettingsPage')
+  const tOnboarding = useTranslations('Onboarding')
   const { user } = useSession()
   const updateProfile = useUpdateProfile()
-  const [handle, setHandle] = useState(user?.handle ?? '')
+  // Starts empty: the generated handle is what an empty field keeps, not something to edit
+  const [handle, setHandle] = useState('')
   const [displayName, setDisplayName] = useState(user?.displayName ?? '')
-  const status = useHandleAvailability(handle, user?.handle ?? '')
+  const status = useHandleAvailability(handle || (user?.handle ?? ''), user?.handle ?? '')
 
   if (!user) return null
 
   const nameChanged = displayName.trim() !== (user.displayName ?? '')
-  const handleChanged = handle !== user.handle
+  const handleChanged = handle !== '' && handle !== user.handle
 
   const handleNext = () => {
     if (!nameChanged && !handleChanged) return actions.onNext()
@@ -51,6 +53,7 @@ export function ProfileStep({ actions }: StepProps) {
           onHandleChange={setHandle}
           onDisplayNameChange={setDisplayName}
           fullWidth
+          handlePlaceholder={tOnboarding('handlePlaceholder')}
         />
       </StepCard>
       <StepActions

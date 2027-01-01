@@ -49,7 +49,7 @@ describe('users', () => {
   it('creates a user on first sign-in, with a random handle', async () => {
     const first = await me(BOB)
     expect(first.identity).toBe(BOB)
-    expect(first.handle).toMatch(/^u-[a-z0-9]{10}$/)
+    expect(first.handle).toMatch(/^[a-z0-9]{10}$/)
     expect(first.isAdmin).toBe(false)
     expect((await me(BOB)).id).toBe(first.id)
     expect((await me(CARA)).handle).not.toBe(first.handle)

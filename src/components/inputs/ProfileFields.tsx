@@ -16,6 +16,8 @@ type ProfileFieldsProps = {
   hideChangeNote?: boolean
   /** Inputs as wide as their container, for a page rather than a dialog */
   fullWidth?: boolean
+  /** For a handle that can stay empty: the hint then says the generated one is kept */
+  handlePlaceholder?: string
 }
 
 /** The handle and display name inputs, with the handle's availability. The caller holds the values. */
@@ -28,11 +30,12 @@ export function ProfileFields({
   onDisplayNameChange,
   hideChangeNote = false,
   fullWidth = false,
+  handlePlaceholder,
 }: ProfileFieldsProps) {
   const t = useTranslations('SettingsPage')
   const width = fullWidth ? undefined : 'max-w-xs'
   // The address people would open, so the hint shows what the handle makes of it
-  const pageUrl = new URL(getUserUrl(handle), window.location.origin).href
+  const pageUrl = new URL(getUserUrl(handle || savedHandle), window.location.origin).href
 
   return (
     <>
@@ -49,11 +52,14 @@ export function ProfileFields({
             autoCorrect="off"
             spellCheck={false}
             maxLength={30}
+            placeholder={handlePlaceholder}
             aria-describedby="profile-handle-hint"
           />
         </div>
         <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
-          {t(`handle_${status}`, { url: pageUrl })}
+          {handle === '' && handlePlaceholder !== undefined
+            ? t('handle_empty', { url: pageUrl })
+            : t(`handle_${status}`, { url: pageUrl })}
         </p>
         {!hideChangeNote && handle !== savedHandle && (
           <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>

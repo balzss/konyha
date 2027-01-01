@@ -115,7 +115,8 @@
     "signedInLabel": "Bejelentkezve",
     "signedOutLabel": "Nincs bejelentkezve",
     "languageDescription": "Az oldal megjelenítési nyelve. A profilodat és a receptjeidet a látogatók is ezen a nyelven látják.",
-    "customize": "Testreszabás"
+    "customize": "Testreszabás",
+    "handle_empty": "Hagyd üresen, és egy generált cím marad: {url}."
   },
   "RecipeCard": {
     "match_ingredient": "Hozzávaló",
@@ -605,6 +606,7 @@
     "profileDescription": "A neved és a receptoldalad címe. Egyiket sem kötelező módosítani.",
     "featuresTitle": "Válaszd ki a funkciókat",
     "featuresDescription": "Kapcsold be azokat a részeket, amelyeket látni szeretnél a menüben. Bármikor módosíthatod őket a Beállításokban.",
-    "languageGroup": "Nyelv"
+    "languageGroup": "Nyelv",
+    "handlePlaceholder": "pl. anna"
   }
 }
