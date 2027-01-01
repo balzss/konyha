@@ -1,6 +1,8 @@
 import { useTranslations } from 'use-intl'
+import { Check, Circle } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { cn } from '@/lib/utils'
 import { FieldError } from './FieldError'
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@shared/auth'
 
@@ -32,6 +34,8 @@ export function NewPasswordFields({
 }: NewPasswordFieldsProps) {
   const t = useTranslations('Auth')
   const problem = password && newPasswordProblem(password, confirm)
+  const longEnough = password.length >= MIN_PASSWORD_LENGTH
+  const HintIcon = longEnough ? Check : Circle
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -47,7 +51,14 @@ export function NewPasswordFields({
           maxLength={MAX_PASSWORD_LENGTH}
           aria-describedby={`${idPrefix}-password-hint`}
         />
-        <p id={`${idPrefix}-password-hint`} className="text-sm text-muted-foreground">
+        <p
+          id={`${idPrefix}-password-hint`}
+          className={cn(
+            'flex items-center gap-1 text-sm',
+            longEnough ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'
+          )}
+        >
+          <HintIcon className="size-4 shrink-0" aria-hidden />
           {t('passwordHint', { min: MIN_PASSWORD_LENGTH })}
         </p>
       </div>
