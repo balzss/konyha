@@ -7,7 +7,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Konyha',
-      description: 'A minimalist recipe site for developing your own recipes, fast to edit and look up.',
+      description: 'A minimalist, self-hosted recipe manager for developing your own recipes, fast to edit and look up.',
       favicon: '/cooking-pot.png',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/balzss/konyha' }],
       editLink: { baseUrl: 'https://github.com/balzss/konyha/edit/main/site/' },

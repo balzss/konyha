@@ -3,7 +3,7 @@ title: Getting started
 description: Pick how to run Konyha, then write your first recipe.
 ---
 
-Konyha is a small recipe site for writing and reading your own recipes quickly. [Why Konyha](../philosophy/) explains what it does and what it skips on purpose.
+Konyha is a small recipe manager web app that you host yourself, for writing and reading your own recipes quickly. [Why Konyha](../philosophy/) explains what it does and what it skips on purpose.
 
 ## Pick how to run it
 

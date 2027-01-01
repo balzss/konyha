@@ -1,10 +1,10 @@
 ---
 title: Konyha
-description: A minimalist recipe site for writing, changing and looking up your own recipes fast.
+description: A minimalist, self-hosted recipe manager for writing, changing and looking up your own recipes fast.
 template: splash
 editUrl: false
 hero:
-  tagline: A minimalist recipe site. Write a recipe, change it and find it again in seconds.
+  tagline: A minimalist, self-hosted recipe manager. Write a recipe, change it and find it again in seconds.
   actions:
     - text: Try the demo
       link: /konyha/demo/
@@ -18,15 +18,17 @@ import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
 
 ## What it is
 
-Konyha (Hungarian for "kitchen") is a recipe site for the recipes you develop yourself. It has no bloat and few screens. Writing a recipe, changing it and reading it while you cook all take a few taps.
+Konyha (Hungarian for "kitchen") is a recipe manager web app for the recipes you develop yourself. You host it yourself. It has no bloat and few screens. Writing a recipe, changing it and reading it while you cook all take a few taps.
 
 Anyone can browse the public recipes. You keep drafts and private ones to yourself.
 
 ## Why it exists
 
-Most recipe apps grow into something else: a feed, a photo album, a nutrition tracker, a place to clip whatever you find online. Konyha stays on the recipe. It's for the dish you tweak every time you make it, where the value is in the text and in how fast you can get to it.
+I wanted a recipe manager that stays out of the way. Most of them pile on features until the recipe is the smallest thing on the page. Konyha does the opposite. It's minimal, it has no bloat, and the whole point is that you can edit or look up a recipe in a few seconds.
 
-That's why it leaves some things out on purpose. [Why Konyha](/konyha/philosophy/) has the reasoning.
+It's also not a place to collect recipes from around the internet. I built it for developing your own, the ones you keep changing until they're right.
+
+So some things are missing on purpose: ratings, macros, images. [Why Konyha](/konyha/philosophy/) explains each choice.
 
 ## What you get
 
@@ -42,6 +44,12 @@ That's why it leaves some things out on purpose. [Why Konyha](/konyha/philosophy
   </Card>
   <Card title="Extras, if you want them" icon="add-document">
     A shopping list, guest contributions, ideas and a knowledge base. Each is a switch in Settings.
+  </Card>
+  <Card title="Self-hosted" icon="laptop">
+    Run it with Docker on your own server, on Cloudflare, or in one browser. No third-party account holds your recipes.
+  </Card>
+  <Card title="Yours to keep" icon="download">
+    Export everything to one file whenever you like, and import it into another install.
   </Card>
 </CardGrid>
 

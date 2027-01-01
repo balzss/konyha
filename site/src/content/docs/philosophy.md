@@ -1,6 +1,6 @@
 ---
 title: Why Konyha
-description: A small recipe site for developing your own recipes, and what it leaves out on purpose.
+description: A small, self-hosted recipe manager for developing your own recipes, and what it leaves out on purpose.
 ---
 
 Konyha is built for one job: writing down recipes you cook, and finding them again with your hands full. Everything else is kept small or left out.
@@ -36,6 +36,6 @@ Some things earn a place because they help you cook and share, as long as you ca
 
 Each person turns these on or off under Settings, Features. See [Extras](../usage/optional-features/).
 
-## Yours to run
+## Self-hosted
 
-Your recipes stay in a file you can export at any time. Run it with [Docker](../install/docker/), on [Cloudflare](../install/cloudflare/), or as a [static build](../install/static/) in one browser.
+You run Konyha yourself, so your recipes live on your own server, with no account with a third party. Export them to one file at any time. Run it with [Docker](../install/docker/), on [Cloudflare](../install/cloudflare/), or as a [static build](../install/static/) in one browser.
