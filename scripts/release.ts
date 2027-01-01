@@ -21,7 +21,9 @@ const bump = level ? ['--bump', level] : []
 const tag = run('npx', ['git-cliff', ...bump, '--bumped-version'])
 const version = tag.replace(/^v/, '')
 
-run('npm', ['version', version, '--no-git-tag-version'])
+// npm refuses to set the version it already has, as on the first release.
+if (version !== process.env.npm_package_version)
+  run('npm', ['version', version, '--no-git-tag-version'])
 // --prepend needs the file to exist; this creates it on the first release and leaves it alone after.
 appendFileSync('CHANGELOG.md', '')
 run('npx', ['git-cliff', '--tag', tag, '--unreleased', '--prepend', 'CHANGELOG.md'])
