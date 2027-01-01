@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale, useTranslations } from 'use-intl'
-import { KeyRound, Trash2, UserPlus, Users } from 'lucide-react'
+import { Copy, KeyRound, Trash2, UserPlus, Users } from 'lucide-react'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { myToast } from '@/components/feedback/toast'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 import { Loader } from '@/components/layout/Loader'
 import {
   ResponsiveDialog,
@@ -19,48 +21,107 @@ import {
 } from '@/components/layout/ResponsiveDialog'
 import { getErrorMessage } from '@/lib/utils'
 import { getUserUrl } from '@/lib/urls'
-import { LinkResult } from './LinkResult'
+import { LinkResult, linkUrl, useCopy } from './LinkResult'
 import { useAdminUsers } from './use-admin-users'
-import { useCreateResetLink, useCreateSignupLink, type CreatedLink } from './use-auth-links'
+import {
+  useCreateResetLink,
+  useCreateSignupLinks,
+  type CreatedLink,
+  type SignupLink,
+} from './use-auth-links'
 import { useDeleteUser } from './use-delete-user'
 
-type ShownLink = CreatedLink & { title: string }
+const MAX_SIGNUP_LINKS = 10
 
-/** Makes a signup link, optionally tied to one email. */
-function SignupLinkForm({ onCreated }: { onCreated: (link: ShownLink) => void }) {
+/** The emails typed one per line or separated by commas or spaces, without blanks. */
+const parseEmails = (text: string) => text.split(/[\s,;]+/).filter(Boolean)
+
+/** Makes signup links: one per email typed, or a number of open ones. */
+function SignupLinkForm({ onCreated }: { onCreated: (links: SignupLink[]) => void }) {
   const t = useTranslations('UsersDialog')
-  const createLink = useCreateSignupLink()
-  const [email, setEmail] = useState('')
+  const createLinks = useCreateSignupLinks()
+  const [emails, setEmails] = useState('')
+  const [count, setCount] = useState('1')
+  const hasEmails = parseEmails(emails).length > 0
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    createLink.mutate(email.trim(), {
-      onSuccess: (link) => onCreated({ ...link, title: t('signupLinkReady') }),
+    const list = parseEmails(emails)
+    createLinks.mutate(list.length ? { emails: list } : { count: Number(count) || 1 }, {
+      onSuccess: (links) => {
+        onCreated(links)
+        setEmails('')
+      },
       onError: (error) => myToast({ message: getErrorMessage(error) }),
     })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-1">
-      <Label htmlFor="signup-link-email" className="text-sm text-muted-foreground">
-        {t('signupLinkEmail')}
-      </Label>
-      <div className="flex gap-2">
-        <Input
-          id="signup-link-email"
-          type="email"
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
+        <Label htmlFor="signup-link-emails" className="text-sm text-muted-foreground">
+          {t('signupLinkEmails')}
+        </Label>
+        <Textarea
+          id="signup-link-emails"
           autoCapitalize="none"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="min-w-0"
+          rows={3}
+          value={emails}
+          onChange={(event) => setEmails(event.target.value)}
         />
-        <Button type="submit" disabled={createLink.isPending}>
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col gap-1">
+          <Label htmlFor="signup-link-count" className="text-sm text-muted-foreground">
+            {t('signupLinkCount')}
+          </Label>
+          <Input
+            id="signup-link-count"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_SIGNUP_LINKS}
+            disabled={hasEmails}
+            value={hasEmails ? String(parseEmails(emails).length) : count}
+            onChange={(event) => setCount(event.target.value)}
+            className="w-24"
+          />
+        </div>
+        <Button type="submit" disabled={createLinks.isPending}>
           <UserPlus />
           {t('signupLink')}
         </Button>
       </div>
-      <p className="text-sm text-muted-foreground">{t('signupLinkHint')}</p>
+      <p className="text-sm text-muted-foreground">
+        {t('signupLinkHint', { max: MAX_SIGNUP_LINKS })}
+      </p>
     </form>
+  )
+}
+
+/** The signup links just made, each with its own copy button, and one to copy them all. */
+function SignupLinks({ links }: { links: SignupLink[] }) {
+  const t = useTranslations('UsersDialog')
+  const copy = useCopy()
+  const all = links
+    .map((link) => (link.email ? `${link.email}: ${linkUrl(link.path)}` : linkUrl(link.path)))
+    .join('\n')
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-bold">{t(links.length > 1 ? 'signupLinksReady' : 'signupLinkReady')}</p>
+        {links.length > 1 && (
+          <Button variant="outline" size="sm" onClick={() => copy(all)}>
+            <Copy />
+            {t('copyAll')}
+          </Button>
+        )}
+      </div>
+      {links.map((link) => (
+        <LinkResult key={link.path} {...link} />
+      ))}
+    </div>
   )
 }
 
@@ -74,7 +135,8 @@ function UserList() {
   const createResetLink = useCreateResetLink()
   const deleteUser = useDeleteUser()
   const { confirm } = useConfirmDialog()
-  const [link, setLink] = useState<ShownLink | null>(null)
+  const [signupLinks, setSignupLinks] = useState<SignupLink[]>([])
+  const [resetLinks, setResetLinks] = useState<Record<string, CreatedLink>>({})
   const isLocal = authMode === 'local'
 
   const handleDelete = async (userId: string, name: string) => {
@@ -92,9 +154,9 @@ function UserList() {
     })
   }
 
-  const handleReset = (userId: string, name: string) => {
+  const handleReset = (userId: string) => {
     createResetLink.mutate(userId, {
-      onSuccess: (created) => setLink({ ...created, title: t('resetLinkReady', { name }) }),
+      onSuccess: (created) => setResetLinks((current) => ({ ...current, [userId]: created })),
       onError: (error) => myToast({ message: getErrorMessage(error) }),
     })
   }
@@ -102,49 +164,56 @@ function UserList() {
   if (loading) return <Loader />
   return (
     <div className="flex flex-col gap-3">
-      {isLocal && <SignupLinkForm onCreated={setLink} />}
-      {link && <LinkResult title={link.title} path={link.path} expiresAt={link.expiresAt} />}
+      {isLocal && <SignupLinkForm onCreated={setSignupLinks} />}
+      {signupLinks.length > 0 && <SignupLinks links={signupLinks} />}
       <ul className="flex flex-col gap-3">
-        {users.map((user) => (
-          <li key={user.id} className="flex flex-col gap-1 rounded-lg border p-3 sm:p-4">
-            <div className="flex items-baseline gap-2">
-              <Link to={getUserUrl(user.handle)} className="font-bold hover:underline">
-                {user.displayName || user.handle}
-              </Link>
-              {user.displayName && (
-                <span className="text-sm text-muted-foreground">{user.handle}</span>
-              )}
-            </div>
-            <span className="break-all text-sm text-muted-foreground">{user.identity}</span>
-            <span className="text-sm text-muted-foreground">
-              {t('joined', { date: new Date(user.createdAt).toLocaleDateString(locale) })}
-            </span>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {isLocal && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={createResetLink.isPending}
-                  onClick={() => handleReset(user.id, user.displayName || user.handle)}
-                >
-                  <KeyRound />
-                  {t('resetLink')}
-                </Button>
-              )}
-              {user.id !== me?.id && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={deleteUser.isPending}
-                  onClick={() => handleDelete(user.id, user.displayName || user.handle)}
-                >
-                  <Trash2 />
-                  {t('deleteUser')}
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
+        {users.map((user) => {
+          const name = user.displayName || user.handle
+          const resetLink = resetLinks[user.id]
+          return (
+            <li key={user.id} className="flex flex-col gap-3 rounded-lg border p-3 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to={getUserUrl(user.handle)} className="font-bold hover:underline">
+                  {name}
+                </Link>
+                {user.isAdmin && <Badge>{t('admin')}</Badge>}
+              </div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
+                <dt className="text-muted-foreground">{t('labelEmail')}</dt>
+                <dd className="min-w-0 break-all">{user.identity}</dd>
+                <dt className="text-muted-foreground">{t('labelHandle')}</dt>
+                <dd className="min-w-0 break-all">{user.handle}</dd>
+                <dt className="text-muted-foreground">{t('labelJoined')}</dt>
+                <dd>{new Date(user.createdAt).toLocaleDateString(locale)}</dd>
+              </dl>
+              <div className="flex flex-wrap gap-2">
+                {isLocal && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={createResetLink.isPending}
+                    onClick={() => handleReset(user.id)}
+                  >
+                    <KeyRound />
+                    {t('resetLink')}
+                  </Button>
+                )}
+                {!user.isAdmin && user.id !== me?.id && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={deleteUser.isPending}
+                    onClick={() => handleDelete(user.id, name)}
+                  >
+                    <Trash2 />
+                    {t('deleteUser')}
+                  </Button>
+                )}
+              </div>
+              {resetLink && <LinkResult title={t('resetLinkReady', { name })} {...resetLink} />}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

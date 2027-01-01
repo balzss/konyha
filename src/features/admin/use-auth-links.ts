@@ -4,13 +4,21 @@ import { api } from '@/lib/api'
 /** A link the admin hands to someone. The secret is in `path`, and the server keeps only its hash. */
 export type CreatedLink = { path: string; expiresAt: string }
 
-export function useCreateSignupLink() {
+/** A signup link, with the email it is tied to (null when the person picks their own). */
+export type SignupLink = CreatedLink & { email: string | null }
+
+/** Emails make one link each. Without any, `count` open links are made. */
+export type SignupLinkRequest = { emails?: string[]; count?: number }
+
+export function useCreateSignupLinks() {
   return useMutation({
-    mutationFn: (email: string) =>
-      api<CreatedLink>('/api/admin/signup-links', {
-        method: 'POST',
-        json: email ? { email } : {},
-      }),
+    mutationFn: async (request: SignupLinkRequest) =>
+      (
+        await api<{ links: SignupLink[] }>('/api/admin/signup-links', {
+          method: 'POST',
+          json: request,
+        })
+      ).links,
   })
 }
 
