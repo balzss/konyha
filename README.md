@@ -1,6 +1,10 @@
 # Konyha Recipe Manager
 
-Konyha (Hungarian for "kitchen") is a recipe site. Anyone can browse the recipes. The owner signs in on the settings page to add and change them.
+Konyha (Hungarian for "kitchen") is a minimalist recipe site for developing your own recipes. Writing one, changing it and looking it up while you cook all take a few taps.
+
+It leaves things out on purpose: no ratings, no macros, no images, and no one-click import from the web. It's for recipes you work on, not ones you collect. Sharing, a shopping list, guest contributions, ideas and a knowledge base sit beside it, and you can switch each one off.
+
+Anyone can browse the public recipes. You sign in to add and change them.
 
 You can run it on your own server with Docker, on Cloudflare, or as a static build that keeps its data in the browser.
 

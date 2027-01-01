@@ -9,7 +9,7 @@ The Settings page has these sections:
 
 - **Theme**: light, dark or system. Everyone sees it, and it's stored in the browser.
 - **Profile**: handle, display name, language (English or Magyar) and password. Signed-in users only. The static build has just a language choice.
-- **Features**: the [optional features](../optional-features/).
+- **Features**: the [extras](../optional-features/).
 - **Users**: for the admin. See [Accounts and pages](../accounts-and-pages/).
 - **Data**: export and import.
 

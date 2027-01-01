@@ -3,6 +3,8 @@ title: Recipes
 description: Write, organise and share recipes.
 ---
 
+A recipe is text: no images and no ratings, by design. See [Why Konyha](../../philosophy/).
+
 ## What a recipe holds
 
 - A title (required).
@@ -65,16 +67,6 @@ Visitors and other users only see public recipes that aren't archived. That incl
 
 The static build has one **Ready** status, which is saved as private. See [Static build](../../install/static/).
 
-## Change the amounts
-
-**Adjust amounts** takes a multiplier such as `2`, `1.5` or `1/2`. It scales the number at the start of each ingredient line and the yield. It doesn't convert units, and lines with no leading amount stay as they are.
-
-## Work on recipes from the list
-
-Each card has a menu: edit, share, duplicate, mark as draft or ready, archive or delete, and select. Select a few cards and the top bar offers the same bulk actions: select all, mark as draft or ready, and archive or delete, with a confirmation.
-
-With the archive feature on, removing a recipe archives it and you can undo it. With it off, the menu offers Delete, which can't be undone after the toast goes away.
-
 ## Share
 
 The share dialog offers:
@@ -84,3 +76,13 @@ The share dialog offers:
 - Copy as text, copy as an image, share through your device, and print.
 
 Links only work for recipes the viewer may see. The static build can only copy text or an image.
+
+## Change the amounts
+
+**Adjust amounts** takes a multiplier such as `2`, `1.5` or `1/2`. It scales the number at the start of each ingredient line and the yield. It doesn't convert units, and lines with no leading amount stay as they are.
+
+## Work on recipes from the list
+
+Each card has a menu: edit, share, duplicate, mark as draft or ready, archive or delete, and select. Select a few cards and the top bar offers the same bulk actions: select all, mark as draft or ready, and archive or delete, with a confirmation.
+
+With the archive feature on, removing a recipe archives it and you can undo it. With it off, the menu offers Delete, which can't be undone after the toast goes away.

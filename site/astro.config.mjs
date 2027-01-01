@@ -7,7 +7,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Konyha',
-      description: 'A recipe site you run yourself, or in your browser.',
+      description: 'A minimalist recipe site for developing your own recipes, fast to edit and look up.',
       favicon: '/cooking-pot.png',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/balzss/konyha' }],
       editLink: { baseUrl: 'https://github.com/balzss/konyha/edit/main/site/' },
@@ -15,6 +15,7 @@ export default defineConfig({
       pagination: false,
       lastUpdated: false,
       sidebar: [
+        { label: 'Why Konyha', slug: 'philosophy' },
         { label: 'Getting started', slug: 'getting-started' },
         {
           label: 'Install',

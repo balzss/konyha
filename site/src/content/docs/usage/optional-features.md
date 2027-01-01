@@ -1,9 +1,9 @@
 ---
-title: Optional features
-description: The shopping list, ideas, knowledge, archive and contributions.
+title: Extras
+description: The shopping list, ideas, knowledge, archive and contributions, each one a switch.
 ---
 
-Each person turns these on or off under **Settings, Features**. Turning one off hides its page and buttons. It keeps the data, so you can turn it back on. The shopping list, ideas and knowledge are on by default. Archive and contributions are off.
+The core of Konyha is writing and reading recipes. These extras sit beside it, and each person turns them on or off under **Settings, Features**, so the app stays as small as you want. Turning one off hides its page and buttons. It keeps the data, so you can turn it back on. The shopping list, ideas and knowledge are on by default. Archive and contributions are off.
 
 ## Shopping list
 

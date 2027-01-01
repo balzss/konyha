@@ -2,7 +2,6 @@
 
 ## Before 1.0
 
-- Improve the README and the docs site.
 - Rethink the branding, logo and icons.
 
 ## After 1.0

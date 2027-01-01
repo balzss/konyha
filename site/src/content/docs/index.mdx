@@ -1,10 +1,10 @@
 ---
 title: Konyha
-description: A recipe site you run yourself, or in your browser.
+description: A minimalist recipe site for writing, changing and looking up your own recipes fast.
 template: splash
 editUrl: false
 hero:
-  tagline: Your recipes on a site you own. Anyone can browse them, and only you edit them.
+  tagline: A minimalist recipe site. Write a recipe, change it and find it again in seconds.
   actions:
     - text: Try the demo
       link: /konyha/demo/
@@ -18,38 +18,39 @@ import { Aside, Card, CardGrid, LinkCard } from '@astrojs/starlight/components'
 
 ## What it is
 
-Konyha (Hungarian for "kitchen") is a recipe site you run yourself. Anyone can browse the recipes. The people who own them sign in to add and change them.
+Konyha (Hungarian for "kitchen") is a recipe site for the recipes you develop yourself. It has no bloat and few screens. Writing a recipe, changing it and reading it while you cook all take a few taps.
 
-Each user keeps their own recipes, tags, ideas, notes and shopping list. A recipe can be a draft, private, or public, and visitors only see the public ones. The interface is in English and Hungarian, and the site installs as an app on your phone.
+Anyone can browse the public recipes. You keep drafts and private ones to yourself.
 
 ## Why it exists
 
-<Aside type="caution" title="To write">
-  Add a few sentences here on why you built Konyha.
-</Aside>
+Most recipe apps grow into something else: a feed, a photo album, a nutrition tracker, a place to clip whatever you find online. Konyha stays on the recipe. It's for the dish you tweak every time you make it, where the value is in the text and in how fast you can get to it.
+
+That's why it leaves some things out on purpose. [Why Konyha](/konyha/philosophy/) has the reasoning.
 
 ## What you get
 
 <CardGrid>
-  <Card title="Recipes" icon="open-book">
-    Write recipes, tag them, and keep drafts private until they're ready.
+  <Card title="Fast to edit" icon="pencil">
+    Use a form, or type Markdown and skip it. Keep a recipe as a draft while you work on it.
   </Card>
-  <Card title="Shopping list" icon="list-format">
-    Turn recipes into a list. Ideas, knowledge notes and an archive sit next to it.
+  <Card title="Fast to use" icon="open-book">
+    Tick ingredients off as you cook and scale the amounts. Find recipes by tag or search.
   </Card>
-  <Card title="Yours to run" icon="laptop">
-    Docker on your server, Cloudflare, or a static build that keeps data in one browser.
+  <Card title="Easy to share" icon="external">
+    Send a link, or a text, Markdown or JSON copy. Print it, or copy it as an image.
   </Card>
-  <Card title="Many users" icon="user">
-    Each person owns their recipes and lists. Sign in with built-in accounts, Cloudflare Access or a proxy header.
+  <Card title="Extras, if you want them" icon="add-document">
+    A shopping list, guest contributions, ideas and a knowledge base. Each is a switch in Settings.
   </Card>
 </CardGrid>
 
-## Who it's for
+## What it leaves out, on purpose
 
-- A household or a few people who want a shared recipe site on their own server.
-- Anyone who wants it hosted on Cloudflare with no server to manage.
-- Anyone who wants to try it first, or keep a personal copy in one browser with no account.
+- **No ratings.** You keep the recipes you already like.
+- **No macros or nutrition.** The recipe page stays a recipe.
+- **No images.** Pages load fast and the text comes first.
+- **No one-click import from the web.** Konyha is for developing your own recipes, not collecting other people's.
 
 ## How to run it
 
@@ -62,4 +63,4 @@ Pick one of three ways. The [getting started page](/konyha/getting-started/) com
   <LinkCard title="Usage guides" description="Recipes, tags, accounts and settings." href="/konyha/usage/recipes/" />
 </CardGrid>
 
-Settings, sign-in modes and privacy are in the [reference](/konyha/reference/auth-modes/).
+Several people can share one install, and each keeps their own recipes and lists. Settings, sign-in modes and privacy are in the [reference](/konyha/reference/auth-modes/).

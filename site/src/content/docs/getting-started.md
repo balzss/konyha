@@ -1,9 +1,11 @@
 ---
 title: Getting started
-description: Pick how to run Konyha.
+description: Pick how to run Konyha, then write your first recipe.
 ---
 
-Pick one of three ways to run Konyha.
+Konyha is a small recipe site for writing and reading your own recipes quickly. [Why Konyha](../philosophy/) explains what it does and what it skips on purpose.
+
+## Pick how to run it
 
 | Version | Data lives in | Sign-in | Good for |
 |---|---|---|---|
@@ -15,4 +17,11 @@ Pick one of three ways to run Konyha.
 - [Cloudflare](../install/cloudflare/)
 - [Static build](../install/static/)
 
-Once it runs, see [Recipes](../usage/recipes/) for how to use it.
+## Your first five minutes
+
+1. Open **New recipe** and write a title, a few ingredients and the steps. Paste [Markdown](../usage/recipes/#markdown) if you'd rather type it all in one go.
+2. Add a tag or two so you can find it later.
+3. Save it as a draft while you're still changing it, and mark it ready when it's done.
+4. Open the [share dialog](../usage/recipes/#share) to send it to someone.
+
+Then see [Recipes](../usage/recipes/) for the rest.
