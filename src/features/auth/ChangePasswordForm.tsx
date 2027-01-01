@@ -33,9 +33,9 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-3">
+    <form onSubmit={handleSubmit} className="flex max-w-sm flex-col gap-4">
       <Label>{t('changePassword')}</Label>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="change-current" className="text-sm text-muted-foreground">
           {t('currentPassword')}
         </Label>
@@ -54,13 +54,9 @@ export function ChangePasswordForm() {
         confirm={confirm}
         onPasswordChange={setPassword}
         onConfirmChange={setConfirm}
+        error={changePassword.isError ? getErrorMessage(changePassword.error) : undefined}
       />
       <p className="text-sm text-muted-foreground">{t('changePasswordNote')}</p>
-      {changePassword.isError && (
-        <p className="text-sm text-destructive" role="alert">
-          {getErrorMessage(changePassword.error)}
-        </p>
-      )}
       <Button
         type="submit"
         className="self-start"

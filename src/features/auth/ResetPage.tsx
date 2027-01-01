@@ -22,19 +22,15 @@ function ResetForm({ token }: { token: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 text-left">
       <NewPasswordFields
         idPrefix="reset"
         password={password}
         confirm={confirm}
         onPasswordChange={setPassword}
         onConfirmChange={setConfirm}
+        error={reset.isError ? getErrorMessage(reset.error) : undefined}
       />
-      {reset.isError && (
-        <p className="text-sm text-destructive" role="alert">
-          {getErrorMessage(reset.error)}
-        </p>
-      )}
       <Button
         type="submit"
         disabled={newPasswordProblem(password, confirm) !== null || reset.isPending}

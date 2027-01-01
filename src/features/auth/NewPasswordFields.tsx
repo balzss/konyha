@@ -1,6 +1,7 @@
 import { useTranslations } from 'use-intl'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { FieldError } from './FieldError'
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@shared/auth'
 
 /** What is wrong with a new password and its repeat, as a message key, or null when they're fine. */
@@ -16,6 +17,8 @@ type NewPasswordFieldsProps = {
   confirm: string
   onPasswordChange: (value: string) => void
   onConfirmChange: (value: string) => void
+  /** The server's answer to the form, shown where the mismatch message shows */
+  error?: string
 }
 
 /** A new password typed twice. The browser's password manager can fill both. */
@@ -25,12 +28,13 @@ export function NewPasswordFields({
   confirm,
   onPasswordChange,
   onConfirmChange,
+  error,
 }: NewPasswordFieldsProps) {
   const t = useTranslations('Auth')
   const problem = password && newPasswordProblem(password, confirm)
   return (
     <>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor={`${idPrefix}-password`} className="text-sm text-muted-foreground">
           {t('newPassword')}
         </Label>
@@ -47,7 +51,7 @@ export function NewPasswordFields({
           {t('passwordHint', { min: MIN_PASSWORD_LENGTH })}
         </p>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor={`${idPrefix}-confirm`} className="text-sm text-muted-foreground">
           {t('confirmPassword')}
         </Label>
@@ -59,11 +63,9 @@ export function NewPasswordFields({
           onChange={(event) => onConfirmChange(event.target.value)}
           maxLength={MAX_PASSWORD_LENGTH}
         />
-        {problem === 'passwordMismatch' && confirm && (
-          <p className="text-sm text-destructive" role="alert">
-            {t('passwordMismatch')}
-          </p>
-        )}
+        <FieldError>
+          {problem === 'passwordMismatch' && confirm ? t('passwordMismatch') : error}
+        </FieldError>
       </div>
     </>
   )

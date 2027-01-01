@@ -28,8 +28,8 @@ function SignupForm({ token, fixedEmail }: { token: string; fixedEmail: string |
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
-      <div className="flex flex-col gap-1">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 text-left">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="signup-email" className="text-sm text-muted-foreground">
           {t('email')}
         </Label>
@@ -53,12 +53,8 @@ function SignupForm({ token, fixedEmail }: { token: string; fixedEmail: string |
         confirm={confirm}
         onPasswordChange={setPassword}
         onConfirmChange={setConfirm}
+        error={signup.isError ? getErrorMessage(signup.error) : undefined}
       />
-      {signup.isError && (
-        <p className="text-sm text-destructive" role="alert">
-          {getErrorMessage(signup.error)}
-        </p>
-      )}
       <Button
         type="submit"
         disabled={!email || newPasswordProblem(password, confirm) !== null || signup.isPending}

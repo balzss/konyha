@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { getErrorMessage } from '@/lib/utils'
+import { FieldError } from './FieldError'
 import { useLogin } from './use-auth'
 
 /** Email and password. A successful login reloads the session, and the page then redirects. */
@@ -19,8 +20,8 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 text-left">
-      <div className="flex flex-col gap-1">
+    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 text-left">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="login-email" className="text-sm text-muted-foreground">
           {t('email')}
         </Label>
@@ -34,7 +35,7 @@ export function LoginForm() {
           required
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <Label htmlFor="login-password" className="text-sm text-muted-foreground">
           {t('password')}
         </Label>
@@ -46,12 +47,8 @@ export function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           required
         />
+        <FieldError>{login.isError && getErrorMessage(login.error)}</FieldError>
       </div>
-      {login.isError && (
-        <p className="text-sm text-destructive" role="alert">
-          {getErrorMessage(login.error)}
-        </p>
-      )}
       <Button type="submit" disabled={login.isPending}>
         {t('signIn')}
       </Button>
