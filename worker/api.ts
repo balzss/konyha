@@ -351,7 +351,9 @@ api.post('/contributions/:id/publish', async (c) => {
   return recipe ? c.json(recipe, 201) : c.json({ message: 'Contribution not found' }, 404)
 })
 
-api.get('/admin/users', requireAdmin, async (c) => c.json(await db.listUsers(c.env.DB)))
+api.get('/admin/users', requireAdmin, async (c) =>
+  c.json((await db.listUsers(c.env.DB)).map((user) => toMe(c.env, user)))
+)
 
 // Removes the user and everything they own. The admin's own row stays, so nobody gets locked out.
 api.delete('/admin/users/:id', requireAdmin, async (c) => {

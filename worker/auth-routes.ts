@@ -38,7 +38,12 @@ const passwordSchema = z.object({
   current: z.string().max(MAX_PASSWORD_LENGTH),
   password: newPassword,
 })
-const linkSchema = z.object({ email: email.optional() })
+const MAX_SIGNUP_LINKS = 10
+const linkSchema = z.object({
+  email: email.optional(),
+  emails: z.array(email).min(1).max(MAX_SIGNUP_LINKS).optional(),
+  count: z.number().int().min(1).max(MAX_SIGNUP_LINKS).optional(),
+})
 
 const MINUTES = 60
 const LOGIN_BY_EMAIL = { limit: 5, window: 15 * MINUTES }
@@ -209,16 +214,26 @@ authRoutes.post('/password', requireUser, async (c) => {
 export const adminLinkRoutes = new Hono<AppEnv>()
 adminLinkRoutes.use('*', localOnly, requireAdmin)
 
+/** One link per email, or `count` open links (default one) when no email is given. */
 adminLinkRoutes.post('/signup-links', async (c) => {
-  const { email: identity } = linkSchema.parse(await c.req.json().catch(() => ({})))
-  const secret = newToken()
-  const { expiresAt } = await db.createAuthToken(c.env.DB, {
-    tokenHash: await hashToken(secret),
-    kind: 'signup',
-    identity,
-    createdBy: c.var.user!.id,
-  })
-  return c.json({ token: secret, path: `/signup/${secret}`, expiresAt }, 201)
+  const body = linkSchema.parse(await c.req.json().catch(() => ({})))
+  const emails = [...new Set(body.emails ?? (body.email ? [body.email] : []))]
+  const identities: (string | undefined)[] = emails.length
+    ? emails
+    : Array.from({ length: body.count ?? 1 }, () => undefined)
+
+  const links = []
+  for (const identity of identities) {
+    const secret = newToken()
+    const { expiresAt } = await db.createAuthToken(c.env.DB, {
+      tokenHash: await hashToken(secret),
+      kind: 'signup',
+      identity,
+      createdBy: c.var.user!.id,
+    })
+    links.push({ token: secret, path: `/signup/${secret}`, expiresAt, email: identity ?? null })
+  }
+  return c.json({ links }, 201)
 })
 
 adminLinkRoutes.post('/users/:id/reset-link', async (c) => {

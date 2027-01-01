@@ -426,16 +426,50 @@ describe('local accounts', () => {
 
       const link = await post('/api/admin/signup-links', {}, admin)
       expect(link.status).toBe(201)
-      expect(await link.json()).toMatchObject({ path: expect.stringMatching(/^\/signup\/.{20,}$/) })
+      expect(await link.json()).toMatchObject({
+        links: [{ path: expect.stringMatching(/^\/signup\/.{20,}$/), email: null }],
+      })
+    })
+
+    it('makes several signup links at once, for emails or open', async () => {
+      const admin = await signUp(ADMIN, PASSWORD, ADMIN)
+
+      const tied = await post(
+        '/api/admin/signup-links',
+        { emails: ['Dan@example.com', 'eve@example.com', 'dan@example.com'] },
+        admin
+      )
+      const { links } = (await tied.json()) as { links: { email: string; token: string }[] }
+      expect(links.map((link) => link.email)).toEqual(['dan@example.com', 'eve@example.com'])
+      expect(new Set(links.map((link) => link.token)).size).toBe(2)
+
+      const open = await post('/api/admin/signup-links', { count: 3 }, admin)
+      expect(((await open.json()) as { links: unknown[] }).links).toHaveLength(3)
+
+      expect((await post('/api/admin/signup-links', { count: 11 }, admin)).status).toBe(400)
+      expect((await post('/api/admin/signup-links', { emails: ['nope'] }, admin)).status).toBe(400)
+    })
+
+    it('marks the admin in the user list', async () => {
+      const admin = await signUp(ADMIN, PASSWORD, ADMIN)
+      await signUp('cara@example.com')
+      const users = (await (await call('/api/admin/users', { cookie: admin })).json()) as {
+        identity: string
+        isAdmin: boolean
+      }[]
+      expect(users.map((user) => [user.identity, user.isAdmin])).toEqual([
+        [ADMIN, true],
+        ['cara@example.com', false],
+      ])
     })
 
     it('makes a signup link a new person can use, once', async () => {
       const admin = await signUp(ADMIN, PASSWORD, ADMIN)
-      const { token } = (await (
+      const {
+        links: [{ token }],
+      } = (await (
         await post('/api/admin/signup-links', { email: 'dan@example.com' }, admin)
-      ).json()) as {
-        token: string
-      }
+      ).json()) as { links: { token: string }[] }
       const used = await post('/api/auth/signup', {
         token,
         email: 'dan@example.com',
