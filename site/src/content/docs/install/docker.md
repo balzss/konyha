@@ -9,8 +9,11 @@ This runs the Node server with a SQLite file on a volume. It suits a home server
 
 ```sh
 curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
-ADMIN_IDENTITY=you@example.com docker compose up -d
+echo 'ADMIN_IDENTITY=you@example.com' > .env
+docker compose up -d
 ```
+
+The `.env` file keeps `ADMIN_IDENTITY` set for every later `docker compose` command in this directory. Compose refuses to run any of them without it.
 
 This pulls the latest release from `ghcr.io/balzss/konyha`. The image is built for amd64 and arm64. To pin a version, replace `latest` in the compose file with a tag like `0.2.0`.
 

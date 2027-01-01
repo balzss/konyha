@@ -22,7 +22,8 @@ Docker quick start:
 
 ```sh
 curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
-ADMIN_IDENTITY=you@example.com docker compose up -d
+echo 'ADMIN_IDENTITY=you@example.com' > .env
+docker compose up -d
 docker compose logs konyha | grep "Create the admin"
 ```
 

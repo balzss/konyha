@@ -20,12 +20,11 @@ Run these in an empty directory. Replace the email.
 
 ```sh
 curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
-ADMIN_IDENTITY=admin-email@example.com docker compose up -d
+echo 'ADMIN_IDENTITY=admin-email@example.com' > .env
+docker compose up -d
 ```
 
-`docker compose up` fails at once if `ADMIN_IDENTITY` is missing. The first start pulls the image, which takes a minute on a slow link.
-
-Write the email into a `.env` file next to the compose file (`ADMIN_IDENTITY=...`) so later `docker compose` commands in that directory keep working without it.
+Every `docker compose` command in this directory fails if `ADMIN_IDENTITY` is missing, so keep the `.env` file. The first start pulls the image, which takes a minute on a slow link.
 
 ## Check that it runs
 
