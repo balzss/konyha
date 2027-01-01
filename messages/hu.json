@@ -336,6 +336,11 @@
     "removeChecked": "Kipipált tételek eltávolítása",
     "clearChecked": "Törlés",
     "notSynced": "Még nincs szinkronizálva",
+    "undo": "Visszavonás",
+    "redo": "Újra",
+    "itemRemoved": "Tétel eltávolítva",
+    "listCleared": "Lista törölve",
+    "checkedRemoved": "Kipipált tételek eltávolítva",
     "loadFailed": "Nem sikerült betölteni a bevásárló listát. Újrapróbálkozás…"
   },
   "IdeasPage": {

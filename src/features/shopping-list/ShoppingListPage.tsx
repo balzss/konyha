@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import { motion, AnimatePresence } from 'motion/react'
-import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff } from 'lucide-react'
+import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff, Undo2, Redo2 } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { IconButton } from '@/components/inputs/IconButton'
 import { EditorOnly } from '@/components/layout/EditorOnly'
+import { myToast } from '@/components/feedback/toast'
 import { SortableList } from '@/components/inputs/SortableList'
 import { CheckedItemsList } from './CheckedItemsList'
 import {
@@ -15,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useShoppingList, useShoppingListMutations } from './use-shopping-list'
+import { useListHistory } from './use-list-history'
 import { SHOPPING_ITEM_MAX_LENGTH, type ShoppingListItem } from '@shared/types'
 import { usePageTitle } from '@/hooks/use-page-title'
 
@@ -32,6 +34,9 @@ export default function ShoppingListPage() {
   const lastSaved = useRef('')
   // Text typed into a row that hasn't been saved yet. Newer data from the server must not replace it.
   const hasUnsavedTyping = useRef(false)
+  // The same list as `lastSaved`, as items, for undo to go back to
+  const savedList = useRef<ShoppingListItem[]>([])
+  const { push, undo, redo, clear, peek, canUndo, canRedo } = useListHistory<ShoppingListItem[]>()
 
   // Update items when data loads from the database
   useEffect(() => {
@@ -41,6 +46,9 @@ export default function ShoppingListPage() {
       // rows that aren't stored, and rebuilding from it would drop the row being typed into.
       if (json === lastSaved.current) return
       lastSaved.current = json
+      // A list that didn't come from this page, so going back would undo someone else's edit too
+      savedList.current = shoppingList
+      clear()
       const unchecked: string[] = []
       const checked: string[] = []
 
@@ -55,12 +63,13 @@ export default function ShoppingListPage() {
       setUncheckedItems(unchecked)
       setCheckedItems(checked)
     }
-  }, [shoppingList, loaded])
+  }, [shoppingList, loaded, clear])
 
+  // Returns whether the list changed and was saved
   const saveToDatabase = useCallback(
     (unchecked: string[], checked: string[]) => {
       // Never save before the server's list has loaded: it would replace that list
-      if (!loaded) return
+      if (!loaded) return false
       hasUnsavedTyping.current = false
       // A row that is still empty is only a place to type, so it isn't stored
       const filled = (text: string) => text.trim() !== ''
@@ -69,12 +78,74 @@ export default function ShoppingListPage() {
         ...checked.filter(filled).map((text) => ({ text, checked: true })),
       ]
       const json = JSON.stringify(newShoppingList)
-      if (json === lastSaved.current) return
+      if (json === lastSaved.current) return false
+      push(savedList.current)
       lastSaved.current = json
+      savedList.current = newShoppingList
       saveShoppingList(newShoppingList)
+      return true
     },
-    [loaded, saveShoppingList]
+    [loaded, saveShoppingList, push]
   )
+
+  // Puts a list from the history on screen and saves it, without adding to the history
+  const applyList = useCallback(
+    (list: ShoppingListItem[]) => {
+      hasUnsavedTyping.current = false
+      lastSaved.current = JSON.stringify(list)
+      savedList.current = list
+      setUncheckedItems(list.filter((item) => !item.checked).map((item) => item.text))
+      setCheckedItems(list.filter((item) => item.checked).map((item) => item.text))
+      saveShoppingList(list)
+    },
+    [saveShoppingList]
+  )
+
+  const handleUndo = useCallback(() => {
+    if (!loaded) return
+    const list = undo(savedList.current)
+    if (list) applyList(list)
+  }, [loaded, undo, applyList])
+
+  const handleRedo = useCallback(() => {
+    if (!loaded) return
+    const list = redo(savedList.current)
+    if (list) applyList(list)
+  }, [loaded, redo, applyList])
+
+  // Only the change the toast is about can be undone from it, not a later one
+  const showUndoToast = useCallback(
+    (message: string, before: ShoppingListItem[]) =>
+      myToast({
+        message,
+        id: 'shopping-list-undo',
+        action: {
+          label: t('undo'),
+          onClick: () => {
+            if (peek() === before) handleUndo()
+          },
+        },
+      }),
+    [t, peek, handleUndo]
+  )
+
+  // Undo and redo from the keyboard, except where the field has its own text undo
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'z')
+        return
+      if (
+        event.target instanceof Element &&
+        event.target.closest('input, textarea, [contenteditable]')
+      )
+        return
+      event.preventDefault()
+      if (event.shiftKey) handleRedo()
+      else handleUndo()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [handleUndo, handleRedo])
 
   // Handle unchecked items change from SortableList (typing, reorder, add, remove)
   // Saves immediately on structural changes (add, remove, reorder), not on typing
@@ -152,19 +223,21 @@ export default function ShoppingListPage() {
   // Handle removing a checked item completely
   const handleCheckedItemRemoved = useCallback(
     (index: number) => {
+      const before = savedList.current
       const newCheckedItems = checkedItems.filter((_, i) => i !== index)
       setCheckedItems(newCheckedItems)
-      saveToDatabase(uncheckedItems, newCheckedItems)
+      if (saveToDatabase(uncheckedItems, newCheckedItems)) showUndoToast(t('itemRemoved'), before)
     },
-    [checkedItems, uncheckedItems, saveToDatabase]
+    [checkedItems, uncheckedItems, saveToDatabase, showUndoToast, t]
   )
 
   // Handle clearing the entire list
   const handleClearList = useCallback(() => {
+    const before = savedList.current
     setUncheckedItems([])
     setCheckedItems([])
-    saveToDatabase([], [])
-  }, [saveToDatabase])
+    if (saveToDatabase([], [])) showUndoToast(t('listCleared'), before)
+  }, [saveToDatabase, showUndoToast, t])
 
   // Handle unchecking all items (move all checked items to unchecked)
   const handleUncheckAll = useCallback(() => {
@@ -176,9 +249,10 @@ export default function ShoppingListPage() {
 
   // Handle removing all checked items
   const handleRemoveChecked = useCallback(() => {
+    const before = savedList.current
     setCheckedItems([])
-    saveToDatabase(uncheckedItems, [])
-  }, [uncheckedItems, saveToDatabase])
+    if (saveToDatabase(uncheckedItems, [])) showUndoToast(t('checkedRemoved'), before)
+  }, [uncheckedItems, saveToDatabase, showUndoToast, t])
 
   const shoppingListContent = (
     <PageShell
@@ -195,28 +269,44 @@ export default function ShoppingListPage() {
             )}
           </div>
           {loaded && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <IconButton icon={<MoreVertical />} tooltip={t('moreOptions')} variant="ghost" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleClearList} disabled={shoppingList.length === 0}>
-                  <Trash2 className="mr-2 h-4 w-4" />
-                  {t('clearList')}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handleUncheckAll} disabled={checkedItems.length === 0}>
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  {t('uncheckAll')}
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={handleRemoveChecked}
-                  disabled={checkedItems.length === 0}
-                >
-                  <CheckCheck className="mr-2 h-4 w-4" />
-                  {t('removeChecked')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="flex items-center">
+              <IconButton
+                icon={<Undo2 />}
+                tooltip={t('undo')}
+                variant="ghost"
+                onClick={handleUndo}
+                disabled={!canUndo}
+              />
+              <IconButton
+                icon={<Redo2 />}
+                tooltip={t('redo')}
+                variant="ghost"
+                onClick={handleRedo}
+                disabled={!canRedo}
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton icon={<MoreVertical />} tooltip={t('moreOptions')} variant="ghost" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleClearList} disabled={shoppingList.length === 0}>
+                    <Trash2 className="mr-2 h-4 w-4" />
+                    {t('clearList')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleUncheckAll} disabled={checkedItems.length === 0}>
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                    {t('uncheckAll')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={handleRemoveChecked}
+                    disabled={checkedItems.length === 0}
+                  >
+                    <CheckCheck className="mr-2 h-4 w-4" />
+                    {t('removeChecked')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
         </div>
       }

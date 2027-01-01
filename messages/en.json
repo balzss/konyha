@@ -336,6 +336,11 @@
     "removeChecked": "Remove checked items",
     "clearChecked": "Clear",
     "notSynced": "Not synced yet",
+    "undo": "Undo",
+    "redo": "Redo",
+    "itemRemoved": "Item removed",
+    "listCleared": "List cleared",
+    "checkedRemoved": "Checked items removed",
     "loadFailed": "Couldn't load the shopping list. Trying again…"
   },
   "IdeasPage": {
