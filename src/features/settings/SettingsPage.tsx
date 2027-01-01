@@ -2,13 +2,6 @@ import { useTranslations } from 'use-intl'
 import { Download, FileUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfig } from '@/hooks/use-config'
@@ -18,11 +11,11 @@ import { SettingsSection } from './SettingsSection'
 import { UsersDialog } from '@/features/admin/UsersDialog'
 import { SignInOutButton } from '@/features/auth/SignInOutButton'
 import { LanguageSelect } from '@/components/inputs/LanguageSelect'
+import { ThemeSelect } from '@/components/inputs/ThemeSelect'
 import { PasswordRow } from './PasswordRow'
 import { ProfileDialog } from './ProfileDialog'
 import { useImportExport } from './use-import-export'
 import { useStorageSafety } from './use-storage-safety'
-import { useTheme, type Theme } from '@/app/providers/ThemeProvider'
 import { useSession } from '@/app/providers/SessionProvider'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { isClientMode } from '@/lib/client-mode'
@@ -30,7 +23,6 @@ import { isClientMode } from '@/lib/client-mode'
 export default function SettingsPage() {
   const t = useTranslations('SettingsPage')
   usePageTitle(t('settings'))
-  const { theme, setTheme } = useTheme()
   const { signedIn, isAdmin, authMode } = useSession()
   const { isLoading: configLoading } = useConfig()
   const { handleExport, handleImport, importing } = useImportExport()
@@ -78,16 +70,7 @@ export default function SettingsPage() {
             )}
             {signedIn && <FeaturesRow disabled={configLoading} />}
             <SettingsRow label={t('theme')} description={t('themeHint')} htmlFor="theme-select">
-              <Select onValueChange={(value) => setTheme(value as Theme)} value={theme}>
-                <SelectTrigger id="theme-select" className="w-48">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="dark">{t('dark')}</SelectItem>
-                  <SelectItem value="light">{t('light')}</SelectItem>
-                  <SelectItem value="system">{t('system')}</SelectItem>
-                </SelectContent>
-              </Select>
+              <ThemeSelect />
             </SettingsRow>
           </SettingsSection>
 

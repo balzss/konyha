@@ -601,12 +601,13 @@
     "finish": "Finish",
     "skip": "Skip setup",
     "languageTitle": "Welcome to Konyha",
-    "languageDescription": "Pick the language you want to use. You can change it later in Settings.",
+    "languageDescription": "Pick your language and theme. You can change them later in Settings.",
     "profileTitle": "Who are you?",
     "profileDescription": "Your name and the address of your recipe page.",
     "featuresTitle": "Choose your features",
     "featuresDescription": "Turn on the areas you want in the menu. You can change them any time in Settings.",
     "languageGroup": "Language",
+    "themeGroup": "Theme",
     "handlePlaceholder": "e.g. anna"
   }
 }
