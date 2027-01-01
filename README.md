@@ -22,11 +22,11 @@ Docker quick start:
 
 ```sh
 curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
-ADMIN_IDENTITY=you@example.com docker compose up
+ADMIN_IDENTITY=you@example.com docker compose up -d
 docker compose logs konyha | grep "Create the admin"
 ```
 
-The site is on http://localhost:8080. Open the link from the log to create your account. Settings, sign-in modes, proxies, backups and usage are in the [documentation](https://balzss.github.io/konyha/).
+The site is on http://localhost:8080. Open the link from the log to create your account. Running it with an AI agent? Point it at the [agent install brief](https://balzss.github.io/konyha/install/agents/). Settings, sign-in modes, proxies, backups and usage are in the [documentation](https://balzss.github.io/konyha/).
 
 ## How it works
 

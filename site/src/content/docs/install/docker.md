@@ -9,12 +9,23 @@ This runs the Node server with a SQLite file on a volume. It suits a home server
 
 ```sh
 curl -O https://raw.githubusercontent.com/balzss/konyha/main/docker-compose.yml
-ADMIN_IDENTITY=you@example.com docker compose up
+ADMIN_IDENTITY=you@example.com docker compose up -d
 ```
 
 This pulls the latest release from `ghcr.io/balzss/konyha`. The image is built for amd64 and arm64. To pin a version, replace `latest` in the compose file with a tag like `0.2.0`.
 
-The site is on http://localhost:8080. The database lives in the `konyha-data` volume (`/data/konyha.db`). The app applies any new migrations when it starts.
+The site is on http://localhost:8080, or port 8080 of the server's address. The database lives in the `konyha-data` volume (`/data/konyha.db`). The app applies any new migrations when it starts.
+
+## Check that it runs
+
+```sh
+docker compose ps
+curl -fsS http://localhost:8080/api/session
+```
+
+`docker compose ps` shows `healthy` after about 10 seconds. The `curl` call prints a JSON session and exits 0.
+
+## Create the admin account
 
 The image uses built-in accounts, so `ADMIN_IDENTITY` must be your email. On first start the log prints a one-time link that creates your account:
 
@@ -22,7 +33,9 @@ The image uses built-in accounts, so `ADMIN_IDENTITY` must be your email. On fir
 docker compose logs konyha | grep "Create the admin"
 ```
 
-Open the link, choose a password, and you're signed in. To add other people, open Users in settings and create a signup link for each. A link works once and expires after 7 days. If someone forgets their password, create a reset link for them in the same place.
+Without `PUBLIC_URL` the link starts with `http://0.0.0.0:8080`. Replace `0.0.0.0` with the address you use to reach the server, such as `192.168.1.20`. Open the link in a browser, choose a password, and you're signed in. This step needs a person, because the password is theirs to choose. If you're handing the install to an AI agent, it should stop here and give you the link. The [agent install brief](../agents/) has the full sequence.
+
+To add other people, open Users in settings and create a signup link for each. A link works once and expires after 7 days. If someone forgets their password, create a reset link for them in the same place.
 
 ## Settings
 
