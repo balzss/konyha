@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { Check, Circle } from 'lucide-react'
+import { Check, TriangleAlert } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
@@ -35,7 +35,7 @@ export function NewPasswordFields({
   const t = useTranslations('Auth')
   const problem = password && newPasswordProblem(password, confirm)
   const longEnough = password.length >= MIN_PASSWORD_LENGTH
-  const HintIcon = longEnough ? Check : Circle
+  const HintIcon = longEnough ? Check : TriangleAlert
   return (
     <>
       <div className="flex flex-col gap-2">
