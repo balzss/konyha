@@ -23,7 +23,7 @@ export type ViewPreferences = {
 }
 
 export const DEFAULT_VIEW_PREFERENCES: ViewPreferences = {
-  sort: 'updated-desc',
+  sort: 'title-asc',
   layout: 'grid',
   gridCols: 3,
   status: 'all',
