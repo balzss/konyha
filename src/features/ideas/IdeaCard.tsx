@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
-import { ArrowDown, ArrowUp, ArrowUpToLine, Hammer, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpToLine, Check, Hammer, Pencil, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { IconButton } from '@/components/inputs/IconButton'
 import { SortableList } from '@/components/inputs/SortableList'
+import { LinkifiedText } from '@/components/layout/LinkifiedText'
 import type { Idea } from '@shared/types'
 
 type IdeaCardProps = {
@@ -14,6 +15,9 @@ type IdeaCardProps = {
   isFirst: boolean
   isLast: boolean
   busy?: boolean
+  /** Shows the title and notes as fields */
+  editing: boolean
+  onEditingChange: (editing: boolean) => void
   onSave: (data: { title: string; notes: string[] }) => void
   onMove: (direction: 'up' | 'down' | 'top') => void
   onDelete: () => void
@@ -23,8 +27,9 @@ type IdeaCardProps = {
 const cleanNotes = (notes: string[]) => notes.filter((note) => note.trim() !== '')
 
 /**
- * One idea: a title and a list of notes. The card keeps its own copy of the text while it is
- * being edited, and saves when a field loses focus or a note is added, removed or moved.
+ * One idea: a title and a list of notes, with their links, and the actions. While editing, the
+ * card keeps its own copy of the text and saves when a field loses focus or a note is added,
+ * removed or moved.
  */
 export function IdeaCard({
   idea,
@@ -32,6 +37,8 @@ export function IdeaCard({
   isFirst,
   isLast,
   busy = false,
+  editing,
+  onEditingChange,
   onSave,
   onMove,
   onDelete,
@@ -65,34 +72,62 @@ export function IdeaCard({
   }
 
   return (
-    <Card className="flex flex-col gap-2 p-4">
+    <Card className="flex flex-col gap-2 p-3 sm:p-4">
       <div className="flex items-center gap-2">
         <span className="w-6 shrink-0 text-center text-sm font-semibold text-muted-foreground">
           {rank}
         </span>
-        <Input
-          value={title}
-          aria-label={t('titleLabel')}
-          autoComplete="off"
-          className="h-9 flex-1 border-0 px-1 text-lg font-semibold shadow-none focus-visible:ring-1"
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={() => save(title, notes)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && !e.nativeEvent.isComposing) e.currentTarget.blur()
-          }}
-        />
+        {editing ? (
+          <Input
+            value={title}
+            aria-label={t('titleLabel')}
+            autoComplete="off"
+            className="h-9 flex-1 border-0 px-1 text-lg font-semibold shadow-none focus-visible:ring-1"
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={() => save(title, notes)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+            }}
+          />
+        ) : (
+          <h2 className="min-w-0 flex-1 px-1 py-1 text-lg font-semibold break-words">
+            {idea.title}
+          </h2>
+        )}
       </div>
 
-      <SortableList
-        addItemLabel={t('addNote')}
-        items={notes}
-        onItemsChange={handleNotesChange}
-        onItemBlur={(items) => save(title, items)}
-        multiLine
-        removeEmptyOnBlur
-      />
+      {editing && (
+        <SortableList
+          addItemLabel={t('addNote')}
+          items={notes}
+          onItemsChange={handleNotesChange}
+          onItemBlur={(items) => save(title, items)}
+          multiLine
+          removeEmptyOnBlur
+        />
+      )}
 
-      <div className="flex items-center justify-end">
+      {!editing && (
+        <ul className="flex flex-col gap-1 pl-8">
+          {idea.notes.length === 0 ? (
+            <li className="text-sm text-muted-foreground">{t('noNotes')}</li>
+          ) : (
+            idea.notes.map((note, index) => (
+              <li key={index} className="break-words whitespace-pre-wrap">
+                <LinkifiedText text={note} />
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+
+      <div className="flex flex-wrap items-center justify-end">
+        <IconButton
+          icon={editing ? <Check /> : <Pencil />}
+          tooltip={editing ? t('doneEditing') : t('edit')}
+          aria-label={editing ? t('doneEditing') : t('edit')}
+          onClick={() => onEditingChange(!editing)}
+        />
         <IconButton
           icon={<ArrowUpToLine />}
           tooltip={t('moveToTop')}

@@ -26,6 +26,8 @@ export default function IdeasPage() {
   const { createIdea, updateIdea, deleteIdea, reorderIdeas, developIdea } = useIdeaMutations()
   const { confirm, confirmDelete } = useConfirmDialog()
   const [draft, setDraft] = useState('')
+  // The idea being edited, if any
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const handleAdd = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -39,6 +41,8 @@ export default function IdeasPage() {
     createIdea.mutate(
       { title },
       {
+        // Open the new idea for editing, so its notes can be added right away
+        onSuccess: (idea) => setEditingId(idea.id),
         onError: () => {
           setDraft((current) => current || title)
           myToast({ message: t('saveFailed') })
@@ -129,6 +133,8 @@ export default function IdeasPage() {
                         isFirst={index === 0}
                         isLast={index === ideas.length - 1}
                         busy={developIdea.isPending}
+                        editing={editingId === idea.id}
+                        onEditingChange={(editing) => setEditingId(editing ? idea.id : null)}
                         onSave={(data) =>
                           updateIdea.mutate(
                             { id: idea.id, ...data },
