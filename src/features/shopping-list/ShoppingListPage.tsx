@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 import { motion, AnimatePresence } from 'motion/react'
-import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff, Undo2, Redo2 } from 'lucide-react'
+import { MoreVertical, Trash2, RotateCcw, CheckCheck, CloudOff, Undo, Redo } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { IconButton } from '@/components/inputs/IconButton'
@@ -271,14 +271,14 @@ export default function ShoppingListPage() {
           {loaded && (
             <div className="flex items-center">
               <IconButton
-                icon={<Undo2 />}
+                icon={<Undo />}
                 tooltip={t('undo')}
                 variant="ghost"
                 onClick={handleUndo}
                 disabled={!canUndo}
               />
               <IconButton
-                icon={<Redo2 />}
+                icon={<Redo />}
                 tooltip={t('redo')}
                 variant="ghost"
                 onClick={handleRedo}
