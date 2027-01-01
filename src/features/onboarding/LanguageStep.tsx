@@ -15,7 +15,7 @@ export function LanguageStep({ actions }: StepProps) {
           <Label htmlFor="language-select" className="text-sm text-muted-foreground">
             {t('languageGroup')}
           </Label>
-          <LanguageSelect className="w-full" />
+          <LanguageSelect className="w-full" notify={false} />
         </div>
       </StepCard>
       <StepActions {...actions} />

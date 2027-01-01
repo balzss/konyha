@@ -15,7 +15,13 @@ import { useUpdateProfile } from '@/hooks/use-update-profile'
 type Language = 'en' | 'hu'
 
 /** The signed-in user's language. It saves as soon as it changes. */
-export function LanguageSelect({ className = 'w-48' }: { className?: string }) {
+type LanguageSelectProps = {
+  className?: string
+  /** Confirm each change with a toast. Off where the page switching language is confirmation enough. */
+  notify?: boolean
+}
+
+export function LanguageSelect({ className = 'w-48', notify = true }: LanguageSelectProps) {
   const t = useTranslations('SettingsPage')
   const { user } = useSession()
   const { data: config } = useConfig()
@@ -26,7 +32,7 @@ export function LanguageSelect({ className = 'w-48' }: { className?: string }) {
     updateProfile.mutate(
       { language },
       {
-        onSuccess: () => myToast({ message: t('languageSaved') }),
+        onSuccess: () => notify && myToast({ message: t('languageSaved') }),
         onError: (error) => myToast({ message: getErrorMessage(error) }),
       }
     )
