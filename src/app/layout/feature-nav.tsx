@@ -19,7 +19,7 @@ type FeatureNav = {
  * How each optional feature appears in the sidebar and the bottom nav. Typed by feature key, so a
  * new key fails to compile until it has an entry. The sidebar lists them in this order: the pages
  * used while shopping or cooking first, in the bottom nav's order, then the reference pages, then
- * the archive. The pages are in router.tsx; they can't be listed here, because pages import the
+ * the contributions inbox, then the archive. The pages are in router.tsx; they can't be listed here, because pages import the
  * sidebar.
  */
 export const featureNav: Record<FeatureKey, FeatureNav> = {
@@ -34,6 +34,6 @@ export const featureNav: Record<FeatureKey, FeatureNav> = {
     bottomNav: { order: 2, label: 'ideas', icon: <Lightbulb /> },
   },
   knowledge: { path: '/knowledge', SidebarEntry: KnowledgeNavLink },
-  archive: { path: '/archive', SidebarEntry: ArchiveNavLink },
   contributions: { path: '/contributions', SidebarEntry: ContributionsNavLink },
+  archive: { path: '/archive', SidebarEntry: ArchiveNavLink },
 }
