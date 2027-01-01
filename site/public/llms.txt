@@ -1,0 +1,10 @@
+# Konyha
+
+> A minimalist, self-hosted recipe manager. It runs as a Docker container with a SQLite file, on Cloudflare, or as a static build.
+
+To install it on a server with Docker, read the agent install brief first.
+
+- [Agent install brief](https://balzss.github.io/konyha/install/agents/): the shortest complete Docker install, with checks and the step that needs a person
+- [Docker install](https://balzss.github.io/konyha/install/docker/): reverse proxy, TLS, backups and updates
+- [Environment reference](https://balzss.github.io/konyha/reference/environment/): every setting
+- [Auth modes](https://balzss.github.io/konyha/reference/auth-modes/): built-in accounts, Cloudflare Access, trusted header

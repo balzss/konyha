@@ -21,6 +21,7 @@ export default defineConfig({
           label: 'Install',
           items: [
             { slug: 'install/docker' },
+            { slug: 'install/agents' },
             { slug: 'install/cloudflare' },
             { slug: 'install/static' },
           ],

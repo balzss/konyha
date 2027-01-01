@@ -13,7 +13,7 @@ Konyha is a small recipe manager web app that you host yourself, for writing and
 | Cloudflare | D1 | Cloudflare Access | Hosting with no server to manage |
 | Static (client-only) | One browser | None | Trying it out, or a personal copy on any static host |
 
-- [Docker](../install/docker/)
+- [Docker](../install/docker/), or the [install brief for AI agents](../install/agents/)
 - [Cloudflare](../install/cloudflare/)
 - [Static build](../install/static/)
 
