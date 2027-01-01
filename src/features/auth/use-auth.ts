@@ -21,7 +21,7 @@ export function useLogin() {
 export function useSignup(token: string) {
   const refreshSession = useRefreshSession()
   return useMutation({
-    mutationFn: (account: { email: string; password: string }) =>
+    mutationFn: (account: { email: string; password: string; language: string }) =>
       api<Me>('/api/auth/signup', { method: 'POST', json: { token, ...account } }),
     onSuccess: refreshSession,
   })

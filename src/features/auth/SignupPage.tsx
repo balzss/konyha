@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { useTranslations } from 'use-intl'
+import { useLocale, useTranslations } from 'use-intl'
 import { LinkIcon, UserPlus } from 'lucide-react'
 import { useSession } from '@/app/providers/SessionProvider'
 import { Loader } from '@/components/layout/Loader'
@@ -18,13 +18,14 @@ import { useSignup } from './use-auth'
 function SignupForm({ token, fixedEmail }: { token: string; fixedEmail: string | null }) {
   const t = useTranslations('Auth')
   const signup = useSignup(token)
+  const language = useLocale()
   const [email, setEmail] = useState(fixedEmail ?? '')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    signup.mutate({ email, password })
+    signup.mutate({ email, password, language })
   }
 
   return (

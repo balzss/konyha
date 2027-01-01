@@ -516,6 +516,7 @@
     "ready_private": "Privát"
   },
   "Auth": {
+    "language": "Nyelv",
     "email": "E-mail",
     "password": "Jelszó",
     "signIn": "Belépés",

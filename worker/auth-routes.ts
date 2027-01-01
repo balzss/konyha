@@ -27,7 +27,12 @@ const newPassword = z.string().min(MIN_PASSWORD_LENGTH).max(MAX_PASSWORD_LENGTH)
 const token = z.string().min(1).max(200)
 
 const loginSchema = z.object({ email, password: z.string().max(MAX_PASSWORD_LENGTH) })
-const signupSchema = z.object({ token, email, password: newPassword })
+const signupSchema = z.object({
+  token,
+  email,
+  password: newPassword,
+  language: z.enum(['en', 'hu']).optional(),
+})
 const resetSchema = z.object({ token, password: newPassword })
 const passwordSchema = z.object({
   current: z.string().max(MAX_PASSWORD_LENGTH),
@@ -153,8 +158,14 @@ authRoutes.post('/signup', async (c) => {
   )
   if (!user) return c.json({ message: 'That email is already in use' }, 409)
 
+  // The language they saw on the signup page. One already set, such as the admin's, stays.
+  const withLanguage =
+    body.language && !user.language
+      ? ((await db.updateUser(c.env.DB, user.id, { language: body.language })) ?? user)
+      : user
+
   await signIn(c, user.id)
-  return c.json(toMe(c.env, user), 201)
+  return c.json(toMe(c.env, withLanguage), 201)
 })
 
 authRoutes.post('/reset', async (c) => {

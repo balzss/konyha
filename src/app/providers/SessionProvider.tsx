@@ -23,6 +23,12 @@ type SessionResponse = { user: Me | null; soleUser: OwnerRef | null; authMode: A
 /** The id of the user the cached data on this device belongs to. Empty for a visitor. */
 const CACHE_OWNER_KEY = 'konyha-cache-owner'
 
+/** Shared so providers outside `SessionProvider` can read the session without fetching it. */
+export const sessionQuery = {
+  queryKey: ['session'],
+  queryFn: () => api<SessionResponse>('/api/session'),
+} as const
+
 const SessionContext = createContext<SessionContextType | undefined>(undefined)
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -30,8 +36,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const isRestoring = useIsRestoring()
   const queryClient = useQueryClient()
   const { data, isLoading, isFetching, isFetchedAfterMount, isError } = useQuery({
-    queryKey: ['session'],
-    queryFn: () => api<SessionResponse>('/api/session'),
+    ...sessionQuery,
     staleTime: 60_000,
     retry: false,
   })

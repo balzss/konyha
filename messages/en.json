@@ -516,6 +516,7 @@
     "ready_private": "Private"
   },
   "Auth": {
+    "language": "Language",
     "email": "Email",
     "password": "Password",
     "signIn": "Sign in",

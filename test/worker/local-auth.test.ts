@@ -138,6 +138,50 @@ describe('local accounts', () => {
       expect(right.status).toBe(201)
     })
 
+    it('saves the language chosen on the signup page to the new account', async () => {
+      const token = await makeLink()
+      const response = await post('/api/auth/signup', {
+        token,
+        email: 'hu@example.com',
+        password: PASSWORD,
+        language: 'hu',
+      })
+      expect(response.status).toBe(201)
+      expect(((await response.json()) as { language: string }).language).toBe('hu')
+      expect((await db.getUserByIdentity(testEnv.DB, 'hu@example.com'))?.language).toBe('hu')
+    })
+
+    it('leaves the language empty when the signup sends none', async () => {
+      await signUp('none@example.com')
+      expect((await db.getUserByIdentity(testEnv.DB, 'none@example.com'))?.language).toBeNull()
+    })
+
+    it('rejects a language the site does not have', async () => {
+      const token = await makeLink()
+      const response = await post('/api/auth/signup', {
+        token,
+        email: 'xx@example.com',
+        password: PASSWORD,
+        language: 'de',
+      })
+      expect(response.status).toBe(400)
+    })
+
+    it('keeps the language an existing user already has', async () => {
+      await db.findOrCreateUser(testEnv.DB, ADMIN, true)
+      const existing = (await db.getUserByIdentity(testEnv.DB, ADMIN))!
+      await db.updateUser(testEnv.DB, existing.id, { language: 'hu' })
+      const token = await makeLink(ADMIN)
+      const response = await post('/api/auth/signup', {
+        token,
+        email: ADMIN,
+        password: PASSWORD,
+        language: 'en',
+      })
+      expect(response.status).toBe(201)
+      expect((await db.getUserByIdentity(testEnv.DB, ADMIN))?.language).toBe('hu')
+    })
+
     it('tells the signup page which email a link is tied to', async () => {
       const bound = await makeLink('a@example.com')
       const open = await makeLink()

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { IntlProvider } from 'use-intl'
 import { useConfig } from '@/hooks/use-config'
+import { useVisitorLanguage } from '@/hooks/use-visitor-language'
+import { sessionQuery } from './SessionProvider'
 import en from '../../../messages/en.json'
 import hu from '../../../messages/hu.json'
 
@@ -22,14 +25,19 @@ function readStoredLocale(): Locale {
 }
 
 /**
- * The site language is part of the site config. The last known language is cached
+ * The language comes with the config: the signed-in user's own, else the site's. A signed-out
+ * visitor's pick, made on a sign-in page, wins over the site's. The last known language is cached
  * in localStorage so the first paint already uses it.
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
   const { data: config } = useConfig()
   // Only used until the config has loaded
   const [cached] = useState<Locale>(readStoredLocale)
-  const locale = isLocale(config?.language) ? config.language : cached
+  const [visitorLanguage] = useVisitorLanguage()
+  // Observes the session the SessionProvider fetches, without fetching it here
+  const { data: session } = useQuery({ ...sessionQuery, enabled: false })
+  const configured = isLocale(config?.language) ? config.language : cached
+  const locale = !session?.user && visitorLanguage ? visitorLanguage : configured
 
   useEffect(() => {
     if (!isLocale(config?.language)) return
