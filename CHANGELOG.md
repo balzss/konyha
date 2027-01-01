@@ -1,0 +1,290 @@
+# Changelog
+
+All notable changes to Konyha. Versions follow [semantic versioning](https://semver.org).
+
+## 0.1.0 - 2027-01-01
+
+### Features
+
+- Move to Cloudflare (Vite SPA + Worker API + D1 + Access)
+- Serve the site on konyha.bazsi.org
+- Configure Cloudflare Access for edit mode
+- Make the archive editor-only
+- Simplify the sidebar, top bar and settings
+- Show total time in plain words
+- Show the form and markdown switch in the top bar
+- Add a copyable LLM prompt to the markdown help
+- Keep sort order and layout in the visitor's browser
+- Rename tags in our own modal
+- Display build time and hash on the client
+- Add option to scale recipes up or down
+- Dev mode
+- Dev mode bulk action
+- Badge for active filters
+- Set dev mode without going into editing view
+- Add notes to recipes
+- Ui improvements
+- Shift+enter for multiline instructions
+- Remove item on backspace
+- Only show in-development recipes in editor view, also only show modification dates in editor only
+- Ideas page, first draft
+- Skeleton loader
+- Ui updates
+- Remove random page and update loading patterns
+- Grocery items polling + minor improvements
+- Recipe api endpoints for json and markdown
+- Swap mobile modals to drawers
+- Make navigation more consistent across the app
+- Improve touch area for dnd and checkbox elements
+- Sidebar improvements (numbers and tag dialog)
+- Autosave new recipe drafts
+- Add clear button for shopping list
+- Show count for each tag
+- Search groups and content search
+- Add animations everywhere
+- Confirm saving new recipe draft
+- Split list item on enter
+- Shopping list offline mode
+- Page transition for recipe view and new form
+- Autosave new recipe draft
+- Share recipes as text, markdown or json
+- Render recipe into the shared page for crawlers
+- Keep search in the url and close the editor back to where it opened
+- Add quickest and longest first sort options and left-align select triggers
+- Show an error page instead of a blank site when a page crashes
+- Share a recipe as an image from the share dialog
+- Add a print option that matches the recipe image
+- Answer 304 when the recipe list has not changed
+- Match recipes that contain every word of a multi-word search
+- Show every line that explains a multi-word search match on the card
+- Translate page titles for tag filter, edit, error and not found pages
+- Move add ingredient group into an overflow menu
+- Move notes after yield and time and flush empty list add button
+- Context-aware add labels for notes and instructions
+- Focus the title when a blank new recipe opens
+- Add ingredients to the shopping list from the recipe page
+- Open the scale dialog from the yield
+- Show the scale as an equation in the yield and keep sizes like 15*20 as written
+- Show a dot on the new recipe button while an unsaved draft is kept
+- Tell the user when a new version is ready and let them update
+- Let the editor switch the shopping list, ideas and archive off in settings
+- Add the knowledge base as an optional editor-only feature
+- Support bold and italic in knowledge entries and mute their headings
+- Support sublists in knowledge entries
+- Show -> as an arrow in knowledge entries
+- Add a sqlite adapter and migration runner for the Db interface
+- Add a node server entry for self-hosting
+- Package the node server as a docker image
+- Take the public url from PUBLIC_URL behind a tls proxy
+- Add per-user ownership to the worker
+- Expose the recipe owner and the sole user to the frontend
+- Scope recipe lists and tags to the page owner
+- Add user pages, the home redirect and the sign-in page
+- Add profile settings
+- Add the admin users page
+- Show the recipe owner as a byline
+- Name the owner in the recipes entry and remember it for visitors
+- Show the entry count next to knowledge in the sidebar
+- Add a summary to knowledge entries
+- Add the trusted-header auth mode, rate limiting and the auth tables
+- Add local accounts with sessions, signup and reset links
+- Add login, signup and reset pages and the admin link controls
+- Let the admin remove a user and their data
+- Rework the status filter with a ready option and counts
+- Nest tags under the recipes sidebar item
+- Show private and draft status as an icon before the card title
+- Guest contribution storage, submit and inbox routes
+- Contribute form, button and sidebar link for guests
+- Contributions inbox with publish, edit and reject
+- Contributions switch in settings
+- Show who contributed a recipe and let the owner credit one
+- Contributed filter
+- Per-user feature switches, with contributions as a feature
+- Redesign the features dialog as a feature selector
+- Contributor field moves to the more-options menu, hungarian wording becomes ajánlás
+- Keep-private option on the contribute page is a switch
+- Helpers for the status filters kept in a menu
+- Filters card for status and tags, popup keeps only view options
+- Remove the contributor from the recipe form
+- Hide the filters while a search is active
+- Add a sql.js database behind Db
+- Add a fixed identity for the in-browser app
+- Run the app in the browser on sql.js
+- Build the app as static files
+- Hide server-only settings in the client build
+- Share only what works in the browser
+- Use one ready status in the client build
+- Allow one tab to write the browser database
+- Show when the data was last exported
+- Seed one sample recipe in the demo build
+- Publish the demo to GitHub Pages
+- Show the language select and the import and export buttons in one row on settings
+- Knowledge starts on and the archive starts off
+- Add blank lines to the shared recipe text
+- Make the client build installable as a PWA
+- Default to a 3 column grid, tidy the contribute page and guest recipe cards
+- Show the contributor and privacy note under the title in the inbox
+- Show dot badge if there are guest contributions in the inbox
+- Make guest contributions private unless the guest agrees to publish
+- Show when a contribution was sent
+- Clearer contribution form with visibility choice, send another, warning under submit
+- Newest contributions first, icon-only inbox actions, send icon, tighter form notice, drop top bar contribute button
+- Contribution card public badge in the meta row, ghost actions in reject, edit, save order
+- Restyle the docs site to match the app and hide edit link on the landing page
+- Add a share link dialog to the contributions inbox
+- Add undo and redo to the shopping list
+- Add versioned releases, a generated changelog and a docker image
+
+### Fixes
+
+- Don't start a long press from buttons or menus
+- Carry content between form and markdown mode
+- Refetch recipes after renaming a tag
+- Multiple small fixes
+- Relative times, small updates and cleanup
+- Edit view improvements
+- Bottom nav and share modal fixes
+- Bottom nav spacing didn't work
+- Only show new recipe button when relevant
+- Ingredient groups reorders
+- Improved pwa features
+- Display page titles
+- Dont show search icon for enter key hints for inputs
+- Improve selection ux
+- Improve share card
+- Close share dialog on action finish
+- Autofocus edit dialogs
+- No flash on refresh
+- Draw content of drawers closer to keyboard
+- Tag long press and select action
+- Improve shopping list animations
+- Inline update and create time
+- Closing edit mode navigates to the recipe; ideas added to the top
+- Improve filter ux
+- Sort tags alphabetically
+- Type
+- Tag filter issue + modal/select hover bug
+- Dev status ui improvements
+- Pass current time to relative format
+- Sortable list fixes and improvements
+- Remove noop onchange
+- Search results should always show as a list
+- Only show number of ready recipes per tag
+- Topnav placeholder should actually hold the place
+- Better status switcher
+- More consistent ingredient group behaviour
+- Better style for status selector
+- Cut down on archive filter menu
+- Improve look and feel of the tag editor
+- Better remove group btn
+- Draw tagpicker in a drawer on mobile
+- Layout and spacing improvements
+- Open card and tag menus upward on mobile and block outside clicks
+- Translate hardcoded strings
+- Popovers hidden in topnav
+- Tooltip label and close improvement
+- No italic status label
+- Ease sidebar transition
+- Recipe card partial updates, error toasts and a11y
+- Long press no longer swallows later clicks
+- Improve ux close -> back icon
+- Use the shared empty state on the recipe not found page
+- Bump terser to patch the sourcemap leak
+- Upgrade zod to 4 and keep patches from filling in defaults
+- Stop dragged list rows from scaling when swapping rows of different heights
+- Show not synced badge only when a shopping list save fails or retries
+- Parse recipe updatedAt as a date so the editor opens
+- Stop shopping list edits being lost on failed loads, duplicate items and refetch races
+- Keep typed shopping list text when newer server data arrives
+- Save unsaved shopping list text on page hide and never store empty rows
+- Hide the crawler recipe markup when scripts run so it doesn't flash on load
+- Keep focus on the new shopping list row after pressing enter
+- Poll the shopping list only on its own page
+- Save the offline query cache at most every five seconds
+- Show a pressed state on the bottom nav tabs
+- Skip rendering recipe cards that are off screen
+- Remove content-visibility from recipe cards
+- Decide the android chrome input workaround before the first render
+- Remove bounce effect from bottom nav items
+- Skip enter animation for checked items present on page load
+- Match wrapped ingredient line height to instructions
+- Close the editor back to the previous page after a save
+- Show recipe titles containing $& in the share title
+- Clear cached data when the signed-in user changes
+- Refresh display names sooner
+- Close dialogs on the first outside click after pressing inside
+- Use vázlat and draft consistently for draft recipes
+- Equal height recipe cards in a row and status icon after the title
+- Use the title | Konyha format for recipe share titles
+- Inbox out of the bottom nav, clearer hungarian label, scrolling dialog header
+- Tighter padding on the add tag button
+- Use correct translation keys
+- Keep the status icon on the same line as the last word of the title
+- Bring back the layout select in the view options
+- Keep the status icon with the last word of the title
+- Align the tag rows in the sidebar
+- Drop the user page url in the client build
+- Keep a contribution in the inbox until the editor saves it
+- Wait for the config before a feature gate shows not found
+- Clearer hungarian wording for the contribution form notices
+- Merge the contribution form name and review notices into one paragraph
+- Move the contribution form title to the top bar and drop the intro icon
+- Hide zero counts on sidebar entries and count every status in tag counts
+
+### Refactors
+
+- Break import cycles
+- Move worker-shared code to shared/, drop utils re-exports
+- Replace components/custom and hooks barrels with direct imports
+- Move app shell, providers and sidebar into src/app
+- Sort shared components into layout, inputs and feedback
+- Move tags, ideas, shopping-list and settings into features/
+- Move recipes into features/recipes
+- Add PageShell and use it in the pages that repeat the frame
+- Split RecipeView into RecipePage and focused view components
+- Split AppSidebar into nav link, tag list and build info
+- Move RecipeCard actions into RecipeCardActions
+- Split worker/db.ts by entity
+- Share the dialog frame of YieldDialog and TotalTimeDialog in FieldDialog
+- Share list selection state between HomePage and ArchivePage
+- Move ingredient group components into features/recipes/edit
+- Tidy leftovers after the restructure
+- Performance improvements
+- Improve tag editor and tag management
+- Improve sortable list components
+- Make SortableGroup controlled
+- Improve ingredient groupd data handling
+- Memoize recipe cards and trim per-card hooks
+- Recipe card hover controls with css
+- Recipe card cleanup
+- Use the recipe page transition for the new recipe form
+- Format globals.css and ignore the vendored prism theme
+- Faster pre-push with oxlint, tsgo and parallel checks
+- Quieter pre-push output
+- Bundle the bottom nav pages so switching tabs never waits on a chunk
+- Deny api reads by default and list the public ones
+- Show the site name as konyha
+- Rename knyh to konyha and merge copilot instructions into claude.md
+- Link to the renamed github repo
+- Shorten add labels for ingredients, tags and notes
+- Order the sidebar by how often each page is used
+- Type the worker database as a Db interface
+- Rewrite the recipe page with a string replace instead of HTMLRewriter
+- Import the runtime-neutral @cf-wasm/og
+- Keep only the server's packages in dependencies
+- Replace edit mode with a session hook
+- Move the profile and the user list into settings dialogs
+- Update the frontend automatically
+- Drop the ready count badge from the recipes sidebar item
+- Move the ingredient group editor to components
+- Compact filters card, one row without labels
+- Filters without an outline, segmented status control and tag filter chips
+- QuietButton for the low-key add and clear buttons
+- Guest badge after the time on cards and details, status icon in the title, vendég wording in hu
+- Split the language select out of the profile dialog
+- Group the settings page into sections
+- Show ideas with their notes and clickable links
+- Use the plain undo and redo icons
+- Show contributions above the archive in the sidebar
+- Use the default icon button size on recipe cards
+- Let the release script run when package.json already has the version
