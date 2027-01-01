@@ -15,7 +15,7 @@ import { useUpdateProfile } from '@/hooks/use-update-profile'
 type Language = 'en' | 'hu'
 
 /** The signed-in user's language. It saves as soon as it changes. */
-export function LanguageSelect() {
+export function LanguageSelect({ className = 'w-48' }: { className?: string }) {
   const t = useTranslations('SettingsPage')
   const { user } = useSession()
   const { data: config } = useConfig()
@@ -34,7 +34,7 @@ export function LanguageSelect() {
 
   return (
     <Select onValueChange={handleChange} value={user.language ?? config?.language ?? 'en'}>
-      <SelectTrigger id="language-select" className="w-48">
+      <SelectTrigger id="language-select" className={className}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

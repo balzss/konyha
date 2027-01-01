@@ -1,7 +1,7 @@
 import { useTranslations } from 'use-intl'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
+import { getUserUrl } from '@/lib/urls'
 import type { HandleStatus } from '@/hooks/use-handle-availability'
 
 type ProfileFieldsProps = {
@@ -16,8 +16,6 @@ type ProfileFieldsProps = {
   hideChangeNote?: boolean
   /** Inputs as wide as their container, for a page rather than a dialog */
   fullWidth?: boolean
-  /** Shows `/u/` before the handle, so it reads as the address of the page */
-  handlePrefix?: boolean
 }
 
 /** The handle and display name inputs, with the handle's availability. The caller holds the values. */
@@ -30,10 +28,11 @@ export function ProfileFields({
   onDisplayNameChange,
   hideChangeNote = false,
   fullWidth = false,
-  handlePrefix = false,
 }: ProfileFieldsProps) {
   const t = useTranslations('SettingsPage')
   const width = fullWidth ? undefined : 'max-w-xs'
+  // The address people would open, so the hint shows what the handle makes of it
+  const pageUrl = new URL(getUserUrl(handle), window.location.origin).href
 
   return (
     <>
@@ -41,15 +40,7 @@ export function ProfileFields({
         <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
           {t('handle')}
         </Label>
-        <div className={cn('relative', width)}>
-          {handlePrefix && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
-            >
-              /u/
-            </span>
-          )}
+        <div className={width}>
           <Input
             id="profile-handle"
             value={handle}
@@ -59,11 +50,10 @@ export function ProfileFields({
             spellCheck={false}
             maxLength={30}
             aria-describedby="profile-handle-hint"
-            className={handlePrefix ? 'pl-9' : undefined}
           />
         </div>
         <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
-          {t(`handle_${status}`, { handle: savedHandle })}
+          {t(`handle_${status}`, { url: pageUrl })}
         </p>
         {!hideChangeNote && handle !== savedHandle && (
           <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>

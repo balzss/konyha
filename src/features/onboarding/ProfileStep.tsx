@@ -51,7 +51,6 @@ export function ProfileStep({ actions }: StepProps) {
           onHandleChange={setHandle}
           onDisplayNameChange={setDisplayName}
           fullWidth
-          handlePrefix
         />
       </StepCard>
       <StepActions
