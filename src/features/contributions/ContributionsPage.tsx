@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { useTranslations } from 'use-intl'
+import { useLocale, useTranslations } from 'use-intl'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Inbox } from 'lucide-react'
 import { PageShell } from '@/app/layout/PageShell'
@@ -10,6 +10,7 @@ import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { usePageTitle } from '@/hooks/use-page-title'
+import { getArticle } from '@/lib/article'
 import type { Contribution, FromContributionState, RecipeStatus } from '@shared/types'
 import { ContributionCard } from './ContributionCard'
 import { ShareContributeLinkButton } from './ShareContributeLinkButton'
@@ -23,6 +24,7 @@ import {
 export default function ContributionsPage() {
   const t = useTranslations('Contributions')
   const tConfirm = useTranslations('ConfirmDialog')
+  const locale = useLocale()
   usePageTitle(t('title'))
   const navigate = useNavigate()
   const { confirm } = useConfirmDialog()
@@ -49,7 +51,10 @@ export default function ContributionsPage() {
   const handleReject = async (contribution: Contribution) => {
     const confirmed = await confirm({
       title: t('rejectTitle', { title: contribution.title }),
-      description: t('rejectDescription', { name: contribution.guestName }),
+      description: t('rejectDescription', {
+        name: contribution.guestName,
+        article: getArticle(locale, contribution.guestName),
+      }),
       confirmText: t('reject'),
       cancelText: tConfirm('cancelButton'),
       destructive: true,

@@ -448,7 +448,7 @@
   },
   "ConfirmDialog": {
     "deleteTitle": "{name} törlése",
-    "deleteDescription": "Biztosan törölni szeretnéd a(z) \"{name}\" recepted? Ez a művelet nem vonható vissza.",
+    "deleteDescription": "Biztosan törölni szeretnéd {article} \"{name}\" recepted? Ez a művelet nem vonható vissza.",
     "deleteConfirmButton": "Törlés",
     "cancelButton": "Mégse"
   },
@@ -584,7 +584,7 @@
     "openInEditor": "Megnyitás a szerkesztőben",
     "reject": "Elutasítás",
     "rejectTitle": "„{title}” elutasítása",
-    "rejectDescription": "Ezzel törlöd a(z) {name} által küldött receptet. Ez a művelet nem vonható vissza.",
+    "rejectDescription": "Ezzel törlöd {article} {name} által küldött receptet. Ez a művelet nem vonható vissza.",
     "published": "„{title}” bekerült a receptjeid közé.",
     "publishFailed": "Nem sikerült hozzáadni a receptet. Próbáld újra.",
     "rejectFailed": "Nem sikerült törölni az ajánlást. Próbáld újra.",
@@ -594,7 +594,7 @@
   "Onboarding": {
     "title": "Üdvözlünk",
     "failed": "Nem sikerült befejezni a beállítást.",
-    "stepOf": "{step}. lépés a(z) {total} közül",
+    "stepOf": "{step}. lépés, összesen {total}",
     "back": "Vissza",
     "next": "Tovább",
     "finish": "Kész",

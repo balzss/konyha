@@ -1,5 +1,6 @@
 import { useContext, useCallback } from 'react'
-import { useTranslations } from 'use-intl'
+import { useLocale, useTranslations } from 'use-intl'
+import { getArticle } from '@/lib/article'
 import {
   ConfirmDialogContext,
   type ConfirmDialogContextType,
@@ -15,18 +16,19 @@ export function useConfirmDialog(): UseConfirmDialogExtended {
     throw new Error('useConfirmDialog must be used within a ConfirmDialogProvider')
   }
   const t = useTranslations('ConfirmDialog')
+  const locale = useLocale()
 
   const confirmDelete = useCallback(
     async ({ name = '' }: { name?: string }) => {
       return context.confirm({
         title: t('deleteTitle', { name }),
-        description: t('deleteDescription', { name }),
+        description: t('deleteDescription', { name, article: getArticle(locale, name) }),
         confirmText: t('deleteConfirmButton'),
         cancelText: t('cancelButton'),
         destructive: true,
       })
     },
-    [context, t]
+    [context, t, locale]
   )
 
   return { ...context, confirmDelete }
