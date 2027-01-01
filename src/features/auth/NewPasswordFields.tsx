@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { Check, TriangleAlert } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
@@ -35,7 +35,6 @@ export function NewPasswordFields({
   const t = useTranslations('Auth')
   const problem = password && newPasswordProblem(password, confirm)
   const longEnough = password.length >= MIN_PASSWORD_LENGTH
-  const HintIcon = longEnough ? Check : TriangleAlert
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -58,7 +57,7 @@ export function NewPasswordFields({
             longEnough ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'
           )}
         >
-          <HintIcon className="size-4 shrink-0" aria-hidden />
+          {longEnough && <Check className="size-4 shrink-0" aria-hidden />}
           {t('passwordHint', { min: MIN_PASSWORD_LENGTH })}
         </p>
       </div>
