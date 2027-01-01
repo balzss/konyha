@@ -36,7 +36,7 @@ The image uses built-in accounts, so `ADMIN_IDENTITY` must be your email. On fir
 docker compose logs konyha | grep "Create the admin"
 ```
 
-Without `PUBLIC_URL` the link starts with `http://0.0.0.0:8080`. Replace `0.0.0.0` with the address you use to reach the server, such as `192.168.1.20`. Open the link in a browser, choose a password, and you're signed in. This step needs a person, because the password is theirs to choose. If you're handing the install to an AI agent, it should stop here and give you the link. The [agent install brief](../agents/) has the full sequence.
+Without `PUBLIC_URL` the link starts with `http://0.0.0.0:8080`. Replace `0.0.0.0` with the address you use to reach the server, such as `192.168.1.20`. Open the link in a browser, choose a password, and you're signed in. A short [setup](../../usage/accounts-and-pages/#first-sign-in) follows, where you pick a language, a name and handle, and which features to show. This step needs a person, because the password and those choices are theirs. If you're handing the install to an AI agent, it should stop here and give you the link. The [agent install brief](../agents/) has the full sequence.
 
 To add other people, open Users in settings and create a signup link for each. A link works once and expires after 7 days. If someone forgets their password, create a reset link for them in the same place.
 

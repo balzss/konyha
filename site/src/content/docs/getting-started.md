@@ -19,9 +19,10 @@ Konyha is a small recipe manager web app that you host yourself, for writing and
 
 ## Your first five minutes
 
-1. Open **New recipe** and write a title, a few ingredients and the steps. Paste [Markdown](../usage/recipes/#markdown) if you'd rather type it all in one go.
-2. Add a tag or two so you can find it later.
-3. Save it as a draft while you're still changing it, and mark it ready when it's done.
-4. Open the [share dialog](../usage/recipes/#share) to send it to someone.
+1. Sign in. A short setup asks for your language, your name and handle, and which features to show. Skip it if you like, and change any of it later in Settings. The static build has no setup. See [First sign-in](../usage/accounts-and-pages/#first-sign-in).
+2. Open **New recipe** and write a title, a few ingredients and the steps. Paste [Markdown](../usage/recipes/#markdown) if you'd rather type it all in one go.
+3. Add a tag or two so you can find it later.
+4. Save it as a draft while you're still changing it, and mark it ready when it's done.
+5. Open the [share dialog](../usage/recipes/#share) to send it to someone.
 
 Then see [Recipes](../usage/recipes/) for the rest.
