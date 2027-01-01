@@ -136,7 +136,7 @@ describe('export and import', () => {
     applyMigrations(fresh, migrationsDir)
     const target = sqliteDb(fresh)
     const targetUser = await findOrCreateUser(target, 'owner@example.com', true)
-    await importAll(target, targetUser, exported, true)
+    await importAll(target, targetUser, exported)
 
     expect(await exportAll(target, targetUser)).toEqual(exported)
     const [recipe] = await listRecipes(target, targetUser.id)

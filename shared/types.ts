@@ -128,7 +128,6 @@ export const resolveFeatures = (stored: Partial<Features>): Features => ({
 export type ConfigResponse = UserConfig & { captchaSiteKey?: string }
 
 export type UserConfig = {
-  name: string
   language: string
   features: Features
 }

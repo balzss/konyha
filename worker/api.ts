@@ -123,7 +123,6 @@ const tagNameSchema = z.object({
 })
 const configSchema = z
   .object({
-    name: z.string().max(100),
     language: z.enum(['en', 'hu']),
     features: z.object(Object.fromEntries(FEATURE_KEYS.map((key) => [key, z.boolean()]))).partial(),
   })
@@ -495,15 +494,13 @@ api.get('/config', async (c) => {
   )
 })
 
-// The language and the feature switches are the user's own. The site name is the admin's.
+// The language and the feature switches are the user's own.
 api.patch('/config', async (c) => {
   const user = c.var.user!
-  const { name, language, features } = configSchema.parse(await c.req.json())
-  if (name !== undefined && !isAdmin(c.env, user)) return c.json({ message: 'Forbidden' }, 403)
+  const { language, features } = configSchema.parse(await c.req.json())
   if (features?.contributions && !canTakeContributions(c.env)) {
     return c.json({ message: 'Contributions need sign-in' }, 400)
   }
-  await db.updateConfig(c.env.DB, { name })
   const updated =
     language !== undefined || features !== undefined
       ? await db.updateUser(c.env.DB, user.id, { language, features })
@@ -603,7 +600,7 @@ api.post('/import', async (c) => {
   const uniqueCheck = validateUniqueIds(data)
   if (!uniqueCheck.valid) return c.json({ message: uniqueCheck.error }, 400)
 
-  await db.importAll(c.env.DB, c.var.user!, data, isAdmin(c.env, c.var.user!))
+  await db.importAll(c.env.DB, c.var.user!, data)
   return c.json({
     message: 'Import successful',
     imported: {

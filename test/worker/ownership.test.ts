@@ -256,7 +256,7 @@ describe('isolation', () => {
           },
         ],
         tags: [],
-        userConfig: { name: 'Ignored', language: 'hu', features: {} },
+        userConfig: { language: 'hu', features: {} },
       },
     })
     expect(imported.status).toBe(200)
@@ -264,8 +264,6 @@ describe('isolation', () => {
     expect(await titles(asUser(BOB, '/api/recipes'))).toEqual(['Bobs'])
     const [imp] = await json<Recipe[]>(asUser(CARA, '/api/recipes'))
     expect(imp).toMatchObject({ status: 'ready_public' })
-    // A user's import carries a language but doesn't rename the site
-    expect((await json<{ name: string }>(call('/api/config'))).name).toBe('KONYHA')
   })
 })
 
@@ -370,14 +368,6 @@ describe('visibility', () => {
 })
 
 describe('admin and language', () => {
-  it('lets only the admin change the site name', async () => {
-    const patch = (email: string, json: unknown) =>
-      asUser(email, '/api/config', { method: 'PATCH', json })
-    expect((await patch(BOB, { name: 'Bobs' })).status).toBe(403)
-    expect((await patch(ADMIN, { name: 'Our kitchen' })).status).toBe(200)
-    expect((await json<{ name: string }>(call('/api/config'))).name).toBe('Our kitchen')
-  })
-
   it('keeps the feature switches per user, and gives a visitor the defaults', async () => {
     const patch = (email: string, json: unknown) =>
       asUser(email, '/api/config', { method: 'PATCH', json })

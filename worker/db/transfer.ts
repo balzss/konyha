@@ -2,13 +2,13 @@ import type { DatabaseSchema, User } from '../../shared/types'
 import { toIso } from './util'
 import { insertRecipeStatements, listRecipes } from './recipes'
 import { listTags } from './tags'
-import { configStatements, getConfig } from './config'
+import { getConfig } from './config'
 import { getShoppingList, shoppingListStatements } from './shopping-list'
 import { ideaStatements, listIdeas } from './ideas'
 import { knowledgeStatements, listEntries } from './knowledge'
 import type { Db, DbStatement } from './types'
 
-/** Everything the user owns, plus the instance settings. */
+/** Everything the user owns, plus their settings. */
 export async function exportAll(db: Db, user: User): Promise<DatabaseSchema> {
   const [recipes, tags, userConfig, shoppingList, ideas, knowledge] = await Promise.all([
     listRecipes(db, user.id),
@@ -36,14 +36,9 @@ export async function exportAll(db: Db, user: User): Promise<DatabaseSchema> {
 /**
  * Replaces everything the user owns with the given data, in one transaction. The language and the
  * feature switches the file carries go to the user. A file never turns contributions on, since that
- * opens a public form. The site name belongs to the instance, so only the admin's import changes it.
+ * opens a public form.
  */
-export async function importAll(
-  db: Db,
-  user: User,
-  data: DatabaseSchema,
-  isAdmin: boolean
-): Promise<void> {
+export async function importAll(db: Db, user: User, data: DatabaseSchema): Promise<void> {
   const tagIds = new Set(data.tags.map((tag) => tag.id))
   const { contributions: _contributions, ...features } = data.userConfig.features ?? {}
 
@@ -75,7 +70,6 @@ export async function importAll(
             .bind(JSON.stringify(features), user.id),
         ]
       : []),
-    ...(isAdmin ? configStatements(db, { name: data.userConfig.name }) : []),
     ...shoppingListStatements(db, user.id, data.shoppingList ?? []),
     ...ideaStatements(db, user.id, data.ideas ?? []),
     ...knowledgeStatements(db, user.id, data.knowledge ?? []),

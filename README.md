@@ -68,7 +68,7 @@ The settings page links to `/auth/login`. Access guards that path, so you sign i
 
 - Dates are stored as ISO strings, and ingredients and instructions as JSON text.
 - The shopping list is only visible when you're signed in, and it's yours alone.
-- The site name lives in the database and belongs to the admin. The language and the optional features are each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
+- The language and the optional features are each user's own. How a visitor sorts and lays out the lists is saved in their own browser, so anyone can change it.
 
 ## Privacy
 

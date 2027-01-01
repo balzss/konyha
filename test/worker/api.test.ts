@@ -385,17 +385,22 @@ describe('config', () => {
 
     const response = await asEditor('/api/config', {
       method: 'PATCH',
-      json: { language: 'hu', name: 'Kitchen' },
+      json: { language: 'hu' },
     })
-    expect(await response.json()).toMatchObject({
-      language: 'hu',
-      name: 'Kitchen',
-    })
+    expect(await response.json()).toMatchObject({ language: 'hu' })
 
-    const after = (await asEditor('/api/config', { method: 'PATCH', json: { name: 'Home' } }).then(
-      (r) => r.json()
-    )) as Record<string, unknown>
-    expect(after).toMatchObject({ name: 'Home', language: 'hu' })
+    const after = (await asEditor('/api/config', {
+      method: 'PATCH',
+      json: { features: { archive: true } },
+    }).then((r) => r.json())) as Record<string, unknown>
+    expect(after).toMatchObject({ language: 'hu', features: { archive: true } })
+  })
+
+  it('has no site name, and ignores one sent by an older client', async () => {
+    const response = await asEditor('/api/config', { method: 'PATCH', json: { name: 'Home' } })
+    expect(response.status).toBe(200)
+    expect(await response.json()).not.toHaveProperty('name')
+    expect(await (await call('/api/config')).json()).not.toHaveProperty('name')
   })
 
   it('rejects unsupported values', async () => {
@@ -438,7 +443,7 @@ describe('config', () => {
     expect(exported.userConfig.features.archive).toBe(true)
 
     await asEditor('/api/config', { method: 'PATCH', json: { features: { archive: false } } })
-    const oldFile = { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } }
+    const oldFile = { recipes: [], tags: [], userConfig: { language: 'en' } }
     expect((await asEditor('/api/import', { method: 'POST', json: oldFile })).status).toBe(200)
     expect((await read()).archive).toBe(false)
 
@@ -450,7 +455,7 @@ describe('config', () => {
     const file = {
       recipes: [],
       tags: [],
-      userConfig: { name: 'x', language: 'en', features: { contributions: true, ideas: false } },
+      userConfig: { language: 'en', features: { contributions: true, ideas: false } },
     }
     expect((await asEditor('/api/import', { method: 'POST', json: file })).status).toBe(200)
     const config = (await (await asEditor('/api/config')).json()) as { features: Features }
@@ -588,7 +593,7 @@ describe('knowledge', () => {
     await createEntry({ title: 'Gone after import' })
     const response = await asEditor('/api/import', {
       method: 'POST',
-      json: { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } },
+      json: { recipes: [], tags: [], userConfig: { language: 'en' } },
     })
     expect(response.status).toBe(200)
     expect(await (await asEditor('/api/knowledge')).json()).toEqual([])
@@ -609,7 +614,7 @@ describe('import and export', () => {
     // Wipe by importing an empty library, then restore from the export
     const empty = await asEditor('/api/import', {
       method: 'POST',
-      json: { recipes: [], tags: [], userConfig: { name: 'x', language: 'en' } },
+      json: { recipes: [], tags: [], userConfig: { language: 'en' } },
     })
     expect(empty.status).toBe(200)
     expect(await (await call('/api/recipes')).json()).toEqual([])
@@ -661,7 +666,7 @@ describe('import and export', () => {
           { id: 'same', displayName: 'a' },
           { id: 'same', displayName: 'b' },
         ],
-        userConfig: { name: 'x', language: 'en' },
+        userConfig: { language: 'en' },
       },
     })
     expect(malformed.status).toBe(400)

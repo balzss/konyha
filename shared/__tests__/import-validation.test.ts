@@ -13,7 +13,7 @@ const library = (recipe: Record<string, unknown>) => ({
     },
   ],
   tags: [],
-  userConfig: { name: 'Konyha', language: 'en' },
+  userConfig: { language: 'en' },
   shoppingList: [],
 })
 
@@ -96,6 +96,14 @@ describe('normalizeImportData ideas', () => {
   it('rejects duplicate idea ids', () => {
     const data = normalizeImportData({ ...library({}), ideas: [idea, idea] })
     expect(validateUniqueIds(data).valid).toBe(false)
+  })
+})
+
+describe('userConfig on import', () => {
+  it('accepts a file that carries a site name, and drops it', () => {
+    const old = { ...library({}), userConfig: { name: 'KONYHA', language: 'en' } }
+    expect(isValidDatabaseSchema(old)).toBe(true)
+    expect(normalizeImportData(old).userConfig).not.toHaveProperty('name')
   })
 })
 

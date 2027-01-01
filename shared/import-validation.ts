@@ -30,12 +30,7 @@ function isValidUserConfig(obj: unknown): obj is UserConfig {
   if (typeof obj !== 'object' || obj === null) return false
   const record = obj as Record<string, unknown>
 
-  return (
-    'name' in record &&
-    typeof record.name === 'string' &&
-    'language' in record &&
-    typeof record.language === 'string'
-  )
+  return 'language' in record && typeof record.language === 'string'
 }
 
 // Import-specific recipe validation (handles legacy format)
@@ -103,6 +98,8 @@ export function isValidDatabaseSchema(obj: unknown): obj is DatabaseSchema {
  * Normalize import data to match current schema
  */
 export function normalizeImportData(data: any): DatabaseSchema {
+  // A file may carry a site `name`. Nothing reads it, so it is left out.
+  const { name: _name, ...userConfig } = data.userConfig
   return {
     ...data,
     recipes: data.recipes.map((recipe: any) => {
@@ -152,8 +149,7 @@ export function normalizeImportData(data: any): DatabaseSchema {
       }
     }),
     userConfig: {
-      ...data.userConfig,
-      name: data.userConfig.name || 'Konyha',
+      ...userConfig,
       language: data.userConfig.language || 'en',
       // Files from before feature switches existed have none, and importing one leaves the user's
       // switches alone. Anything that isn't a boolean is dropped.

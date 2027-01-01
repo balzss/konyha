@@ -16,7 +16,7 @@ export {
   publishContribution,
 } from './contributions'
 export { createTag, deleteTag, listTags, renameTag, tagNameTaken } from './tags'
-export { getConfig, updateConfig } from './config'
+export { getConfig } from './config'
 export { getShoppingList, replaceShoppingList } from './shopping-list'
 export {
   createIdea,
