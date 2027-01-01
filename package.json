@@ -26,6 +26,7 @@
     "db:seed:remote": "wrangler d1 execute konyha --remote --file=db/seed.sql",
     "db:gen-seed": "tsx scripts/gen-seed.ts",
     "release": "tsx scripts/release.ts",
+    "dev:signup": "tsx scripts/dev-signup.ts",
     "prepare": "husky"
   },
   "dependencies": {
