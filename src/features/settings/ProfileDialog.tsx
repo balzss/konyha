@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 import { UserPen } from 'lucide-react'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { ProfileFields } from '@/components/inputs/ProfileFields'
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -16,8 +15,8 @@ import { myToast } from '@/components/feedback/toast'
 import { useSession } from '@/app/providers/SessionProvider'
 import { getErrorMessage } from '@/lib/utils'
 import { SettingsRow } from './SettingsRow'
-import { useHandleAvailability } from './use-handle-availability'
-import { useUpdateProfile } from './use-update-profile'
+import { useHandleAvailability } from '@/hooks/use-handle-availability'
+import { useUpdateProfile } from '@/hooks/use-update-profile'
 
 /** The fields of the signed-in user's profile. Mounted when the dialog opens, so it starts from what is saved. */
 function ProfileForm({ onSaved }: { onSaved: () => void }) {
@@ -55,39 +54,14 @@ function ProfileForm({ onSaved }: { onSaved: () => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="profile-handle" className="text-sm text-muted-foreground">
-          {t('handle')}
-        </Label>
-        <Input
-          id="profile-handle"
-          value={handle}
-          onChange={(event) => setHandle(event.target.value.toLowerCase())}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={30}
-          aria-describedby="profile-handle-hint"
-          className="max-w-xs"
-        />
-        <p id="profile-handle-hint" className="text-sm text-muted-foreground" aria-live="polite">
-          {t(`handle_${status}`, { handle: user.handle })}
-        </p>
-        {handleChanged && <p className="text-sm text-muted-foreground">{t('handleChangeNote')}</p>}
-      </div>
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="profile-display-name" className="text-sm text-muted-foreground">
-          {t('displayName')}
-        </Label>
-        <Input
-          id="profile-display-name"
-          value={displayName}
-          onChange={(event) => setDisplayName(event.target.value)}
-          maxLength={100}
-          className="max-w-xs"
-        />
-        <p className="text-sm text-muted-foreground">{t('displayNameHint')}</p>
-      </div>
+      <ProfileFields
+        handle={handle}
+        displayName={displayName}
+        savedHandle={user.handle}
+        status={status}
+        onHandleChange={setHandle}
+        onDisplayNameChange={setDisplayName}
+      />
       <Button
         className="self-start"
         onClick={handleSave}

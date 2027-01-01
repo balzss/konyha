@@ -10,7 +10,7 @@ import { myToast } from '@/components/feedback/toast'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useConfig } from '@/hooks/use-config'
 import { getErrorMessage } from '@/lib/utils'
-import { useUpdateProfile } from './use-update-profile'
+import { useUpdateProfile } from '@/hooks/use-update-profile'
 
 type Language = 'en' | 'hu'
 
