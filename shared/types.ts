@@ -19,6 +19,8 @@ export type User = {
   /** The user's feature switches, defaults filled in */
   features: Features
   createdAt: string
+  /** When the user finished or skipped the first-run setup, null until then */
+  onboardedAt: string | null
 }
 
 /** The signed-in user, as the session reports them */

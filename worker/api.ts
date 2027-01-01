@@ -276,6 +276,11 @@ api.patch('/me', async (c) => {
   return c.json(toMe(c.env, updated!))
 })
 
+api.post('/me/onboarded', async (c) => {
+  const updated = await db.markOnboarded(c.env.DB, c.var.user!.id)
+  return c.json(toMe(c.env, updated!))
+})
+
 // Public: what a visitor needs to show a user's page.
 api.get('/users/:handle', async (c) => {
   const user = await db.getUserByHandle(c.env.DB, c.req.param('handle'))

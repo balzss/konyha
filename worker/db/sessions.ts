@@ -25,6 +25,7 @@ type SessionRow = {
   language: string | null
   features: string
   created_at: string
+  onboarded_at: string | null
   expires_at: string
 }
 
@@ -36,7 +37,7 @@ export async function getSessionUser(
 ): Promise<User | null> {
   const row = await db
     .prepare(
-      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.features, u.created_at, s.expires_at
+      `SELECT u.id, u.handle, u.display_name, u.identity, u.language, u.features, u.created_at, u.onboarded_at, s.expires_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`
     )
@@ -59,6 +60,7 @@ export async function getSessionUser(
     language: row.language,
     features: resolveFeatures(parseStoredFeatures(row.features)),
     createdAt: row.created_at,
+    onboardedAt: row.onboarded_at,
   }
 }
 

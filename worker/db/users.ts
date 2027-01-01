@@ -11,9 +11,10 @@ type UserRow = {
   language: string | null
   features: string
   created_at: string
+  onboarded_at: string | null
 }
 
-const COLUMNS = 'id, handle, display_name, identity, language, features, created_at'
+const COLUMNS = 'id, handle, display_name, identity, language, features, created_at, onboarded_at'
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
@@ -23,6 +24,7 @@ const toUser = (row: UserRow): User => ({
   language: row.language,
   features: resolveFeatures(parseStoredFeatures(row.features)),
   createdAt: row.created_at,
+  onboardedAt: row.onboarded_at,
 })
 
 export async function getUserByIdentity(db: Db, identity: string): Promise<User | null> {
@@ -165,6 +167,15 @@ export async function updateUser(
       .bind(...values, id)
       .run()
   }
+  return getUserById(db, id)
+}
+
+/** Marks the first-run setup as done. A user who already finished it keeps the first time. */
+export async function markOnboarded(db: Db, id: string): Promise<User | null> {
+  await db
+    .prepare('UPDATE users SET onboarded_at = ? WHERE id = ? AND onboarded_at IS NULL')
+    .bind(new Date().toISOString(), id)
+    .run()
   return getUserById(db, id)
 }
 

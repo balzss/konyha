@@ -80,6 +80,7 @@ describe('access rules', () => {
       ['PATCH', '/api/tags/abc', { displayName: 'x' }],
       ['DELETE', '/api/tags/abc'],
       ['PATCH', '/api/config', { language: 'hu' }],
+      ['POST', '/api/me/onboarded'],
       ['PUT', '/api/shopping-list', []],
       ['POST', '/api/knowledge', { title: 'x', keywords: '', body: '' }],
       ['PUT', '/api/knowledge/abc', { title: 'x', keywords: '', body: '' }],

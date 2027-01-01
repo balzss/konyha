@@ -41,6 +41,7 @@ export {
   getUserById,
   handleTaken,
   listUsers,
+  markOnboarded,
   setPasswordHash,
   updateUser,
 } from './users'

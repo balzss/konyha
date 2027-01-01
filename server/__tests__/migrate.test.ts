@@ -151,4 +151,26 @@ describe('applyMigrations', () => {
     const row = database.prepare('SELECT features FROM users').get() as { features: string }
     expect(JSON.parse(row.features)).toEqual({ contributions: false })
   })
+
+  it('marks the users who already exist as onboarded and leaves later ones to do it', () => {
+    const before = readdirSync(migrationsDir).filter((file) => file < '0012')
+    for (const file of before) copyFileSync(join(migrationsDir, file), join(dir, file))
+    applyMigrations(database, dir)
+    database.exec(
+      "INSERT INTO users (id, handle, identity, created_at) VALUES ('u1', 'ann', 'a@example.com', '2025-01-01')"
+    )
+    copyFileSync(
+      join(migrationsDir, '0012_user_onboarding.sql'),
+      join(dir, '0012_user_onboarding.sql')
+    )
+    expect(applyMigrations(database, dir)).toEqual(['0012_user_onboarding.sql'])
+    database.exec(
+      "INSERT INTO users (id, handle, identity, created_at) VALUES ('u2', 'bob', 'b@example.com', '2026-01-01')"
+    )
+    const rows = database.prepare('SELECT id, onboarded_at FROM users ORDER BY id').all()
+    expect(rows).toEqual([
+      { id: 'u1', onboarded_at: '2025-01-01' },
+      { id: 'u2', onboarded_at: null },
+    ])
+  })
 })
