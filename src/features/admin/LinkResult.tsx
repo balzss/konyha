@@ -7,10 +7,10 @@ import { Label } from '@/components/ui/label'
 import { myToast } from '@/components/feedback/toast'
 import { copyToClipboard } from '@/lib/copy-to-clipboard'
 
-export const linkUrl = (path: string) => `${window.location.origin}${path}`
+const linkUrl = (path: string) => `${window.location.origin}${path}`
 
-/** Copies text and says how it went. Shared by the link rows and the copy-all button. */
-export function useCopy() {
+/** Copies text and says how it went. */
+function useCopy() {
   const t = useTranslations('UsersDialog')
   return async (text: string) => {
     try {

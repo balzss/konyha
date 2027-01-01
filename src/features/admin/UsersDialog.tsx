@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useLocale, useTranslations } from 'use-intl'
-import { Copy, KeyRound, Trash2, UserPlus, Users } from 'lucide-react'
+import { KeyRound, Trash2, UserPlus, Users } from 'lucide-react'
 import { useSession } from '@/app/providers/SessionProvider'
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog'
 import { myToast } from '@/components/feedback/toast'
@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { Loader } from '@/components/layout/Loader'
 import {
   ResponsiveDialog,
@@ -21,107 +20,54 @@ import {
 } from '@/components/layout/ResponsiveDialog'
 import { getErrorMessage } from '@/lib/utils'
 import { getUserUrl } from '@/lib/urls'
-import { LinkResult, linkUrl, useCopy } from './LinkResult'
+import { LinkResult } from './LinkResult'
 import { useAdminUsers } from './use-admin-users'
 import {
   useCreateResetLink,
-  useCreateSignupLinks,
+  useCreateSignupLink,
   type CreatedLink,
   type SignupLink,
 } from './use-auth-links'
 import { useDeleteUser } from './use-delete-user'
 
-const MAX_SIGNUP_LINKS = 10
-
-/** The emails typed one per line or separated by commas or spaces, without blanks. */
-const parseEmails = (text: string) => text.split(/[\s,;]+/).filter(Boolean)
-
-/** Makes signup links: one per email typed, or a number of open ones. */
-function SignupLinkForm({ onCreated }: { onCreated: (links: SignupLink[]) => void }) {
+/** Makes a signup link, optionally tied to one email. */
+function SignupLinkForm({ onCreated }: { onCreated: (link: SignupLink) => void }) {
   const t = useTranslations('UsersDialog')
-  const createLinks = useCreateSignupLinks()
-  const [emails, setEmails] = useState('')
-  const [count, setCount] = useState('1')
-  const hasEmails = parseEmails(emails).length > 0
+  const createLink = useCreateSignupLink()
+  const [email, setEmail] = useState('')
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
-    const list = parseEmails(emails)
-    createLinks.mutate(list.length ? { emails: list } : { count: Number(count) || 1 }, {
-      onSuccess: (links) => {
-        onCreated(links)
-        setEmails('')
+    createLink.mutate(email.trim(), {
+      onSuccess: (link) => {
+        onCreated(link)
+        setEmail('')
       },
       onError: (error) => myToast({ message: getErrorMessage(error) }),
     })
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <Label htmlFor="signup-link-emails" className="text-sm text-muted-foreground">
-          {t('signupLinkEmails')}
-        </Label>
-        <Textarea
-          id="signup-link-emails"
+    <form onSubmit={handleSubmit} className="flex flex-col gap-1">
+      <Label htmlFor="signup-link-email" className="text-sm text-muted-foreground">
+        {t('signupLinkEmail')}
+      </Label>
+      <div className="flex gap-2">
+        <Input
+          id="signup-link-email"
+          type="email"
           autoCapitalize="none"
-          rows={3}
-          value={emails}
-          onChange={(event) => setEmails(event.target.value)}
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          className="min-w-0"
         />
-      </div>
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor="signup-link-count" className="text-sm text-muted-foreground">
-            {t('signupLinkCount')}
-          </Label>
-          <Input
-            id="signup-link-count"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAX_SIGNUP_LINKS}
-            disabled={hasEmails}
-            value={hasEmails ? String(parseEmails(emails).length) : count}
-            onChange={(event) => setCount(event.target.value)}
-            className="w-24"
-          />
-        </div>
-        <Button type="submit" disabled={createLinks.isPending}>
+        <Button type="submit" disabled={createLink.isPending}>
           <UserPlus />
           {t('signupLink')}
         </Button>
       </div>
-      <p className="text-sm text-muted-foreground">
-        {t('signupLinkHint', { max: MAX_SIGNUP_LINKS })}
-      </p>
+      <p className="text-sm text-muted-foreground">{t('signupLinkHint')}</p>
     </form>
-  )
-}
-
-/** The signup links just made, each with its own copy button, and one to copy them all. */
-function SignupLinks({ links }: { links: SignupLink[] }) {
-  const t = useTranslations('UsersDialog')
-  const copy = useCopy()
-  const all = links
-    .map((link) => (link.email ? `${link.email}: ${linkUrl(link.path)}` : linkUrl(link.path)))
-    .join('\n')
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-bold">{t(links.length > 1 ? 'signupLinksReady' : 'signupLinkReady')}</p>
-        {links.length > 1 && (
-          <Button variant="outline" size="sm" onClick={() => copy(all)}>
-            <Copy />
-            {t('copyAll')}
-          </Button>
-        )}
-      </div>
-      {links.map((link) => (
-        <LinkResult key={link.path} {...link} />
-      ))}
-    </div>
   )
 }
 
@@ -135,7 +81,7 @@ function UserList() {
   const createResetLink = useCreateResetLink()
   const deleteUser = useDeleteUser()
   const { confirm } = useConfirmDialog()
-  const [signupLinks, setSignupLinks] = useState<SignupLink[]>([])
+  const [signupLink, setSignupLink] = useState<SignupLink | null>(null)
   const [resetLinks, setResetLinks] = useState<Record<string, CreatedLink>>({})
   const isLocal = authMode === 'local'
 
@@ -164,8 +110,8 @@ function UserList() {
   if (loading) return <Loader />
   return (
     <div className="flex flex-col gap-3">
-      {isLocal && <SignupLinkForm onCreated={setSignupLinks} />}
-      {signupLinks.length > 0 && <SignupLinks links={signupLinks} />}
+      {isLocal && <SignupLinkForm onCreated={setSignupLink} />}
+      {signupLink && <LinkResult title={t('signupLinkReady')} {...signupLink} />}
       <ul className="flex flex-col gap-3">
         {users.map((user) => {
           const name = user.displayName || user.handle

@@ -7,18 +7,13 @@ export type CreatedLink = { path: string; expiresAt: string }
 /** A signup link, with the email it is tied to (null when the person picks their own). */
 export type SignupLink = CreatedLink & { email: string | null }
 
-/** Emails make one link each. Without any, `count` open links are made. */
-export type SignupLinkRequest = { emails?: string[]; count?: number }
-
-export function useCreateSignupLinks() {
+export function useCreateSignupLink() {
   return useMutation({
-    mutationFn: async (request: SignupLinkRequest) =>
-      (
-        await api<{ links: SignupLink[] }>('/api/admin/signup-links', {
-          method: 'POST',
-          json: request,
-        })
-      ).links,
+    mutationFn: (email: string) =>
+      api<SignupLink>('/api/admin/signup-links', {
+        method: 'POST',
+        json: email ? { email } : {},
+      }),
   })
 }
 
