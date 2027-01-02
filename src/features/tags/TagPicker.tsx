@@ -109,7 +109,7 @@ export function TagPicker({
   const trigger =
     customTrigger ??
     (fullWidth ? (
-      <QuietButton role="combobox" aria-expanded={open} className="w-full justify-start">
+      <QuietButton role="combobox" aria-expanded={open} className="w-full justify-start px-0">
         <Plus size={16} style={{ marginRight: '1px' }} />
         {buttonLabel}
       </QuietButton>

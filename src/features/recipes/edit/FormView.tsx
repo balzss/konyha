@@ -302,7 +302,6 @@ export function FormView({
               // Notes are optional, so an empty list shows only the add button
               label={field.value.length > 0 ? t('notes') : undefined}
               addItemLabel={t('addNote')}
-              flushWhenEmpty
               items={field.value}
               onItemsChange={field.onChange}
               multiLine

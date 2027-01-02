@@ -317,6 +317,7 @@ export default function ShoppingListPage() {
           <div className="space-y-4">
             <SortableList
               addItemLabel={t('addItem')}
+              indentWhenEmpty
               items={uncheckedItems}
               onItemsChange={handleUncheckedItemsChange}
               onItemBlur={handleUncheckedItemsBlur}

@@ -1,10 +1,10 @@
 import React, { useId, useState, useEffect, useRef } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { nanoid } from 'nanoid'
+import { cn } from '@/lib/utils'
 import { Plus } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { QuietButton } from '@/components/inputs/QuietButton'
-import { cn } from '@/lib/utils'
 import {
   DndContext,
   DragEndEvent,
@@ -31,8 +31,8 @@ type ListItem = {
 
 type SortableListProps = {
   label?: string
-  /** Drops the add button's side padding while the list is empty, for lists with no heading above them. */
-  flushWhenEmpty?: boolean
+  /** Keeps the add button's side padding while the list is empty, for lists with nothing above them to line up with. */
+  indentWhenEmpty?: boolean
   addItemLabel: string
   items: string[]
   onItemsChange: (newItems: string[]) => void
@@ -48,7 +48,7 @@ type SortableListProps = {
 
 export function SortableList({
   label,
-  flushWhenEmpty = false,
+  indentWhenEmpty = false,
   addItemLabel,
   items,
   onItemsChange,
@@ -271,8 +271,12 @@ export function SortableList({
           </SortableContext>
         </ul>
       </DndContext>
+      {/* The button lines up with the grips above it, so with no rows it sits flush left */}
       <QuietButton
-        className={cn('justify-start', flushWhenEmpty && internalItems.length === 0 && 'px-0')}
+        className={cn(
+          'justify-start',
+          internalItems.length === 0 && !indentWhenEmpty ? 'px-0' : 'px-3'
+        )}
         onClick={handleAddItem}
       >
         <Plus size={16} style={{ marginRight: '1px' }} />

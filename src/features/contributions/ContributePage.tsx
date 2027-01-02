@@ -220,7 +220,6 @@ export default function ContributePage() {
           <SortableList
             label={notes.length > 0 ? tForm('notes') : undefined}
             addItemLabel={tForm('addNote')}
-            flushWhenEmpty
             items={notes}
             onItemsChange={setNotes}
             multiLine
