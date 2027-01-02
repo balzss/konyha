@@ -173,6 +173,7 @@ export function SortableGroups({ data, onDataChange, defaultLabel }: SortableGro
                   addItemLabel={t('addIngredient')}
                   items={group.items}
                   removeEmptyOnBlur
+                  multiLine
                   onItemsChange={(newItems) => handleItemsChange(index, newItems)}
                 />
               </motion.div>
