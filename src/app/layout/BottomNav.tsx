@@ -29,7 +29,7 @@ export function BottomNav() {
   const features = useFeatures()
   const { pathname } = useLocation()
 
-  // Groceries, ideas and new recipe are private to the signed-in user. Recipe and knowledge entry pages
+  // Shopping list, ideas and new recipe are private to the signed-in user. Recipe and knowledge entry pages
   // are detail pages: they close with the arrow or X in the top bar instead.
   if (!isMobile || !signedIn || isDetailPage(pathname)) return null
 

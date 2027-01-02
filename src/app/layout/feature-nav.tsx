@@ -12,7 +12,7 @@ type FeatureNav = {
   path: string
   SidebarEntry: ComponentType<{ isActive: boolean }>
   /** Features without one appear in the sidebar only */
-  bottomNav?: { order: number; label: 'groceries' | 'ideas'; icon: ReactNode }
+  bottomNav?: { order: number; label: 'shopping-list' | 'ideas'; icon: ReactNode }
 }
 
 /**
@@ -26,7 +26,7 @@ export const featureNav: Record<FeatureKey, FeatureNav> = {
   shoppingList: {
     path: '/shopping-list',
     SidebarEntry: ShoppingListNavLink,
-    bottomNav: { order: 1, label: 'groceries', icon: <ShoppingCart /> },
+    bottomNav: { order: 1, label: 'shopping-list', icon: <ShoppingCart /> },
   },
   ideas: {
     path: '/ideas',

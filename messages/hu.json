@@ -4,8 +4,7 @@
     "backToMyRecipes": "Vissza a receptjeimhez",
     "recipes": "Receptek",
     "toggleTags": "Címkék megjelenítése vagy elrejtése",
-    "shopping-list": "Bevásárló lista",
-    "groceries": "Bevásárlás",
+    "shopping-list": "Bevásárlólista",
     "archive": "Archívum",
     "settings": "Beállítások",
     "new-recipe-button": "Új recept",
@@ -87,7 +86,7 @@
     "feature_contributions": "Vendégreceptek",
     "feature_contributionsDescription": "Engedd, hogy a látogatók receptet ajánljanak neked az oldaladon lévő űrlapon. Semmi sem kerül ki, amíg át nem nézed a Vendégreceptek között.",
     "featuresSaveFailed": "Nem sikerült menteni a módosítást.",
-    "feature_shoppingListOff": "Kikapcsolva elrejti a Bevásárlás oldalt és a receptek bevásárlólistához adás gombját.",
+    "feature_shoppingListOff": "Kikapcsolva elrejti a Bevásárlólista oldalt és a receptek bevásárlólistához adás gombját.",
     "feature_ideasOff": "Kikapcsolva elrejti az Ötletek oldalt.",
     "feature_knowledgeOff": "Kikapcsolva elrejti a Tudástár oldalt.",
     "feature_archiveOff": "Kikapcsolva a receptek az Archiválás helyett Törlést kínálnak. Az archivált receptek nem érhetők el, amíg vissza nem kapcsolod.",
@@ -289,22 +288,22 @@
     "reset": "Visszaállítás (1 ×)"
   },
   "AddToShoppingList": {
-    "buttonLabel": "{count, plural, one {# hozzávaló} other {# hozzávaló}} hozzáadása a bevásárló listához",
-    "title": "Hozzáadás a bevásárló listához",
+    "buttonLabel": "{count, plural, one {# hozzávaló} other {# hozzávaló}} hozzáadása a bevásárlólistához",
+    "title": "Hozzáadás a bevásárlólistához",
     "description": "Szerkeszd a sorokat, mielőtt felkerülnek a listára. Vedd ki a pipát, amiből van otthon.",
-    "loading": "Bevásárló lista betöltése…",
-    "listUnavailable": "Nem sikerült betölteni a bevásárló listát. Próbáld újra, ha online vagy.",
+    "loading": "Bevásárlólista betöltése…",
+    "listUnavailable": "Nem sikerült betölteni a bevásárlólistát. Próbáld újra, ha online vagy.",
     "selectAll": "Összes kijelölése",
     "invert": "Fordítva",
     "addLine": "„{text}” hozzáadása",
-    "editLine": "Bevásárló lista sora",
+    "editLine": "Bevásárlólista sora",
     "alreadyOnList": "Már a listán van",
     "similarTo": "Hasonló: {text}",
     "cancel": "Mégse",
     "add": "{count, plural, one {# tétel} other {# tétel}} hozzáadása",
     "added": "{count, plural, one {# tétel hozzáadva} other {# tétel hozzáadva}}",
     "viewList": "Lista megnyitása",
-    "failed": "Nem sikerült hozzáadni a bevásárló listához"
+    "failed": "Nem sikerült hozzáadni a bevásárlólistához"
   },
   "ShareDialog": {
     "title": "Megosztás: {title}",
@@ -325,7 +324,7 @@
     "imageFailed": "A képet nem sikerült elkészíteni"
   },
   "ShoppingListPage": {
-    "title": "Bevásárló lista",
+    "title": "Bevásárlólista",
     "addItem": "Tétel hozzáadása",
     "checkedItems": "Kipipált tételek",
     "removeItem": "Tétel eltávolítása",
@@ -340,7 +339,7 @@
     "itemRemoved": "Tétel eltávolítva",
     "listCleared": "Lista törölve",
     "checkedRemoved": "Kipipált tételek eltávolítva",
-    "loadFailed": "Nem sikerült betölteni a bevásárló listát. Újrapróbálkozás…"
+    "loadFailed": "Nem sikerült betölteni a bevásárlólistát. Újrapróbálkozás…"
   },
   "IdeasPage": {
     "title": "Ötletek",
