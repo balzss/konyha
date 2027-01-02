@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
-import { ArrowDown, ArrowUp, ArrowUpToLine, Check, Hammer, Pencil, Trash2 } from 'lucide-react'
+import { Check, EllipsisVertical, Hammer, Pencil, Trash2 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { IconButton } from '@/components/inputs/IconButton'
 import { SortableList } from '@/components/inputs/SortableList'
@@ -12,14 +18,13 @@ type IdeaCardProps = {
   idea: Idea
   /** Place in the list, starting at 1 */
   rank: number
-  isFirst: boolean
-  isLast: boolean
+  /** Takes the place of the rank while the list is being reordered */
+  handle?: React.ReactNode
   busy?: boolean
   /** Shows the title and notes as fields */
   editing: boolean
   onEditingChange: (editing: boolean) => void
   onSave: (data: { title: string; notes: string[] }) => void
-  onMove: (direction: 'up' | 'down' | 'top') => void
   onDelete: () => void
   onDevelop: () => void
 }
@@ -34,13 +39,11 @@ const cleanNotes = (notes: string[]) => notes.filter((note) => note.trim() !== '
 export function IdeaCard({
   idea,
   rank,
-  isFirst,
-  isLast,
+  handle,
   busy = false,
   editing,
   onEditingChange,
   onSave,
-  onMove,
   onDelete,
   onDevelop,
 }: IdeaCardProps) {
@@ -74,9 +77,11 @@ export function IdeaCard({
   return (
     <Card className="flex flex-col gap-2 p-3 sm:p-4">
       <div className="flex items-center gap-2">
-        <span className="w-6 shrink-0 text-center text-sm font-semibold text-muted-foreground">
-          {rank}
-        </span>
+        {handle ?? (
+          <span className="w-6 shrink-0 text-center text-sm font-semibold text-muted-foreground">
+            {rank}
+          </span>
+        )}
         {editing ? (
           <Input
             value={title}
@@ -113,7 +118,7 @@ export function IdeaCard({
             <li className="text-sm text-muted-foreground">{t('noNotes')}</li>
           ) : (
             idea.notes.map((note, index) => (
-              <li key={index} className="break-words whitespace-pre-wrap">
+              <li key={index} className="ml-4 list-disc break-words whitespace-pre-wrap">
                 <LinkifiedText text={note} />
               </li>
             ))
@@ -128,40 +133,21 @@ export function IdeaCard({
           aria-label={editing ? t('doneEditing') : t('edit')}
           onClick={() => onEditingChange(!editing)}
         />
-        <IconButton
-          icon={<ArrowUpToLine />}
-          tooltip={t('moveToTop')}
-          aria-label={t('moveToTop')}
-          disabled={isFirst}
-          onClick={() => onMove('top')}
-        />
-        <IconButton
-          icon={<ArrowUp />}
-          tooltip={t('moveUp')}
-          aria-label={t('moveUp')}
-          disabled={isFirst}
-          onClick={() => onMove('up')}
-        />
-        <IconButton
-          icon={<ArrowDown />}
-          tooltip={t('moveDown')}
-          aria-label={t('moveDown')}
-          disabled={isLast}
-          onClick={() => onMove('down')}
-        />
-        <IconButton
-          icon={<Hammer />}
-          tooltip={t('startDeveloping')}
-          aria-label={t('startDeveloping')}
-          disabled={busy}
-          onClick={onDevelop}
-        />
-        <IconButton
-          icon={<Trash2 />}
-          tooltip={t('delete')}
-          aria-label={t('delete')}
-          onClick={onDelete}
-        />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton icon={<EllipsisVertical />} tooltip={t('moreOptions')} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem disabled={busy} onClick={onDevelop}>
+              <Hammer className="mr-2 h-4 w-4" />
+              {t('startDeveloping')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onDelete}>
+              <Trash2 className="mr-2 h-4 w-4" />
+              {t('delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </Card>
   )

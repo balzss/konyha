@@ -1,12 +1,29 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslations } from 'use-intl'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { Lightbulb } from 'lucide-react'
+import { ArrowUpDown, Check, Lightbulb } from 'lucide-react'
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { PageShell } from '@/app/layout/PageShell'
 import { EditorOnly } from '@/components/layout/EditorOnly'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { IdeaCard } from './IdeaCard'
+import { SortableIdea } from './SortableIdea'
+import { IconButton } from '@/components/inputs/IconButton'
 import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { myToast } from '@/components/feedback/toast'
@@ -28,6 +45,25 @@ export default function IdeasPage() {
   const [draft, setDraft] = useState('')
   // The idea being edited, if any
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [reordering, setReordering] = useState(false)
+  const dndId = useId()
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  const handleReorderToggle = () => {
+    setEditingId(null)
+    setReordering((current) => !current)
+  }
+
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return
+    const ids = ideas.map((idea) => idea.id)
+    reorderIdeas.mutate(
+      arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
+    )
+  }
 
   const handleAdd = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -49,15 +85,6 @@ export default function IdeasPage() {
         },
       }
     )
-  }
-
-  const handleMove = (id: string, direction: 'up' | 'down' | 'top') => {
-    const ids = ideas.map((idea) => idea.id)
-    const from = ids.indexOf(id)
-    const to = direction === 'top' ? 0 : direction === 'up' ? from - 1 : from + 1
-    if (from === -1 || to < 0 || to >= ids.length) return
-    ids.splice(to, 0, ids.splice(from, 1)[0])
-    reorderIdeas.mutate(ids)
   }
 
   const handleDelete = async (id: string, title: string) => {
@@ -87,22 +114,38 @@ export default function IdeasPage() {
     <EditorOnly>
       <PageShell
         sidebarPath="/ideas"
-        topBarContent={<span className="mr-4 font-bold">{t('title')}</span>}
+        topBarContent={
+          <div className="flex items-center justify-between">
+            <span className="mr-4 font-bold">{t('title')}</span>
+            {ideas.length > 1 && (
+              <IconButton
+                icon={reordering ? <Check /> : <ArrowUpDown />}
+                tooltip={reordering ? t('doneReordering') : t('reorder')}
+                isActive={reordering}
+                onClick={handleReorderToggle}
+              />
+            )}
+          </div>
+        }
       >
         <PageLayout className="gap-3">
-          <form onSubmit={handleAdd}>
-            <Input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape' && !e.nativeEvent.isComposing) e.currentTarget.blur()
-              }}
-              placeholder={t('quickAddPlaceholder')}
-              aria-label={t('quickAddLabel')}
-              autoComplete="off"
-              enterKeyHint="done"
-            />
-          </form>
+          {reordering ? (
+            <p className="px-1 text-sm text-muted-foreground">{t('reorderHint')}</p>
+          ) : (
+            <form onSubmit={handleAdd}>
+              <Input
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+                }}
+                placeholder={t('quickAddPlaceholder')}
+                aria-label={t('quickAddLabel')}
+                autoComplete="off"
+                enterKeyHint="done"
+              />
+            </form>
+          )}
 
           {loading ? (
             <Loader />
@@ -114,41 +157,57 @@ export default function IdeasPage() {
             />
           ) : (
             <MotionConfig reducedMotion="user">
-              <div className="grid grid-cols-1 gap-3">
-                {/* No entrance animation for the ideas already there when the page opens */}
-                <AnimatePresence initial={false}>
-                  {ideas.map((idea, index) => (
-                    // layout="position" slides cards to their new place without stretching them
-                    <motion.div
-                      key={idea.id}
-                      layout="position"
-                      initial={{ opacity: 0, y: 12, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
-                    >
-                      <IdeaCard
-                        idea={idea}
-                        rank={index + 1}
-                        isFirst={index === 0}
-                        isLast={index === ideas.length - 1}
-                        busy={developIdea.isPending}
-                        editing={editingId === idea.id}
-                        onEditingChange={(editing) => setEditingId(editing ? idea.id : null)}
-                        onSave={(data) =>
-                          updateIdea.mutate(
-                            { id: idea.id, ...data },
-                            { onError: () => myToast({ message: t('saveFailed') }) }
-                          )
-                        }
-                        onMove={(direction) => handleMove(idea.id, direction)}
-                        onDelete={() => handleDelete(idea.id, idea.title)}
-                        onDevelop={() => handleDevelop(idea, index)}
-                      />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+              <DndContext
+                id={dndId}
+                sensors={sensors}
+                modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+                onDragEnd={handleDragEnd}
+              >
+                <SortableContext
+                  items={ideas.map((idea) => idea.id)}
+                  strategy={verticalListSortingStrategy}
+                >
+                  <div className="grid grid-cols-1 gap-3">
+                    {/* No entrance animation for the ideas already there when the page opens */}
+                    <AnimatePresence initial={false}>
+                      {ideas.map((idea, index) => (
+                        <SortableIdea key={idea.id} id={idea.id} reordering={reordering}>
+                          {(handle) => (
+                            // layout="position" slides cards to their new place without stretching them.
+                            // Dragging moves them itself, so it is off while reordering.
+                            <motion.div
+                              layout={reordering ? false : 'position'}
+                              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: 'easeOut' }}
+                            >
+                              <IdeaCard
+                                idea={idea}
+                                rank={index + 1}
+                                handle={handle}
+                                busy={developIdea.isPending}
+                                editing={editingId === idea.id}
+                                onEditingChange={(editing) =>
+                                  setEditingId(editing ? idea.id : null)
+                                }
+                                onSave={(data) =>
+                                  updateIdea.mutate(
+                                    { id: idea.id, ...data },
+                                    { onError: () => myToast({ message: t('saveFailed') }) }
+                                  )
+                                }
+                                onDelete={() => handleDelete(idea.id, idea.title)}
+                                onDevelop={() => handleDevelop(idea, index)}
+                              />
+                            </motion.div>
+                          )}
+                        </SortableIdea>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </SortableContext>
+              </DndContext>
             </MotionConfig>
           )}
         </PageLayout>
