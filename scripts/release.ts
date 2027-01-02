@@ -1,6 +1,6 @@
 /**
  * Prepares a release: picks the next version from the commits since the last tag, updates
- * package.json and CHANGELOG.md, and commits them. It doesn't tag or push.
+ * package.json and CHANGELOG.md, and commits them. It doesn't push. CI tags and publishes once the commit is on main.
  * Run with: npm run release [major|minor|patch]
  */
 import { execFileSync } from 'node:child_process'
@@ -30,4 +30,4 @@ run('npx', ['git-cliff', '--tag', tag, '--unreleased', '--prepend', 'CHANGELOG.m
 run('git', ['add', 'package.json', 'package-lock.json', 'CHANGELOG.md'])
 run('git', ['commit', '-m', `chore: release ${tag}`])
 
-console.log(`Committed ${tag}. Merge it, then run: git tag ${tag} && git push origin ${tag}`)
+console.log(`Committed ${tag}. Once it is on main, CI tags it and publishes the release.`)

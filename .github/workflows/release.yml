@@ -2,14 +2,38 @@ name: Release
 
 on:
   push:
-    tags: [ 'v*' ]
+    branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  # A push to main publishes a release when its newest commit is the one `npm run release` makes.
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Look for a release commit
+        id: check
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          subject=$(printf '%s' "$MESSAGE" | head -n 1)
+          if [[ "$subject" =~ ^chore:\ release\ v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,13 +47,18 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Write the release notes
-        run: npx git-cliff --latest --strip header > release-notes.md
-      - name: Create the GitHub release
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+        run: npx git-cliff --tag "v$VERSION" --unreleased --strip header > release-notes.md
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+      - name: Create the tag and the GitHub release
+        run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
 
   docker:
+    needs: prepare
+    if: needs.prepare.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -53,8 +82,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=v${{ needs.prepare.outputs.version }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ needs.prepare.outputs.version }}
       - name: Build and push the image
         uses: docker/build-push-action@v6
         with:

@@ -65,7 +65,7 @@ test/worker/     suites for the app, run in the Workers runtime and on SQLite (s
 
 ## Releasing
 
-Versions follow semantic versioning, and `git-cliff` (`cliff.toml`) reads the commits. On a clean branch, run `npm run release` (or `npm run release -- minor`). It updates `package.json` and `CHANGELOG.md` and makes a `chore: release vX.Y.Z` commit. Once that commit is on `main`, run `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag starts `.github/workflows/release.yml`, which publishes the GitHub release.
+Versions follow semantic versioning, and `git-cliff` (`cliff.toml`) reads the commits. On a clean branch, run `npm run release` (or `npm run release -- minor`). It updates `package.json` and `CHANGELOG.md` and makes a `chore: release vX.Y.Z` commit. Once that commit is on `main`, `.github/workflows/release.yml` sees it, creates the `vX.Y.Z` tag and publishes the GitHub release and the Docker image. Don't tag by hand.
 
 ## Checks before finishing
 
