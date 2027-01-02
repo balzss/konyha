@@ -77,6 +77,10 @@ export default defineConfig({
           },
     }),
   ],
+  server: {
+    // In dev the Worker's ASSETS binding calls this server with the placeholder host from `assetUrl`
+    allowedHosts: ['assets.invalid'],
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
