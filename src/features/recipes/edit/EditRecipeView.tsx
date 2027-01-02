@@ -222,8 +222,8 @@ export default function EditRecipeView({ recipeId }: NewRecipeViewProps) {
       topBarContent={
         <div className="flex items-center gap-2">
           <CloseButton onClick={handleClosePage} />
-          <span className="mr-auto font-bold">
-            {t(recipes[0]?.id ? 'editRecipe' : 'newRecipe')}
+          <span className="mr-auto min-w-0 truncate font-bold">
+            {recipeToEdit ? t('editRecipeTitle', { title: recipeToEdit.title }) : t('newRecipe')}
           </span>
           {saveAction && (
             <Button

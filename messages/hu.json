@@ -172,8 +172,7 @@
     "selectAll": "Összes kijelölése"
   },
   "EditRecipeView": {
-    "editRecipe": "Recept szerkesztése",
-    "editRecipeTitle": "{title} szerkesztése",
+    "editRecipeTitle": "Szerkesztés: {title}",
     "newRecipe": "Új recept",
     "moreOptions": "További lehetőségek",
     "keepDraftTitle": "Megtartod a vázlatot?",
