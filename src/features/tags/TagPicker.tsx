@@ -62,7 +62,10 @@ export function TagPicker({
   const { createTag } = useTagMutations()
 
   const available = useMemo(
-    () => allTags.filter((tag) => !selectedIds.has(tag.id)),
+    () =>
+      allTags
+        .filter((tag) => !selectedIds.has(tag.id))
+        .sort((a, b) => a.displayName.localeCompare(b.displayName)),
     [allTags, selectedIds]
   )
   const existingNames = useMemo(
@@ -161,15 +164,13 @@ export function TagPicker({
         value={searchTerm}
         onValueChange={setSearchTerm}
         maxLength={MAX_TAG_NAME_LENGTH}
+        autoFocus
+        // cmdk forces type="text". type="search" keeps the password manager strip off the keyboard.
+        ref={(input) => {
+          if (input) input.type = 'search'
+        }}
       />
-      <CommandList
-        className={cn(
-          // Bottom-anchored: the DOM runs from nearest to the input outwards and the list starts
-          // scrolled to the bottom. Matches come first in the DOM, so the best one is nearest the input.
-          isMobile &&
-            'flex flex-col-reverse [&_[cmdk-list-sizer]]:flex [&_[cmdk-list-sizer]]:flex-col-reverse [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col-reverse'
-        )}
-      >
+      <CommandList>
         {/* With creating on, an unmatched search always offers the create item instead. */}
         {!allowCreate && <CommandEmpty>{t('noTagFound')}</CommandEmpty>}
         {matchGroup}
@@ -202,7 +203,12 @@ export function TagPicker({
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-      <PopoverContent className="p-0" align="start" onCloseAutoFocus={handleClosed}>
+      <PopoverContent
+        // When the popover opens upwards, the input moves below the list, next to the trigger
+        className="p-0 data-[side=top]:[&_[cmdk-input-wrapper]]:border-b-0 data-[side=top]:[&_[cmdk-input-wrapper]]:border-t data-[side=top]:[&_[cmdk-root]]:flex-col-reverse"
+        align="start"
+        onCloseAutoFocus={handleClosed}
+      >
         {command}
       </PopoverContent>
     </Popover>
