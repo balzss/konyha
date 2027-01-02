@@ -2,6 +2,34 @@
 
 All notable changes to Konyha. Versions follow [semantic versioning](https://semver.org).
 
+## 0.1.2 - 2027-01-02
+
+### Features
+
+- Let visitors pick a language on the sign-in pages
+- Add a theme choice to the onboarding language step
+- Sort recipes alphabetically by default
+- Offer import when the recipe list is empty
+- Make several signup links at once and mark the admin in the user list
+- Show users in labeled rows with links inside their entry
+- Turn the password length hint green with a tick when it is met
+
+### Fixes
+
+- Copy links over plain http too
+- Don't offer a reset link for your own account
+- Use a warning triangle for the unmet password hint
+- Show the password hint tick only once the length is met
+- Improve the tag picker with autofocus, alphabetical order and a search field next to the trigger
+- Wrap long ingredient lines in the recipe editor instead of overflowing
+- Align add buttons with the drag handles and keep them flush when the list is empty
+- Show the recipe name in the edit page title
+- Use "shopping list" consistently in both languages
+
+### Refactors
+
+- Add a script that resets local signup
+- Make signup links one at a time again
 ## 0.1.1 - 2027-01-01
 
 ### Features
