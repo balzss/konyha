@@ -5,6 +5,10 @@ description: Pick how to run Konyha, then write your first recipe.
 
 Konyha is a small recipe manager web app that you host yourself, for writing and reading your own recipes quickly. [Why Konyha](../philosophy/) explains what it does and what it skips on purpose.
 
+:::caution[Alpha]
+Konyha is alpha software. Breaking changes can land in any release, with no migration path and no support promised. Back up your data before you update.
+:::
+
 ## Pick how to run it
 
 | Version | Data lives in | Sign-in | Good for |

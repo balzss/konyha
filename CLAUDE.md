@@ -4,6 +4,7 @@ Konyha is a recipe site: Vite + React + React Router on the front, one Hono app 
 
 ## Rules that matter
 
+- Konyha is alpha. Breaking changes can land in any release, and nothing promises compatibility, migration paths or support. Don't add aliases, shims or deprecation paths to avoid a breaking change. A breaking change still gets `type!:` and a `BREAKING CHANGE:` body.
 - Every user owns their recipes, tags, ideas, knowledge entries and shopping list. `getUser` in `worker/auth.ts` turns what the auth mode proves (an Access token, a proxy header, or a `local` session cookie) into a user (created on first sign-in, except `local`, where a signup link makes accounts), and the middleware in `worker/api.ts` puts it in `c.var.user`. Queries in `worker/db/` take the owner id and filter on `owner_id`, so another user's row is not found and the API answers 404. Any new query on user data must do the same, with a test in `test/worker/ownership.test.ts`.
 - Reads are public, but a visitor sees only `ready_public` recipes. `development` and `ready_private` are visible to their owner alone, the admin included. Every write, the shopping list and export need a user. New write endpoints go under `/api` and are protected by the existing middleware. Never rely on hiding UI.
 - `ADMIN_IDENTITY` (the admin's email, an env var on both runtimes) names the admin. Their first sign-in claims every row with no owner. The language and the feature switches are per user.

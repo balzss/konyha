@@ -10,6 +10,8 @@ You host it yourself: on your own server with Docker, on Cloudflare, or as a sta
 
 **[Documentation](https://balzss.github.io/konyha/)** · **[Live demo](https://balzss.github.io/konyha/demo/)**
 
+> **Alpha.** Konyha is alpha software. Breaking changes can land in any release, with no migration path and no support promised. Back up your data before you update.
+
 ## Run it
 
 | Version | Data lives in | Guide |
