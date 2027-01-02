@@ -18,6 +18,8 @@ export type User = {
   language: string | null
   /** The user's feature switches, defaults filled in */
   features: Features
+  /** The features the user put in the mobile bottom bar, in order */
+  bottomNav: BottomNavKey[]
   createdAt: string
   /** When the user finished or skipped the first-run setup, null until then */
   onboardedAt: string | null
@@ -91,10 +93,14 @@ export const FEATURE_KEYS = [
   'shoppingList',
   'ideas',
   'knowledge',
-  'archive',
   'contributions',
+  'archive',
 ] as const
 export type FeatureKey = (typeof FEATURE_KEYS)[number]
+
+/** The features that can sit in the mobile bottom bar. The archive is a place to look, not to jump to. */
+export const BOTTOM_NAV_KEYS = ['shoppingList', 'ideas', 'knowledge', 'contributions'] as const
+export type BottomNavKey = (typeof BOTTOM_NAV_KEYS)[number]
 export type Features = Record<FeatureKey, boolean>
 
 export const DEFAULT_FEATURES: Features = {
@@ -126,12 +132,36 @@ export const resolveFeatures = (stored: Partial<Features>): Features => ({
   ...stored,
 })
 
+/** The most features a user can put in the mobile bottom bar. */
+export const BOTTOM_NAV_MAX = 3
+
+/** The bottom bar's features for a user who hasn't chosen. */
+export const DEFAULT_BOTTOM_NAV: BottomNavKey[] = ['shoppingList', 'ideas']
+
+/**
+ * The features a user chose for the bottom bar, in order, from the JSON in their row. Null means
+ * they haven't chosen. Unknown keys and repeats are dropped, and the list is cut at the limit.
+ */
+export function parseStoredBottomNav(text: string | null | undefined): BottomNavKey[] {
+  let parsed: unknown
+  try {
+    parsed = text ? JSON.parse(text) : null
+  } catch {
+    return DEFAULT_BOTTOM_NAV
+  }
+  if (!Array.isArray(parsed)) return DEFAULT_BOTTOM_NAV
+  const keys = parsed.filter((key): key is BottomNavKey => BOTTOM_NAV_KEYS.includes(key))
+  return [...new Set(keys)].slice(0, BOTTOM_NAV_MAX)
+}
+
 /** What `GET /api/config` returns: the config plus the captcha site key when the instance has one. */
 export type ConfigResponse = UserConfig & { captchaSiteKey?: string }
 
 export type UserConfig = {
   language: string
   features: Features
+  /** The features in the mobile bottom bar, in order. Each also needs its switch on. */
+  bottomNav: BottomNavKey[]
 }
 
 /** Longest text a shopping list item can have; the worker rejects more. */
@@ -179,8 +209,11 @@ export type FromContributionState = { fromContribution: Contribution }
 export type DatabaseSchema = {
   recipes: Recipe[]
   tags: Tag[]
-  /** A file may leave out the features, or carry only some of them */
-  userConfig: Omit<UserConfig, 'features'> & { features?: Partial<Features> }
+  /** A file may leave out the features and the bottom bar, or carry only some of the features */
+  userConfig: Omit<UserConfig, 'features' | 'bottomNav'> & {
+    features?: Partial<Features>
+    bottomNav?: BottomNavKey[]
+  }
   shoppingList: ShoppingListItem[]
   ideas: Idea[]
   knowledge: KnowledgeEntry[]

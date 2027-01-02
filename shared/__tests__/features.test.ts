@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_FEATURES, parseStoredFeatures, resolveFeatures } from '../types'
+import {
+  DEFAULT_BOTTOM_NAV,
+  DEFAULT_FEATURES,
+  parseStoredBottomNav,
+  parseStoredFeatures,
+  resolveFeatures,
+} from '../types'
 
 describe('parseStoredFeatures', () => {
   it('reads the switches a user set', () => {
@@ -30,5 +36,31 @@ describe('resolveFeatures', () => {
 
   it('leaves contributions off until someone turns it on', () => {
     expect(DEFAULT_FEATURES.contributions).toBe(false)
+  })
+})
+
+describe('parseStoredBottomNav', () => {
+  it('reads the choice in order, including an empty one', () => {
+    expect(parseStoredBottomNav('["knowledge","ideas"]')).toEqual(['knowledge', 'ideas'])
+    expect(parseStoredBottomNav('[]')).toEqual([])
+  })
+
+  it('drops unknown keys and repeats, and cuts the list at the limit', () => {
+    expect(parseStoredBottomNav('["nonsense","ideas",3,"ideas"]')).toEqual(['ideas'])
+    expect(parseStoredBottomNav('["shoppingList","ideas","knowledge","contributions"]')).toEqual([
+      'shoppingList',
+      'ideas',
+      'knowledge',
+    ])
+  })
+
+  it('never includes the archive', () => {
+    expect(parseStoredBottomNav('["archive","ideas"]')).toEqual(['ideas'])
+  })
+
+  it('falls back to the default for missing, empty and malformed text', () => {
+    for (const text of [null, undefined, '', '{', 'null', '{}', '3']) {
+      expect(parseStoredBottomNav(text)).toEqual(DEFAULT_BOTTOM_NAV)
+    }
   })
 })

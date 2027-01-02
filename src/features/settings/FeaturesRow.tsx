@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from 'use-intl'
 import { SlidersHorizontal } from 'lucide-react'
+import { BOTTOM_NAV_MAX } from '@shared/types'
 import { Button } from '@/components/ui/button'
 import { FeatureSwitches, visibleFeatureKeys } from '@/components/inputs/FeatureSwitches'
 import {
@@ -52,7 +53,9 @@ export function FeaturesRow({ disabled }: FeaturesRowProps) {
         <ResponsiveDialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
           <ResponsiveDialogHeader>
             <ResponsiveDialogTitle>{t('features')}</ResponsiveDialogTitle>
-            <ResponsiveDialogDescription>{t('featuresDescription')}</ResponsiveDialogDescription>
+            <ResponsiveDialogDescription>
+              {t('featuresDescription', { max: BOTTOM_NAV_MAX })}
+            </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
           <ResponsiveDialogBody className="flex flex-col gap-3">
             <FeatureSwitches authMode={authMode} />

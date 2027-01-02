@@ -4,11 +4,11 @@ import { useTranslations } from 'use-intl'
 import { BookOpenText, FilePlus } from 'lucide-react'
 import { DotBadge } from '@/components/feedback/DotBadge'
 import { useHasRecipeDraft } from '@/features/recipes/hooks/use-has-recipe-draft'
+import { useBottomNav } from '@/hooks/use-bottom-nav'
 import { useFeatures } from '@/hooks/use-features'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { getUserUrl } from '@/lib/urls'
 import { useSession } from '@/app/providers/SessionProvider'
-import type { FeatureKey } from '@shared/types'
 import { featureNav } from './feature-nav'
 import { isDetailPage } from './detail-page'
 
@@ -27,23 +27,20 @@ export function BottomNav() {
   const { user, signedIn } = useSession()
   const hasDraft = useHasRecipeDraft()
   const features = useFeatures()
+  const bottomNav = useBottomNav()
   const { pathname } = useLocation()
 
   // Shopping list, ideas and new recipe are private to the signed-in user. Recipe and knowledge entry pages
   // are detail pages: they close with the arrow or X in the top bar instead.
   if (!isMobile || !signedIn || isDetailPage(pathname)) return null
 
-  const featureItems = Object.entries(featureNav)
-    .flatMap(([key, { path, bottomNav }]) =>
-      bottomNav && features[key as FeatureKey] ? [{ path, ...bottomNav }] : []
-    )
-    .sort((a, b) => a.order - b.order)
-    .map(({ path, label, icon }) => ({
-      href: path,
-      label: t(label),
-      icon,
-      isActive: pathname.startsWith(path),
-    }))
+  const featureItems = bottomNav.flatMap((key) => {
+    const { path, bottomNav: item } = featureNav[key]
+    if (!features[key] || !item) return []
+    return [
+      { href: path, label: t(item.label), icon: item.icon, isActive: pathname.startsWith(path) },
+    ]
+  })
 
   const items: NavItem[] = [
     {

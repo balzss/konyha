@@ -1,10 +1,18 @@
 import { useTranslations } from 'use-intl'
 import { Archive, BookOpen, Inbox, Lightbulb, ShoppingCart } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { FEATURE_KEYS, type FeatureKey } from '@shared/types'
+import {
+  BOTTOM_NAV_KEYS,
+  BOTTOM_NAV_MAX,
+  FEATURE_KEYS,
+  type BottomNavKey,
+  type FeatureKey,
+} from '@shared/types'
 import { myToast } from '@/components/feedback/toast'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { useBottomNav } from '@/hooks/use-bottom-nav'
 import { useFeatures } from '@/hooks/use-features'
 import { useUpdateConfig } from '@/hooks/use-update-config'
 import { cn, getErrorMessage } from '@/lib/utils'
@@ -27,12 +35,14 @@ type FeatureRowProps = {
   enabled: boolean
   saving: boolean
   onChange: (enabled: boolean) => void
-  /** One row in a list, without the box and the note on what turning it off hides */
+  /** Whether the feature is in the phone's bottom bar, and how to change it. Left out where the bar isn't offered. */
+  bottomNav?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void }
+  /** One row in a list, without the box and the contributions note */
   compact: boolean
 }
 
-/** One feature: what it is, what turning it off hides, and its switch. */
-function FeatureRow({ feature, enabled, saving, onChange, compact }: FeatureRowProps) {
+/** One feature: what it is, its switch and where it shows. */
+function FeatureRow({ feature, enabled, saving, onChange, bottomNav, compact }: FeatureRowProps) {
   const t = useTranslations('SettingsPage')
   const Icon = FEATURE_ICONS[feature]
   const id = `feature-${feature}`
@@ -58,8 +68,18 @@ function FeatureRow({ feature, enabled, saving, onChange, compact }: FeatureRowP
         {isPublic && !compact && (
           <p className="text-sm text-muted-foreground">{t('feature_contributionsNote')}</p>
         )}
-        {!compact && (
-          <p className="text-sm text-muted-foreground/80">{t(`feature_${feature}Off`)}</p>
+        {enabled && bottomNav && (
+          <div className="mt-1 flex items-center gap-2">
+            <Checkbox
+              id={`${id}-bottom-nav`}
+              checked={bottomNav.checked}
+              disabled={bottomNav.disabled}
+              onCheckedChange={(value) => bottomNav.onChange(value === true)}
+            />
+            <Label htmlFor={`${id}-bottom-nav`} className="text-sm font-normal">
+              {t('featureBottomNav')}
+            </Label>
+          </div>
         )}
       </div>
       <Switch
@@ -83,6 +103,7 @@ type FeatureSwitchesProps = {
 export function FeatureSwitches({ authMode, compact = false }: FeatureSwitchesProps) {
   const t = useTranslations('SettingsPage')
   const features = useFeatures()
+  const bottomNav = useBottomNav()
   const updateConfig = useUpdateConfig()
   const savingKey = updateConfig.isPending
     ? Object.keys(updateConfig.variables?.features ?? {})[0]
@@ -98,15 +119,42 @@ export function FeatureSwitches({ authMode, compact = false }: FeatureSwitchesPr
     )
   }
 
+  const keys = visibleFeatureKeys(authMode)
+  // A feature that is switched off can't be in the bar, so it doesn't count toward the limit
+  const inBar = bottomNav.filter((key) => keys.includes(key) && features[key])
+  const isBottomNavKey = (key: FeatureKey): key is BottomNavKey =>
+    (BOTTOM_NAV_KEYS as readonly string[]).includes(key)
+
+  const handleBottomNav = (key: BottomNavKey, checked: boolean) => {
+    updateConfig.mutate(
+      { bottomNav: checked ? [...inBar, key] : inBar.filter((item) => item !== key) },
+      {
+        onError: (error) =>
+          myToast({ message: `${t('featuresSaveFailed')} ${getErrorMessage(error)}` }),
+      }
+    )
+  }
+
   return (
     <>
-      {visibleFeatureKeys(authMode).map((key) => (
+      {keys.map((key) => (
         <FeatureRow
           key={key}
           feature={key}
           enabled={features[key]}
           saving={savingKey === key}
           onChange={(value) => handleChange(key, value)}
+          bottomNav={
+            compact || !isBottomNavKey(key)
+              ? undefined
+              : {
+                  checked: inBar.includes(key),
+                  disabled:
+                    updateConfig.isPending ||
+                    (!inBar.includes(key) && inBar.length >= BOTTOM_NAV_MAX),
+                  onChange: (checked) => handleBottomNav(key, checked),
+                }
+          }
           compact={compact}
         />
       ))}

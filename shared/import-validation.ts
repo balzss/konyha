@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   RECIPE_STATUSES,
+  parseStoredBottomNav,
   parseStoredFeatures,
   type DatabaseSchema,
   type Tag,
@@ -154,6 +155,11 @@ export function normalizeImportData(data: any): DatabaseSchema {
       // Files from before feature switches existed have none, and importing one leaves the user's
       // switches alone. Anything that isn't a boolean is dropped.
       features: parseStoredFeatures(JSON.stringify(data.userConfig.features ?? {})),
+      // Files from before the bottom bar was configurable have none, and importing one leaves the
+      // user's bar alone.
+      bottomNav: Array.isArray(data.userConfig.bottomNav)
+        ? parseStoredBottomNav(JSON.stringify(data.userConfig.bottomNav))
+        : undefined,
     },
     shoppingList: data.shoppingList || [],
     // Files from before ideas existed have none. Entries without an id and a title are dropped.

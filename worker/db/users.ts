@@ -1,6 +1,13 @@
 import { generateId } from '../../shared/id'
 import { randomHandle } from '../../shared/handle'
-import { parseStoredFeatures, resolveFeatures, type Features, type User } from '../../shared/types'
+import {
+  parseStoredBottomNav,
+  parseStoredFeatures,
+  resolveFeatures,
+  type BottomNavKey,
+  type Features,
+  type User,
+} from '../../shared/types'
 import type { Db } from './types'
 
 type UserRow = {
@@ -10,11 +17,13 @@ type UserRow = {
   identity: string
   language: string | null
   features: string
+  bottom_nav: string | null
   created_at: string
   onboarded_at: string | null
 }
 
-const COLUMNS = 'id, handle, display_name, identity, language, features, created_at, onboarded_at'
+const COLUMNS =
+  'id, handle, display_name, identity, language, features, bottom_nav, created_at, onboarded_at'
 
 const toUser = (row: UserRow): User => ({
   id: row.id,
@@ -23,6 +32,7 @@ const toUser = (row: UserRow): User => ({
   identity: row.identity,
   language: row.language,
   features: resolveFeatures(parseStoredFeatures(row.features)),
+  bottomNav: parseStoredBottomNav(row.bottom_nav),
   createdAt: row.created_at,
   onboardedAt: row.onboarded_at,
 })
@@ -140,6 +150,8 @@ type ProfileUpdates = {
   language?: string
   /** Merged into the switches the user already has */
   features?: Partial<Features>
+  /** Replaces the user's bottom bar */
+  bottomNav?: BottomNavKey[]
 }
 
 export async function updateUser(
@@ -161,6 +173,7 @@ export async function updateUser(
     sets.push('features = json_patch(features, ?)')
     values.push(JSON.stringify(updates.features))
   }
+  if (updates.bottomNav !== undefined) set('bottom_nav', JSON.stringify(updates.bottomNav))
   if (sets.length > 0) {
     await db
       .prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`)

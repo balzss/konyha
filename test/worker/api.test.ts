@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import app from '../../worker'
-import { DEFAULT_FEATURES, type Features } from '../../shared/types'
+import {
+  DEFAULT_BOTTOM_NAV,
+  DEFAULT_FEATURES,
+  type FeatureKey,
+  type Features,
+} from '../../shared/types'
 import { asEditor, call, testEnv } from './helpers'
 
 type Tag = { id: string; displayName: string }
@@ -431,6 +436,55 @@ describe('config', () => {
       json: { features: { ideas: 'no' } },
     })
     expect(notBoolean.status).toBe(400)
+  })
+
+  it('starts with the default bottom bar and replaces it on patch', async () => {
+    const read = async () =>
+      ((await (await asEditor('/api/config')).json()) as { bottomNav: FeatureKey[] }).bottomNav
+    expect(await read()).toEqual(DEFAULT_BOTTOM_NAV)
+
+    const patched = await asEditor('/api/config', {
+      method: 'PATCH',
+      json: { bottomNav: ['knowledge', 'contributions'] },
+    })
+    expect(((await patched.json()) as { bottomNav: FeatureKey[] }).bottomNav).toEqual([
+      'knowledge',
+      'contributions',
+    ])
+    expect(await read()).toEqual(['knowledge', 'contributions'])
+
+    await asEditor('/api/config', { method: 'PATCH', json: { bottomNav: [] } })
+    expect(await read()).toEqual([])
+  })
+
+  it('rejects a bottom bar with too many, unknown or repeated features', async () => {
+    for (const bottomNav of [
+      ['shoppingList', 'ideas', 'knowledge', 'contributions'],
+      ['archive'],
+      ['nonsense'],
+      ['ideas', 'ideas'],
+    ]) {
+      const response = await asEditor('/api/config', { method: 'PATCH', json: { bottomNav } })
+      expect(response.status).toBe(400)
+    }
+  })
+
+  it('round trips the bottom bar through export and import, and leaves it alone for old files', async () => {
+    const read = async () =>
+      ((await (await asEditor('/api/config')).json()) as { bottomNav: FeatureKey[] }).bottomNav
+    await asEditor('/api/config', { method: 'PATCH', json: { bottomNav: ['knowledge'] } })
+    const exported = (await (await asEditor('/api/export')).json()) as {
+      userConfig: { bottomNav: FeatureKey[] }
+    }
+    expect(exported.userConfig.bottomNav).toEqual(['knowledge'])
+
+    await asEditor('/api/config', { method: 'PATCH', json: { bottomNav: ['ideas'] } })
+    const oldFile = { recipes: [], tags: [], userConfig: { language: 'en' } }
+    expect((await asEditor('/api/import', { method: 'POST', json: oldFile })).status).toBe(200)
+    expect(await read()).toEqual(['ideas'])
+
+    expect((await asEditor('/api/import', { method: 'POST', json: exported })).status).toBe(200)
+    expect(await read()).toEqual(['knowledge'])
   })
 
   it('round trips the features through export and import, and leaves them alone for old files', async () => {

@@ -396,6 +396,23 @@ describe('admin and language', () => {
     ).toMatchObject({ ideas: true, knowledge: true })
   })
 
+  it('keeps the bottom bar per user, and gives a visitor the default', async () => {
+    const bar = async (email: string) =>
+      (await json<{ bottomNav: string[] }>(asUser(email, '/api/config'))).bottomNav
+    const set = await asUser(BOB, '/api/config', {
+      method: 'PATCH',
+      json: { bottomNav: ['knowledge'] },
+    })
+    expect(set.status).toBe(200)
+
+    expect(await bar(BOB)).toEqual(['knowledge'])
+    expect(await bar(CARA)).toEqual(['shoppingList', 'ideas'])
+    expect((await json<{ bottomNav: string[] }>(call('/api/config'))).bottomNav).toEqual([
+      'shoppingList',
+      'ideas',
+    ])
+  })
+
   it('keeps language per user', async () => {
     await me(ADMIN)
     const set = await asUser(BOB, '/api/config', { method: 'PATCH', json: { language: 'hu' } })

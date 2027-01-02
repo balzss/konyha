@@ -19,7 +19,7 @@ describe('messages', () => {
   it('describes every feature in both languages', () => {
     for (const messages of [en, hu]) {
       for (const key of FEATURE_KEYS) {
-        for (const suffix of ['', 'Description', 'Off']) {
+        for (const suffix of ['', 'Description']) {
           expect(messages.SettingsPage).toHaveProperty(`feature_${key}${suffix}`)
         }
       }

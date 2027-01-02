@@ -35,7 +35,7 @@ export async function exportAll(db: Db, user: User): Promise<DatabaseSchema> {
 
 /**
  * Replaces everything the user owns with the given data, in one transaction. The language and the
- * feature switches the file carries go to the user. A file never turns contributions on, since that
+ * feature switches and the bottom bar the file carries go to the user. A file never turns contributions on, since that
  * opens a public form.
  */
 export async function importAll(db: Db, user: User, data: DatabaseSchema): Promise<void> {
@@ -63,6 +63,13 @@ export async function importAll(db: Db, user: User, data: DatabaseSchema): Promi
     db
       .prepare('UPDATE users SET language = ? WHERE id = ?')
       .bind(data.userConfig.language, user.id),
+    ...(data.userConfig.bottomNav
+      ? [
+          db
+            .prepare('UPDATE users SET bottom_nav = ? WHERE id = ?')
+            .bind(JSON.stringify(data.userConfig.bottomNav), user.id),
+        ]
+      : []),
     ...(Object.keys(features).length > 0
       ? [
           db

@@ -1,12 +1,18 @@
-import { DEFAULT_FEATURES, type Features, type User, type UserConfig } from '../../shared/types'
+import {
+  DEFAULT_BOTTOM_NAV,
+  DEFAULT_FEATURES,
+  type Features,
+  type User,
+  type UserConfig,
+} from '../../shared/types'
 import type { Db } from './types'
 
-type ConfigSource = Pick<User, 'language' | 'features'> | null | undefined
+type ConfigSource = Pick<User, 'language' | 'features' | 'bottomNav'> | null | undefined
 
 /**
  * The settings a request sees. The language is `languageFrom`'s (the `language` row that predates
  * users is the fallback), and the feature switches are `featuresFrom`'s, or the defaults when
- * nobody is signed in.
+ * nobody is signed in. The bottom bar is `featuresFrom`'s too.
  */
 export async function getConfig(
   db: Db,
@@ -23,5 +29,6 @@ export async function getConfig(
   return {
     language: languageFrom?.language || config.language || 'en',
     features: { ...features },
+    bottomNav: [...(featuresFrom?.bottomNav ?? DEFAULT_BOTTOM_NAV)],
   }
 }

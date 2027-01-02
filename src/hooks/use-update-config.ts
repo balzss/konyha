@@ -1,8 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import type { Features, UserConfig } from '@shared/types'
+import type { BottomNavKey, Features, UserConfig } from '@shared/types'
 
-type ConfigUpdates = { name?: string; language?: string; features?: Partial<Features> }
+type ConfigUpdates = {
+  name?: string
+  language?: string
+  features?: Partial<Features>
+  bottomNav?: BottomNavKey[]
+}
 
 export function useUpdateConfig() {
   const queryClient = useQueryClient()
@@ -10,16 +15,17 @@ export function useUpdateConfig() {
   return useMutation({
     mutationFn: (updates: ConfigUpdates) =>
       api<UserConfig>('/api/config', { method: 'PATCH', json: updates }),
-    // A switch should move the moment it's touched, so the cached config takes the change first
+    // A switch or a bottom bar pick should move the moment it's touched, so the cached config takes the change first
     // and goes back to what it was if the server refuses it.
     onMutate: async (updates) => {
-      if (!updates.features) return { previous: undefined }
+      if (!updates.features && !updates.bottomNav) return { previous: undefined }
       await queryClient.cancelQueries({ queryKey: ['userConfig'] })
       const previous = queryClient.getQueryData<UserConfig>(['userConfig'])
       if (previous) {
         queryClient.setQueryData<UserConfig>(['userConfig'], {
           ...previous,
           features: { ...previous.features, ...updates.features },
+          bottomNav: updates.bottomNav ?? previous.bottomNav,
         })
       }
       return { previous }

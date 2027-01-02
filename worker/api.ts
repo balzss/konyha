@@ -19,6 +19,8 @@ import type { Env } from './env'
 import * as db from './db'
 import {
   CONTRIBUTION_LIMITS,
+  BOTTOM_NAV_KEYS,
+  BOTTOM_NAV_MAX,
   FEATURE_KEYS,
   KNOWLEDGE_BODY_MAX_LENGTH,
   KNOWLEDGE_KEYWORDS_MAX_LENGTH,
@@ -125,6 +127,10 @@ const configSchema = z
   .object({
     language: z.enum(['en', 'hu']),
     features: z.object(Object.fromEntries(FEATURE_KEYS.map((key) => [key, z.boolean()]))).partial(),
+    bottomNav: z
+      .array(z.enum(BOTTOM_NAV_KEYS))
+      .max(BOTTOM_NAV_MAX)
+      .refine((keys) => new Set(keys).size === keys.length),
   })
   .partial()
 const profileSchema = z
@@ -501,16 +507,16 @@ api.get('/config', async (c) => {
   )
 })
 
-// The language and the feature switches are the user's own.
+// The language, the feature switches and the bottom bar are the user's own.
 api.patch('/config', async (c) => {
   const user = c.var.user!
-  const { language, features } = configSchema.parse(await c.req.json())
+  const { language, features, bottomNav } = configSchema.parse(await c.req.json())
   if (features?.contributions && !canTakeContributions(c.env)) {
     return c.json({ message: 'Contributions need sign-in' }, 400)
   }
   const updated =
-    language !== undefined || features !== undefined
-      ? await db.updateUser(c.env.DB, user.id, { language, features })
+    language !== undefined || features !== undefined || bottomNav !== undefined
+      ? await db.updateUser(c.env.DB, user.id, { language, features, bottomNav })
       : user
   return c.json(configFor(c.env, await db.getConfig(c.env.DB, updated)))
 })
