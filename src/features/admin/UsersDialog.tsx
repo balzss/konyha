@@ -84,6 +84,7 @@ function UserList() {
   const [signupLink, setSignupLink] = useState<SignupLink | null>(null)
   const [resetLinks, setResetLinks] = useState<Record<string, CreatedLink>>({})
   const isBuiltin = authMode === 'builtin'
+  const isProxy = authMode === 'cloudflare-access' || authMode === 'trusted-header'
 
   const handleDelete = async (userId: string, name: string) => {
     const confirmed = await confirm({
@@ -111,6 +112,7 @@ function UserList() {
   return (
     <div className="flex flex-col gap-3">
       {isBuiltin && <SignupLinkForm onCreated={setSignupLink} />}
+      {isProxy && <p className="text-sm text-muted-foreground">{t('addUsersProxy')}</p>}
       {signupLink && <LinkResult title={t('signupLinkReady')} {...signupLink} />}
       <ul className="flex flex-col gap-3">
         {users.map((user) => {

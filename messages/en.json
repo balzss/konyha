@@ -465,6 +465,7 @@
     "deleteUser": "Remove",
     "deleteUserTitle": "Remove {name}?",
     "deleteUserDescription": "This deletes {name}'s account and all of their recipes, tags, ideas, knowledge entries and shopping list. It can't be undone.",
+    "addUsersProxy": "People are added where you sign in, not here. Allow their email in your sign-in proxy, and they get an account the first time they sign in.",
     "deleteUserDescriptionProxy": "This deletes {name}'s account and all of their recipes, tags, ideas, knowledge entries and shopping list. It can't be undone. Remove their access at the proxy first, or they get a new empty account the next time they sign in.",
     "deleteUserConfirm": "Remove user",
     "deleteUserDone": "{name} was removed",

@@ -19,8 +19,10 @@ The server checks the Access token itself (issuer, audience, expiry and signatur
 
 Create a self-hosted Access application for `your.domain/auth/*` with an Allow policy for your email, then set `TEAM_DOMAIN` and `POLICY_AUD`. Visitors who never sign in never see Access.
 
+The Access policy is the allowlist. To add someone, allow their email in the policy. Their account is created on their first sign-in. To remove someone, delete them in **Users** and remove them from the policy.
+
 ## `trusted-header`
 
 For Authelia, Authentik, Pocket ID and similar. The proxy signs people in and sets a header (`Remote-User` unless `TRUSTED_HEADER` says otherwise) to their email. Konyha believes that header, so **the proxy must be the only way to reach the server**, and it must remove any copy of the header a visitor sends. Otherwise anyone can sign in as anyone, the admin included.
 
-Bind the server to a private address and don't publish its port. The proxy's policy is the allowlist, and a policy that admits anyone is open signup. The proxy guards the sign-in path `/auth/login` and the write API.
+Bind the server to a private address and don't publish its port. The proxy's policy is the allowlist, and a policy that admits anyone is open signup. The proxy guards the sign-in path `/auth/login` and the write API. To add someone, allow them in the proxy. Their account is created on their first sign-in.

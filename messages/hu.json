@@ -465,6 +465,7 @@
     "deleteUser": "Eltávolítás",
     "deleteUserTitle": "Eltávolítod: {name}?",
     "deleteUserDescription": "Ez törli {name} fiókját és minden receptjét, címkéjét, ötletét, tudásbejegyzését és bevásárlólistáját. Nem vonható vissza.",
+    "addUsersProxy": "Az embereket ott kell felvenni, ahol a belépés történik, nem itt. Engedélyezd az e-mail-címüket a belépést kezelő proxynál, és az első belépéskor fiókot kapnak.",
     "deleteUserDescriptionProxy": "Ez törli {name} fiókját és minden receptjét, címkéjét, ötletét, tudásbejegyzését és bevásárlólistáját. Nem vonható vissza. Előbb vond meg a hozzáférését a proxynál, különben a következő belépéskor új, üres fiókot kap.",
     "deleteUserConfirm": "Felhasználó eltávolítása",
     "deleteUserDone": "{name} el lett távolítva",

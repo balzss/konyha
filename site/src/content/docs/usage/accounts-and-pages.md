@@ -33,7 +33,7 @@ Under **Users**, the admin can:
 - Create a reset link for someone who forgot their password. Using it signs that person out everywhere.
 - Remove a user. This deletes all of their data. With a proxy sign-in, the account comes back empty on the next sign-in unless you remove their access at the proxy first.
 
-Konyha sends no email, so pass links on by any channel. Which sign-in methods exist is set by the [auth mode](../../reference/auth-modes/).
+With a proxy sign-in there are no links. People are added in the proxy's policy and get an account on their first sign-in. Konyha sends no email, so pass links on by any channel. Which sign-in methods exist is set by the [auth mode](../../reference/auth-modes/).
 
 ## Language and features
 
