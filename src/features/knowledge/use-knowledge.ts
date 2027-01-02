@@ -7,7 +7,7 @@ import type { KnowledgeEntry } from '@shared/types'
 type EntryInput = { title: string; summary: string; keywords: string; body: string }
 
 /**
- * Hook to fetch every entry, most recently edited first. They are only readable in edit mode, and
+ * Hook to fetch every entry, in the order the owner set. They are only readable in edit mode, and
  * nothing is requested while the feature is off.
  */
 export const useKnowledge = () => {
@@ -38,12 +38,11 @@ export const useKnowledgeMutations = () => {
     onSuccess: (entry) => setEntries((entries) => [entry, ...entries]),
   })
 
-  // The edited entry moves to the top, where the list puts the most recently edited
   const updateEntry = useMutation({
     mutationFn: ({ id, ...input }: EntryInput & { id: string }) =>
       api<KnowledgeEntry>(`/api/knowledge/${id}`, { method: 'PUT', json: input }),
     onSuccess: (entry) =>
-      setEntries((entries) => [entry, ...entries.filter((e) => e.id !== entry.id)]),
+      setEntries((entries) => entries.map((e) => (e.id === entry.id ? entry : e))),
   })
 
   const deleteEntry = useMutation({
@@ -52,5 +51,18 @@ export const useKnowledgeMutations = () => {
     onSuccess: (_data, id) => setEntries((entries) => entries.filter((e) => e.id !== id)),
   })
 
-  return { createEntry, updateEntry, deleteEntry }
+  const reorderEntries = useMutation({
+    mutationFn: (ids: string[]) =>
+      api<KnowledgeEntry[]>('/api/knowledge/order', { method: 'PUT', json: { ids } }),
+    // Show the new order right away, then settle on the server's answer
+    onMutate: (ids) => {
+      const previous = queryClient.getQueryData<KnowledgeEntry[]>(['knowledge'])
+      setEntries((entries) => ids.flatMap((id) => entries.filter((e) => e.id === id)))
+      return { previous }
+    },
+    onError: (_error, _ids, context) => queryClient.setQueryData(['knowledge'], context?.previous),
+    onSuccess: (entries) => queryClient.setQueryData(['knowledge'], entries),
+  })
+
+  return { createEntry, updateEntry, deleteEntry, reorderEntries }
 }

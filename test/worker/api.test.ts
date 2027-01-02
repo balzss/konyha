@@ -542,18 +542,34 @@ describe('knowledge', () => {
     ).toBe(404)
   })
 
-  it('lists the most recently edited entry first', async () => {
-    const first = await createEntry({ title: 'First edited' })
-    const second = await createEntry({ title: 'Second edited' })
-    await new Promise((resolve) => setTimeout(resolve, 5))
-    await send(`/api/knowledge/${first.id}`, 'PUT', {
-      title: 'First edited',
-      keywords: '',
-      body: 'x',
-    })
+  // Other tests in the file leave entries behind, so look at the order of the ones named
+  const listIds = async (...only: string[]) =>
+    ((await (await asEditor('/api/knowledge')).json()) as Entry[])
+      .map((e) => e.id)
+      .filter((id) => only.length === 0 || only.includes(id))
 
-    const ids = ((await (await asEditor('/api/knowledge')).json()) as Entry[]).map((e) => e.id)
-    expect(ids.indexOf(first.id)).toBeLessThan(ids.indexOf(second.id))
+  it('puts a new entry first and keeps an edited one in place', async () => {
+    const first = await createEntry({ title: 'First' })
+    const second = await createEntry({ title: 'Second' })
+    expect(await listIds(first.id, second.id)).toEqual([second.id, first.id])
+
+    await send(`/api/knowledge/${first.id}`, 'PUT', { title: 'First', keywords: '', body: 'x' })
+    expect(await listIds(first.id, second.id)).toEqual([second.id, first.id])
+  })
+
+  it('reorders the entries and keeps ones left out after the listed ones', async () => {
+    const a = await createEntry({ title: 'A' })
+    const b = await createEntry({ title: 'B' })
+    const c = await createEntry({ title: 'C' })
+    expect(await listIds(a.id, b.id, c.id)).toEqual([c.id, b.id, a.id])
+
+    const response = await send('/api/knowledge/order', 'PUT', { ids: [a.id, c.id] })
+    expect(response.status).toBe(200)
+    expect(await listIds(a.id, b.id, c.id)).toEqual([a.id, c.id, b.id])
+
+    // A new entry still lands on top
+    const d = await createEntry({ title: 'D' })
+    expect((await listIds())[0]).toBe(d.id)
   })
 
   it('enforces the length limits', async () => {

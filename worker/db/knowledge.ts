@@ -27,12 +27,10 @@ const toEntry = (row: KnowledgeRow): KnowledgeEntry => ({
 
 type KnowledgeInput = { title: string; summary: string; keywords: string; body: string }
 
-/** Most recently edited first. */
+/** In the owner's order, lowest position first. */
 export async function listEntries(db: Db, ownerId: string): Promise<KnowledgeEntry[]> {
   const { results } = await db
-    .prepare(
-      `SELECT ${COLUMNS} FROM knowledge_entries WHERE owner_id = ? ORDER BY updated_at DESC, id`
-    )
+    .prepare(`SELECT ${COLUMNS} FROM knowledge_entries WHERE owner_id = ? ORDER BY position, id`)
     .bind(ownerId)
     .all<KnowledgeRow>()
   return results.map(toEntry)
@@ -58,8 +56,11 @@ export async function createEntry(
   const id = generateId()
   const now = new Date().toISOString()
   await db
-    .prepare(`INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, input.title, input.summary, input.keywords, input.body, now, now, ownerId)
+    .prepare(
+      `INSERT INTO knowledge_entries (${COLUMNS}, owner_id, position)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, (SELECT COALESCE(MIN(position), 1) - 1 FROM knowledge_entries WHERE owner_id = ?))`
+    )
+    .bind(id, input.title, input.summary, input.keywords, input.body, now, now, ownerId, ownerId)
     .run()
   return (await getEntry(db, ownerId, id))!
 }
@@ -96,6 +97,30 @@ export async function deleteEntry(db: Db, ownerId: string, id: string): Promise<
   return meta.changes > 0
 }
 
+/** Ranks entries by their place in `ids`. Entries left out keep their order, after the listed ones. */
+export async function reorderEntries(
+  db: Db,
+  ownerId: string,
+  ids: string[]
+): Promise<KnowledgeEntry[]> {
+  // Start below the lowest position in use, so the listed entries come first
+  const lowest = await db
+    .prepare(
+      'SELECT COALESCE(MIN(position), 0) AS lowest FROM knowledge_entries WHERE owner_id = ?'
+    )
+    .bind(ownerId)
+    .first<{ lowest: number }>()
+  const start = (lowest?.lowest ?? 0) - ids.length
+  await db.batch(
+    ids.map((id, index) =>
+      db
+        .prepare('UPDATE knowledge_entries SET position = ? WHERE id = ? AND owner_id = ?')
+        .bind(start + index, id, ownerId)
+    )
+  )
+  return listEntries(db, ownerId)
+}
+
 export function knowledgeStatements(
   db: Db,
   ownerId: string,
@@ -103,10 +128,10 @@ export function knowledgeStatements(
 ): DbStatement[] {
   return [
     db.prepare('DELETE FROM knowledge_entries WHERE owner_id = ?').bind(ownerId),
-    ...entries.map((entry) =>
+    ...entries.map((entry, position) =>
       db
         .prepare(
-          `INSERT INTO knowledge_entries (${COLUMNS}, owner_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          `INSERT INTO knowledge_entries (${COLUMNS}, owner_id, position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .bind(
           entry.id,
@@ -116,7 +141,8 @@ export function knowledgeStatements(
           entry.body,
           toIso(entry.createdAt),
           toIso(entry.updatedAt),
-          ownerId
+          ownerId,
+          position
         )
     ),
   ]

@@ -153,7 +153,7 @@ const ideaRestoreSchema = z.object({
     createdAt: z.string(),
   }),
 })
-const ideaOrderSchema = z.object({ ids: z.array(z.string()) })
+const orderSchema = z.object({ ids: z.array(z.string()) })
 const knowledgeSchema = z.object({
   title: z.string().trim().min(1).max(KNOWLEDGE_TITLE_MAX_LENGTH),
   summary: z.string().trim().max(KNOWLEDGE_SUMMARY_MAX_LENGTH).default(''),
@@ -536,7 +536,7 @@ api.post('/ideas', async (c) => {
 
 // Registered before '/ideas/:id' so 'order' is not read as an id.
 api.put('/ideas/order', async (c) => {
-  const { ids } = ideaOrderSchema.parse(await c.req.json())
+  const { ids } = orderSchema.parse(await c.req.json())
   return c.json(await db.reorderIdeas(c.env.DB, c.var.user!.id, ids))
 })
 
@@ -579,6 +579,12 @@ api.get('/knowledge/:id', async (c) => {
 api.post('/knowledge', async (c) => {
   const input = knowledgeSchema.parse(await c.req.json())
   return c.json(await db.createEntry(c.env.DB, c.var.user!.id, input), 201)
+})
+
+// Registered before '/knowledge/:id' so 'order' is not read as an id.
+api.put('/knowledge/order', async (c) => {
+  const { ids } = orderSchema.parse(await c.req.json())
+  return c.json(await db.reorderEntries(c.env.DB, c.var.user!.id, ids))
 })
 
 api.put('/knowledge/:id', async (c) => {

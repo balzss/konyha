@@ -220,6 +220,18 @@ describe('isolation', () => {
       404
     )
 
+    // Cara can't rank Bob's entry: her order call changes nothing for him and shows her nothing
+    const second = await json<{ id: string }>(
+      asUser(BOB, '/api/knowledge', { method: 'POST', json: { title: 'Pepper', body: 'x' } })
+    )
+    expect(
+      await json(asUser(CARA, '/api/knowledge/order', { method: 'PUT', json: { ids: [entry.id] } }))
+    ).toEqual([])
+    expect((await json<{ id: string }[]>(asUser(BOB, '/api/knowledge'))).map((e) => e.id)).toEqual([
+      second.id,
+      entry.id,
+    ])
+
     // Cara saving her own list leaves Bob's alone
     await asUser(CARA, '/api/shopping-list', {
       method: 'PUT',

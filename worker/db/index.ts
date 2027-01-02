@@ -27,7 +27,14 @@ export {
   undevelopIdea,
   updateIdea,
 } from './ideas'
-export { createEntry, deleteEntry, getEntry, listEntries, updateEntry } from './knowledge'
+export {
+  createEntry,
+  deleteEntry,
+  getEntry,
+  listEntries,
+  reorderEntries,
+  updateEntry,
+} from './knowledge'
 export { rateLimit } from './rate-limit'
 export { exportAll, importAll } from './transfer'
 export {
