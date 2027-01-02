@@ -61,7 +61,7 @@ jobs:
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
           curl -fsS http://localhost:8080/settings | grep -q '<div id="root">'
           curl -fsS http://localhost:8080/api/session | grep -q '"editor":false'
-          curl -fsS http://localhost:8080/api/session | grep -q '"authMode":"local"'
+          curl -fsS http://localhost:8080/api/session | grep -q '"authMode":"builtin"'
           docker logs konyha 2>&1 | grep -q 'Create the admin account for admin@example.com'
           curl -fsS http://localhost:8080/r/missing | grep -q '<div id="root">'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)" = 404

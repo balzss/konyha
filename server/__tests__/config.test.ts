@@ -56,21 +56,21 @@ describe('loadConfig', () => {
   it('ignores the Access settings outside cloudflare-access mode', () => {
     expect(
       loadConfig({
-        AUTH_MODE: 'local',
+        AUTH_MODE: 'builtin',
         ADMIN_IDENTITY: 'a@example.com',
         TEAM_DOMAIN: 'a',
         POLICY_AUD: 'b',
       })
-    ).toMatchObject({ authMode: 'local', teamDomain: '', policyAud: '' })
+    ).toMatchObject({ authMode: 'builtin', teamDomain: '', policyAud: '' })
   })
 
-  it('needs an admin email in local mode', () => {
-    expect(() => loadConfig({ AUTH_MODE: 'local' })).toThrow(/ADMIN_IDENTITY/)
-    expect(() => loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: 'admin' })).toThrow(
+  it('needs an admin email in builtin mode', () => {
+    expect(() => loadConfig({ AUTH_MODE: 'builtin' })).toThrow(/ADMIN_IDENTITY/)
+    expect(() => loadConfig({ AUTH_MODE: 'builtin', ADMIN_IDENTITY: 'admin' })).toThrow(
       /ADMIN_IDENTITY/
     )
     expect(
-      loadConfig({ AUTH_MODE: 'local', ADMIN_IDENTITY: ' Admin@Example.com ' }).adminIdentity
+      loadConfig({ AUTH_MODE: 'builtin', ADMIN_IDENTITY: ' Admin@Example.com ' }).adminIdentity
     ).toBe('admin@example.com')
   })
 

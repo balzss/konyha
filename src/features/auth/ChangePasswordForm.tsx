@@ -9,7 +9,7 @@ import { MAX_PASSWORD_LENGTH } from '@shared/auth'
 import { NewPasswordFields, newPasswordProblem } from './NewPasswordFields'
 import { useChangePassword } from './use-auth'
 
-/** Local accounts only. Changing the password signs out the user's other devices. */
+/** Built-in accounts only. Changing the password signs out the user's other devices. */
 export function ChangePasswordForm() {
   const t = useTranslations('Auth')
   const changePassword = useChangePassword()

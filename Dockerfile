@@ -11,7 +11,7 @@ FROM node:26-slim
 LABEL org.opencontainers.image.source="https://github.com/balzss/konyha" \
       org.opencontainers.image.description="A self-hosted recipe site"
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 DB_PATH=/data/konyha.db AUTH_MODE=local
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080 DB_PATH=/data/konyha.db AUTH_MODE=builtin
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/server ./server

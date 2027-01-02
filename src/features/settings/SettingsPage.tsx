@@ -46,7 +46,7 @@ export default function SettingsPage() {
             <SettingsSection title={t('account')}>
               {/* One person owns everything in the client build, so there is no profile to edit */}
               {signedIn && !isClientMode && <ProfileDialog />}
-              {signedIn && authMode === 'local' && <PasswordRow />}
+              {signedIn && authMode === 'builtin' && <PasswordRow />}
               {showSignInOut && (
                 <SettingsRow
                   label={signedIn ? t('signedInLabel') : t('signedOutLabel')}

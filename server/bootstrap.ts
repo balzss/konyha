@@ -4,7 +4,7 @@ import type { Db } from '../worker/db/types'
 import { hashToken, newToken } from '../worker/tokens'
 
 /**
- * The first start of a local-mode server has no account to sign in with. This makes a signup link
+ * The first start of a builtin-mode server has no account to sign in with. This makes a signup link
  * tied to the admin's email, as long as the admin has no password yet, and returns its path. A
  * fresh link on each start is fine: they all expire, and each is single use.
  */

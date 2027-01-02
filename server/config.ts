@@ -40,8 +40,8 @@ export function loadConfig(env: Vars): ServerConfig {
     throw new Error('AUTH_MODE=cloudflare-access needs TEAM_DOMAIN and POLICY_AUD')
   }
   const adminIdentity = (env.ADMIN_IDENTITY ?? '').trim().toLowerCase()
-  if (mode === 'local' && !/^[^\s@]+@[^\s@]+$/.test(adminIdentity)) {
-    throw new Error("AUTH_MODE=local needs ADMIN_IDENTITY set to the admin's email")
+  if (mode === 'builtin' && !/^[^\s@]+@[^\s@]+$/.test(adminIdentity)) {
+    throw new Error("AUTH_MODE=builtin needs ADMIN_IDENTITY set to the admin's email")
   }
   const turnstileSecret = env.TURNSTILE_SECRET ?? ''
   const turnstileSiteKey = env.TURNSTILE_SITE_KEY ?? ''

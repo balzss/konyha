@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useSignOut } from './use-auth'
 
 /**
- * Signing in and out belong to whatever runs the sign-in. Access has its own pages, a local
+ * Signing in and out belong to whatever runs the sign-in. Access has its own pages, a built-in
  * account uses the site's, and behind a trusted-header proxy there is nothing to sign out of.
  */
 export function SignInOutButton() {
@@ -16,7 +16,7 @@ export function SignInOutButton() {
   const signOut = useSignOut()
 
   if (signedIn) {
-    if (authMode === 'local') {
+    if (authMode === 'builtin') {
       return (
         <Button variant="outline" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
           <LogOut />
@@ -37,7 +37,7 @@ export function SignInOutButton() {
 
   return (
     <Button asChild>
-      {authMode === 'local' ? (
+      {authMode === 'builtin' ? (
         <Link to="/login">
           <LogIn />
           {t('signIn')}

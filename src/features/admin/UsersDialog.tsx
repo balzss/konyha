@@ -83,12 +83,12 @@ function UserList() {
   const { confirm } = useConfirmDialog()
   const [signupLink, setSignupLink] = useState<SignupLink | null>(null)
   const [resetLinks, setResetLinks] = useState<Record<string, CreatedLink>>({})
-  const isLocal = authMode === 'local'
+  const isBuiltin = authMode === 'builtin'
 
   const handleDelete = async (userId: string, name: string) => {
     const confirmed = await confirm({
       title: t('deleteUserTitle', { name }),
-      description: t(isLocal ? 'deleteUserDescription' : 'deleteUserDescriptionProxy', { name }),
+      description: t(isBuiltin ? 'deleteUserDescription' : 'deleteUserDescriptionProxy', { name }),
       confirmText: t('deleteUserConfirm'),
       cancelText: tConfirm('cancelButton'),
       destructive: true,
@@ -110,7 +110,7 @@ function UserList() {
   if (loading) return <Loader />
   return (
     <div className="flex flex-col gap-3">
-      {isLocal && <SignupLinkForm onCreated={setSignupLink} />}
+      {isBuiltin && <SignupLinkForm onCreated={setSignupLink} />}
       {signupLink && <LinkResult title={t('signupLinkReady')} {...signupLink} />}
       <ul className="flex flex-col gap-3">
         {users.map((user) => {
@@ -133,7 +133,7 @@ function UserList() {
                 <dd>{new Date(user.createdAt).toLocaleDateString(locale)}</dd>
               </dl>
               <div className="flex flex-wrap gap-2">
-                {isLocal && user.id !== me?.id && (
+                {isBuiltin && user.id !== me?.id && (
                   <Button
                     variant="outline"
                     size="sm"

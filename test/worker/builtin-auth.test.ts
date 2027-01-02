@@ -6,11 +6,11 @@ import { MIN_PASSWORD_LENGTH } from '../../shared/auth'
 import { hashToken, newToken } from '../../worker/tokens'
 import { resetData, testEnv, withEnv } from './helpers'
 
-const local = withEnv({ AUTH_MODE: 'local' })
+const builtin = withEnv({ AUTH_MODE: 'builtin' })
 
 type Options = { method?: string; json?: unknown; cookie?: string; env?: Env }
 
-function call(path: string, { method = 'GET', json, cookie, env = local }: Options = {}) {
+function call(path: string, { method = 'GET', json, cookie, env = builtin }: Options = {}) {
   const headers: Record<string, string> = {}
   if (json !== undefined) headers['Content-Type'] = 'application/json'
   if (cookie) headers.Cookie = cookie
@@ -54,7 +54,7 @@ async function signUp(email: string, password = PASSWORD, identity?: string) {
 
 const ADMIN = 'owner@example.com'
 
-describe('local accounts', () => {
+describe('builtin accounts', () => {
   beforeEach(resetData)
 
   it('is off in the other modes', async () => {
@@ -545,7 +545,7 @@ describe('local accounts', () => {
         },
         body: JSON.stringify({ displayName: 'cross-site' }),
       },
-      local
+      builtin
     )
     expect(response.status).toBe(403)
   })

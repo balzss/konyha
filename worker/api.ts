@@ -210,11 +210,11 @@ api.use('*', async (c, next) => {
   return requireUser(c, next)
 })
 
-// A local session lasts 30 days from the last visit, so each signed-in response renews the cookie.
+// A builtin session lasts 30 days from the last visit, so each signed-in response renews the cookie.
 // The auth routes set their own, and a sign-out must not bring the old one back.
 api.use('*', async (c, next) => {
   await next()
-  if (c.env.AUTH_MODE !== 'local' || !c.var.user || c.req.path.startsWith('/api/auth/')) return
+  if (c.env.AUTH_MODE !== 'builtin' || !c.var.user || c.req.path.startsWith('/api/auth/')) return
   const secret = readCookie(c.req.raw, SESSION_COOKIE)
   if (secret) setSessionCookie(c, secret)
 })

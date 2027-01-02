@@ -9,7 +9,7 @@ description: How people sign in, and who can edit.
 
 The default outside Docker. Nobody can edit. The site is public and read-only.
 
-## `local`
+## `builtin`
 
 The default in Docker. Built-in accounts. The admin creates signup and reset links, and each person picks their own password. Passwords are stored as PBKDF2 hashes, and sessions last 30 days from the last visit. Konyha sends no email, so the admin passes links on by any channel. Logins are rate limited by email and by address. Run it behind HTTPS (`PUBLIC_URL`) so the session cookie is marked `Secure`. `ADMIN_IDENTITY` is required.
 

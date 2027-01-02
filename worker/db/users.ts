@@ -205,9 +205,9 @@ export async function setPasswordHash(db: Db, userId: string, hash: string) {
 }
 
 /**
- * Gives a new local account its password. A user who already has a password is never touched, so
+ * Gives a new built-in account its password. A user who already has a password is never touched, so
  * two signups for one email can't overwrite each other. A user without one, such as the admin's
- * rows from before local accounts, takes the password, which keeps their data. Null when the
+ * rows from before built-in accounts, takes the password, which keeps their data. Null when the
  * identity already has a password.
  */
 export async function createLocalUser(

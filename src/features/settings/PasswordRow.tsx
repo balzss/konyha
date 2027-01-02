@@ -12,7 +12,7 @@ import {
 import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { SettingsRow } from './SettingsRow'
 
-/** Local accounts only. The form opens in a dialog so the page stays short. */
+/** Built-in accounts only. The form opens in a dialog so the page stays short. */
 export function PasswordRow() {
   const t = useTranslations('SettingsPage')
   const auth = useTranslations('Auth')

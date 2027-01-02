@@ -37,9 +37,9 @@ if (config.authMode === 'none') {
   await findOrCreateUser(env.DB, config.adminIdentity || 'owner@localhost', true)
 }
 
-// A local-mode server starts with no accounts, so the admin gets a one-time link to make theirs.
+// A builtin-mode server starts with no accounts, so the admin gets a one-time link to make theirs.
 // There is no open page that makes the first visitor the admin.
-if (config.authMode === 'local') {
+if (config.authMode === 'builtin') {
   const path = await bootstrapAdminLink(env.DB, config.adminIdentity)
   if (path) {
     const origin = config.publicOrigin ?? `http://${config.host}:${config.port}`

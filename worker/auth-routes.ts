@@ -84,14 +84,14 @@ export function setSessionCookie(c: Context<AppEnv>, secret: string) {
   })
 }
 
-/** Account routes exist only in local mode. In the other modes the proxy owns sign-in. */
-const localOnly = async (c: Context<AppEnv>, next: () => Promise<void>) => {
-  if (c.env.AUTH_MODE !== 'local') return c.json({ message: 'Not found' }, 404)
+/** Account routes exist only in builtin mode. In the other modes the proxy owns sign-in. */
+const builtinOnly = async (c: Context<AppEnv>, next: () => Promise<void>) => {
+  if (c.env.AUTH_MODE !== 'builtin') return c.json({ message: 'Not found' }, 404)
   await next()
 }
 
 export const authRoutes = new Hono<AppEnv>()
-authRoutes.use('*', localOnly)
+authRoutes.use('*', builtinOnly)
 
 authRoutes.post('/login', async (c) => {
   const { email: identity, password } = loginSchema.parse(await c.req.json())
@@ -207,7 +207,7 @@ authRoutes.post('/password', requireUser, async (c) => {
 
 /** Admin-made links. The page builds the address from the token, so the server needs no public URL. */
 export const adminLinkRoutes = new Hono<AppEnv>()
-adminLinkRoutes.use('*', localOnly, requireAdmin)
+adminLinkRoutes.use('*', builtinOnly, requireAdmin)
 
 adminLinkRoutes.post('/signup-links', async (c) => {
   const { email: identity } = linkSchema.parse(await c.req.json().catch(() => ({})))

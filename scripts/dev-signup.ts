@@ -1,5 +1,5 @@
 /**
- * Starts a local-accounts server on an empty database and prints the link that creates the admin
+ * Starts a builtin-mode server on an empty database and prints the link that creates the admin
  * account, so signup and onboarding can be tried from the start as often as needed. A server from
  * an earlier run is stopped first. The data lives in the system temp folder, apart from your own.
  * Run with: npm run dev:signup (stop it with: npm run dev:signup -- stop)
@@ -45,7 +45,7 @@ const server = spawn(process.execPath, ['--import', 'tsx', 'server/index.ts'], {
   stdio: ['ignore', log, log],
   env: {
     ...process.env,
-    AUTH_MODE: 'local',
+    AUTH_MODE: 'builtin',
     ADMIN_IDENTITY: ADMIN,
     PORT,
     HOST: '127.0.0.1',

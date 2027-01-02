@@ -62,7 +62,7 @@ Other scripts: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ## How sign-in works
 
-In `local` mode the settings page links to `/login`, and the session lives in an `HttpOnly` cookie that holds a random token. The database keeps only its hash. `trusted-header` mode reads the email from the proxy's header on every request. The rest of this section describes Cloudflare Access.
+In `builtin` mode the settings page links to `/login`, and the session lives in an `HttpOnly` cookie that holds a random token. The database keeps only its hash. `trusted-header` mode reads the email from the proxy's header on every request. The rest of this section describes Cloudflare Access.
 
 The settings page links to `/auth/login`. Access guards that path, so you sign in there. Access sets a `CF_Authorization` cookie for the whole domain. The app validates that token (issuer, audience, expiry, signature) on every write, on the shopping list and on export, on the Worker and on the Node server alike. `GET /api/session` tells the UI who is signed in. Hiding buttons is only a convenience. The server enforces the rules.
 
