@@ -44,33 +44,39 @@ export function IngredientList({
 
   const hasIngredients = groups.some((group) => group.items.length > 0)
 
+  // The scale dialog also opens from the recipe header, so it stays when there are no ingredients
+  const scaleDialog = (
+    <ScaleDialog
+      open={scaleOpen}
+      onOpenChange={onScaleOpenChange}
+      factor={factor}
+      onApply={onFactorChange}
+    />
+  )
+
+  // Render no wrapper without ingredients: an empty one would still take a slot in the page grid
+  if (!hasIngredients) return scaleDialog
+
   return (
     <div className="flex flex-col gap-1">
-      {hasIngredients && (
-        <div className="flex items-center justify-between mt-4">
-          <h2 className="text-xl text-muted-foreground">{t('ingredients')}</h2>
-          <div className="flex items-center gap-3">
-            {signedIn && features.shoppingList && (
-              <AddToShoppingList
-                groups={groups}
-                factor={factor}
-                separator={separator}
-                ticked={checkedIngredients}
-                onAdded={() => setCheckedIngredients(new Set())}
-              />
-            )}
-          </div>
+      <div className="flex items-center justify-between mt-4">
+        <h2 className="text-xl text-muted-foreground">{t('ingredients')}</h2>
+        <div className="flex items-center gap-3">
+          {signedIn && features.shoppingList && (
+            <AddToShoppingList
+              groups={groups}
+              factor={factor}
+              separator={separator}
+              ticked={checkedIngredients}
+              onAdded={() => setCheckedIngredients(new Set())}
+            />
+          )}
         </div>
-      )}
-      <ScaleDialog
-        open={scaleOpen}
-        onOpenChange={onScaleOpenChange}
-        factor={factor}
-        onApply={onFactorChange}
-      />
+      </div>
+      {scaleDialog}
       {groups.map((group, groupIndex) =>
         group.items.length === 0 ? null : (
-          <div key={groupIndex} className="mb-4">
+          <div key={groupIndex} className="mb-4 last:mb-0">
             {group.label && <h3 className="font-medium text-lg mb-2">{group.label}</h3>}
             <ul>
               {group.items.map((ingredient, itemIndex) => {

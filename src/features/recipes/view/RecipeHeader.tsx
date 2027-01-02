@@ -90,15 +90,17 @@ export function RecipeHeader({
         )}
         <RecipeGuestBadge guestName={recipe.guestName} />
       </div>
-      <div className="flex gap-3 flex-wrap mt-3">
-        {recipe.tags.map(({ id, displayName }) => (
-          <Badge key={id} className="cursor-pointer">
-            <Link to={`${getUserUrl(recipe.owner?.handle ?? handle)}?tag=${id}`}>
-              {displayName}
-            </Link>
-          </Badge>
-        ))}
-      </div>
+      {recipe.tags.length > 0 && (
+        <div className="flex gap-3 flex-wrap mt-3">
+          {recipe.tags.map(({ id, displayName }) => (
+            <Badge key={id} className="cursor-pointer">
+              <Link to={`${getUserUrl(recipe.owner?.handle ?? handle)}?tag=${id}`}>
+                {displayName}
+              </Link>
+            </Badge>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
