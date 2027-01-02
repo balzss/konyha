@@ -1,5 +1,5 @@
 import { useTranslations } from 'use-intl'
-import { BookPlus, Globe, Pencil, Timer, Trash2, Users } from 'lucide-react'
+import { FilePlusCorner, Globe, Pencil, Timer, Trash2, Users } from 'lucide-react'
 import { RelativeTime } from '@/components/feedback/RelativeTime'
 import { IconButton } from '@/components/inputs/IconButton'
 import { Card } from '@/components/ui/card'
@@ -115,7 +115,7 @@ export function ContributionCard({
           disabled={busy}
         />
         <IconButton
-          icon={<BookPlus />}
+          icon={<FilePlusCorner />}
           tooltip={allowPublic ? t('publish') : t('saveAsPrivate')}
           onClick={onPublish}
           disabled={busy}

@@ -5,7 +5,7 @@ import {
   ArrowUpDown,
   BookOpen,
   Check,
-  FilePlus,
+  StickyNotePlus,
   Search,
   SearchX,
   TriangleAlert,
@@ -96,7 +96,7 @@ export default function KnowledgePage() {
             )}
             <Button asChild variant="secondary" className="shrink-0 font-bold">
               <Link to="/knowledge/new" viewTransition aria-label={t('newEntry')}>
-                <FilePlus />
+                <StickyNotePlus />
                 <span className="hidden sm:inline">{t('newEntry')}</span>
               </Link>
             </Button>
