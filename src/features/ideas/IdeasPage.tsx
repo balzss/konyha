@@ -22,7 +22,7 @@ import { PageShell } from '@/app/layout/PageShell'
 import { EditorOnly } from '@/components/layout/EditorOnly'
 import { EmptyState } from '@/components/layout/EmptyState'
 import { IdeaCard } from './IdeaCard'
-import { SortableIdea } from './SortableIdea'
+import { SortableItem } from '@/components/inputs/SortableItem'
 import { IconButton } from '@/components/inputs/IconButton'
 import { Loader } from '@/components/layout/Loader'
 import { PageLayout } from '@/components/layout/PageLayout'
@@ -171,7 +171,12 @@ export default function IdeasPage() {
                     {/* No entrance animation for the ideas already there when the page opens */}
                     <AnimatePresence initial={false}>
                       {ideas.map((idea, index) => (
-                        <SortableIdea key={idea.id} id={idea.id} reordering={reordering}>
+                        <SortableItem
+                          key={idea.id}
+                          id={idea.id}
+                          reordering={reordering}
+                          handleLabel={t('dragHandle')}
+                        >
                           {(handle) => (
                             // layout="position" slides cards to their new place without stretching them.
                             // Dragging moves them itself, so it is off while reordering.
@@ -202,7 +207,7 @@ export default function IdeasPage() {
                               />
                             </motion.div>
                           )}
-                        </SortableIdea>
+                        </SortableItem>
                       ))}
                     </AnimatePresence>
                   </div>

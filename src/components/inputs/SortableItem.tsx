@@ -1,19 +1,19 @@
-import { useTranslations } from 'use-intl'
 import { GripVertical } from 'lucide-react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
-type SortableIdeaProps = {
+type SortableItemProps = {
   id: string
-  /** Turns the handle on. Otherwise the card can't be dragged and gets no handle. */
+  /** Turns the handle on. Otherwise the item can't be dragged and gets no handle. */
   reordering: boolean
+  /** The accessible name of the handle */
+  handleLabel: string
   /** Gets the grab handle to show in place of the rank, or nothing while not reordering */
   children: (handle: React.ReactNode) => React.ReactNode
 }
 
-/** Makes an idea card draggable by a handle. */
-export function SortableIdea({ id, reordering, children }: SortableIdeaProps) {
-  const t = useTranslations('IdeasPage')
+/** Makes a card in a list draggable by a handle. */
+export function SortableItem({ id, reordering, handleLabel, children }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition } =
     useSortable({ id, disabled: !reordering })
 
@@ -30,7 +30,7 @@ export function SortableIdea({ id, reordering, children }: SortableIdeaProps) {
     <button
       type="button"
       ref={setActivatorNodeRef}
-      aria-label={t('dragHandle')}
+      aria-label={handleLabel}
       className="relative flex w-6 shrink-0 cursor-grab touch-none justify-center text-muted-foreground after:absolute after:-inset-2 after:content-[''] active:cursor-grabbing"
       {...attributes}
       {...listeners}
